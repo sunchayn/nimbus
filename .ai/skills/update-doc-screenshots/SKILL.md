@@ -1,6 +1,6 @@
 ---
 name: update-doc-screenshots
-description: "Use after a UI change to re-capture the screenshots in wiki/user-guide with Playwright and fix any wording that no longer matches the interface. Works for all features or a chosen few."
+description: "Use after a UI change to re-capture the screenshots in wiki with Playwright and fix any wording that no longer matches the interface. Works for all features or a chosen few."
 license: MIT
 metadata:
   author: sunchayn
@@ -8,7 +8,7 @@ metadata:
 
 # Update Doc Screenshots
 
-Screenshots in `wiki/user-guide/assets` are produced by `capture.mjs`, which sits next to
+Screenshots in `wiki/content/assets` are produced by `capture.mjs`, which sits next to
 this file. It drives the demo app (the `workbench/` app) with Playwright, one feature at a
 time. The script is part of this skill, so keep it in sync with the UI.
 
@@ -37,10 +37,10 @@ time. The script is part of this skill, so keep it in sync with the UI.
    popover, the wrong tab, an error banner, leftover state, or a crop that cuts content.
 6. Adjust the clip rectangle in the script when a crop is off, then rerun that feature.
    Clips are `[x, y, width, height]` in CSS pixels on a 1440x900 viewport.
-7. Compare each affected README section with the new image. Update wording that names a
+7. Compare each affected wiki page with the new image. Update wording that names a
    button, menu item, location, or step that no longer matches. Keep sentences short and
    plain.
-8. Run `git status` and confirm only the intended assets and README text changed.
+8. Run `git status` and confirm only the intended assets and page text changed.
 
 ## Features
 
@@ -55,6 +55,19 @@ time. The script is part of this skill, so keep it in sync with the UI.
 | `environments` | `env-page`, `env-switcher`, `env-variables-client-different-states`, `env-variables-resolved-value` | `EnvironmentAwareInput.vue`, environment page, `AppTopBar.vue` |
 | `request-options` | `transaction-mode`, `export-to-curl`, `shareable-link`, `curl-command-export`, `shareable-link-2` | `Client/Request/RequestBuilder` |
 | `openapi` | `open-api-support` | `components/domain/RoutesExplorer` |
+| `request-options-menu` | `request-options-menu`, `time-travel-dialog` | `Client/Request/RequestBuilder` |
+| `existing-records` | `existing-records-picker` | `RequestBody/RequestBodyRecordPicker.vue` |
+| `dynamic-variables` | `dynamic-variable-suggestions` | `components/common/ValueGenerator`, `EnvironmentAwareInput.vue` |
+| `authorization` | `impersonate-picker`, `token-for-user` | `Client/Request/RequestAuthorization` |
+| `response-extras` | `response-search`, `response-plain-tab` | `Client/Response/ResponseBody`, `ResponsePlainView` |
+| `insight` | `insight-timeline`, `insight-queries` | `Client/Response/ResponseInsight` |
+| `sandbox` | `sandbox-tab` | `ResponseInsight/Sandbox`, `RequestBuilderOptionsMenu.vue` |
+| `rate-limit` | `rate-limit-meter` | `Client/Response/ResponseStatus` |
+| `route-filters` | `route-filters` | `RoutesExplorer/RoutesFilterDropdown.vue` |
+| `workspace` | `workspace-sidebar` | `components/domain/Workspace` |
+| `toolbox` | `toolbox-dialog` | `components/domain/Toolbox` |
+| `code-export` | `code-export-dialog` | `RequestBuilder/CodeExportDialog.vue` |
+| `shell` | `command-palette`, `shortcuts-dialog`, `theme-picker` | `components/domain/CommandPalette`, `components/domain/Settings` |
 
 ## Adjusting the Script
 
@@ -65,13 +78,13 @@ update the script before running it.
    use in the script, not only the one that failed.
 2. A new user-facing feature or a new documented screen needs a new shot. Add the steps to
    the matching feature function, or add a new feature and register it in `FEATURES`.
-3. A removed feature needs its shot, its feature function, and its README image link
-   removed. Delete the asset file too.
+3. A removed feature needs its shot, its feature function, and its image link in the
+   wiki removed. Delete the asset file too.
 4. A changed flow, such as an extra click to reach a menu, needs the steps updated so the
    shot still reaches the same state.
 5. A changed layout may need new clip rectangles or new overlay boxes.
 6. Prefer `getByRole` and `data-testid` selectors, the same ones the E2E specs use.
-7. Name each file after the image in the README so no link changes.
+7. Name each file after the image in the wiki page so no link changes.
 8. Wrap each shot in `step`, so one failure never blocks the others.
 9. Follow `write-comments` for any comment in the script.
 10. After any edit, update the feature table in this file, then run the touched feature

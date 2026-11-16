@@ -99,10 +99,7 @@ const links = [
     {
         label: 'Documentation',
         icon: 'i-hugeicons-book-open-01',
-        onClick: () =>
-            openExternal(
-                'https://github.com/sunchayn/nimbus/tree/base/wiki/user-guide#getting-started',
-            ),
+        onClick: () => openExternal('https://nimbus.sunchayn.dev/docs/'),
     },
     {
         label: 'GitHub',

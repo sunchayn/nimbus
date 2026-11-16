@@ -26,7 +26,7 @@ const KEEP_VIDEO = args.includes('--keep-video');
 const SCHEME = option('scheme', 'dark');
 
 const VIEWPORT = { width: 1280, height: 800 };
-const FPS = 15;
+const FPS = 11;
 
 /*
  * Playwright does not draw the pointer, so a dot follows the mouse events inside the page.

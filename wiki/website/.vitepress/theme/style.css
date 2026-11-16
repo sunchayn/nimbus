@@ -1,0 +1,105 @@
+/*
+ * The wiki theme.
+ * structure.css and base.css are the design tokens of the app, so the wiki follows the app.
+ */
+@import "tailwindcss/theme.css" layer(theme) theme(static);
+@import "../../../../resources/css/structure.css";
+@import "../../../../resources/css/themes/base.css";
+@import "./layout.css";
+@import "./content.css";
+@import "./search.css";
+@import "./flow.css";
+
+/*
+ * The only block that can hold raw sizes.
+ * It also maps the VitePress variables to the app tokens.
+ */
+:root,
+:root.dark {
+    --wiki-screen: 100vh;
+    --wiki-nav-height: 2.75rem;
+    --wiki-sidebar-width: 17rem;
+    --wiki-aside-width: 14.5rem;
+    --wiki-pane-gap: 0.75rem;
+    --wiki-article-width: 48rem;
+    --wiki-frame-width: 80rem;
+    --wiki-frame-offset: max(0px, calc((100% - var(--wiki-frame-width)) / 2));
+    --wiki-search-width: min(22.5rem, 24vw);
+    --wiki-search-height: min(38rem, 100vh - 8rem);
+    --wiki-excerpt-height: 7rem;
+    --wiki-search-modal-width: 40rem;
+    --wiki-search-fit: min(var(--wiki-search-modal-width), 100vw - 2rem);
+    --wiki-search-full: 100vw;
+    --wiki-search-bar: 3rem;
+    --wiki-search-text: 0.9375rem;
+    --wiki-search-radius: calc(var(--ui-radius) + var(--spacing-hair));
+    --wiki-card-min: 16rem;
+    --wiki-flow-path: 11rem;
+    --wiki-code-bar-height: var(--sub-toolbar-height);
+    --wiki-marker: 1.375rem;
+    --wiki-play: 2.5rem;
+    --wiki-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --wiki-noise-opacity: 0.22;
+    --wiki-player-width: min(64rem, calc(100vw - 2rem));
+    --wiki-indent: 2.375rem;
+    --wiki-text: 0.9375rem;
+    --wiki-text-h1: 1.875rem;
+    --wiki-text-h2: 1.375rem;
+    --wiki-text-h3: 1.125rem;
+    --wiki-leading: 1.65;
+    --wiki-tracking-title: -0.022em;
+
+    /* The app gets these shades from Nuxt UI, which the wiki does not load. */
+    --ui-color-secondary-700: var(--color-violet-700);
+    --ui-color-error-700: var(--color-rose-700);
+    --ui-color-success-700: var(--color-emerald-700);
+    --ui-color-warning-800: var(--color-amber-800);
+    --ui-color-info-700: var(--color-blue-700);
+    --ui-color-secondary-300: var(--color-violet-300);
+    --ui-color-error-300: var(--color-rose-300);
+    --ui-color-success-300: var(--color-emerald-300);
+    --ui-color-warning-300: var(--color-amber-300);
+    --ui-color-info-300: var(--color-blue-300);
+    --ui-radius: 0.375rem;
+
+    --vp-nav-height: var(--wiki-nav-height);
+    --vp-sidebar-width: var(--wiki-sidebar-width);
+    --vp-layout-max-width: 100%;
+
+    --vp-font-family-base: var(--font-sans);
+    --vp-font-family-mono: var(--font-mono);
+
+    --vp-c-bg: var(--ui-bg);
+    --vp-c-bg-alt: var(--ui-bg-muted);
+    --vp-c-bg-elv: var(--surface-overlay);
+    --vp-c-bg-soft: var(--ui-bg-muted);
+    --vp-c-text-1: var(--ui-text);
+    --vp-c-text-2: var(--ui-text-muted);
+    --vp-c-text-3: var(--ui-text-dimmed);
+    --vp-c-divider: var(--ui-border);
+    --vp-c-gutter: var(--ui-border);
+    --vp-c-border: var(--ui-border-accented);
+    --vp-c-brand-1: var(--ui-text-highlighted);
+    --vp-c-brand-2: var(--ui-text-toned);
+    --vp-c-brand-3: var(--ui-primary);
+    --vp-c-brand-soft: var(--ui-bg-elevated);
+    --vp-c-default-soft: var(--ui-bg-elevated);
+
+    --vp-nav-bg-color: var(--ui-bg);
+    --vp-nav-divider-color: var(--ui-border);
+    --vp-sidebar-bg-color: var(--ui-bg-muted);
+    --vp-local-nav-bg-color: var(--ui-bg);
+    --vp-code-bg: var(--ui-bg-elevated);
+    --vp-code-color: var(--ui-text);
+    --vp-code-link-color: var(--ui-text);
+    --vp-code-block-bg: var(--ui-bg);
+    --vp-code-block-color: var(--ui-text);
+    --vp-code-block-divider-color: var(--ui-border);
+    --vp-code-line-number-color: var(--ui-text-dimmed);
+    --vp-code-lang-color: var(--ui-text-dimmed);
+    --vp-code-copy-code-bg: transparent;
+    --vp-code-copy-code-hover-bg: var(--ui-bg-elevated);
+    --vp-code-copy-code-border-color: transparent;
+    --vp-code-copy-code-hover-border-color: transparent;
+    --vp-local-search-bg: var(--surface-overlay);
+}

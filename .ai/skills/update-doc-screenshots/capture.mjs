@@ -1,5 +1,5 @@
 /**
- * Captures the screenshots used by wiki/user-guide against the running demo app.
+ * Captures the screenshots used by wiki against the running demo app.
  *
  * Run it with `node .ai/skills/update-doc-screenshots/capture.mjs`.
  * Options are `--only layout,dd`, `--out <dir>`, and `--base <url>`.
@@ -17,7 +17,7 @@ const option = (name, fallback) => {
 };
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const OUT = path.resolve(option('out', path.join(root, 'wiki/user-guide/assets')));
+const OUT = path.resolve(option('out', path.join(root, 'wiki/content/assets')));
 const BASE = option('base', 'http://127.0.0.1:8000/demo');
 const ONLY = option('only', '')
     .split(',')
@@ -147,21 +147,41 @@ const layout = async (browser) => {
 
     await step('routes', async () => {
         await openGroup(page, 'inline-validation');
-        await openGroup(page, 'responses');
-        await shot(page, 'routes', [0, 0, 300, 900]);
+        await shot(page, 'routes', [0, 0, 300, 420]);
     });
 
-    await step('routes-snapshot', () => shot(page, 'routes-snapshot', [0, 0, 300, 120]));
+    // The demo has the snapshot off, so its header is added to show the refresh button.
+    await step('routes-snapshot', async () => {
+        const snapshot = await open(browser);
+
+        await snapshot.route('**/api/routes*', async (route) => {
+            const response = await route.fetch();
+            const takenAt = String(Math.floor(Date.now() / 1000));
+
+            await route.fulfill({ response, headers: { ...response.headers(), 'x-nimbus-snapshot-at': takenAt } });
+        });
+        await snapshot.reload();
+        await snapshot.getByTestId('routes-refresh').waitFor();
+        await wait(snapshot, 600);
+        await shot(snapshot, 'routes-snapshot', [0, 0, 300, 120]);
+    });
 
     await step('nested-routes', async () => {
         const nested = await open(browser);
 
-        for (const name of ['segments', 'workspaces', 'projects', 'billing', 'invoices']) {
+        for (const name of ['segments', 'workspaces', 'projects', 'members', 'billing', 'invoices', 'plans']) {
             await openGroup(nested, name);
         }
 
+        await nested.getByRole('button', { name: 'segments', exact: true }).evaluate((el) => {
+            const tree = el.closest('.overflow-y-auto');
+            const header = document.querySelector('[role="tablist"]').getBoundingClientRect().bottom;
+
+            tree.scrollTop += el.getBoundingClientRect().top - header - 40;
+        });
         await nested.mouse.move(700, 700);
-        await shot(nested, 'nested-routes', [0, 0, 300, 900]);
+        await wait(nested, 300);
+        await shot(nested, 'nested-routes', [0, 0, 300, 420]);
     });
 };
 
@@ -197,7 +217,7 @@ const schema = async (browser) => {
         await wait(page);
         await page.getByTestId('request-authorization').getByRole('combobox').click();
         await wait(page, 500);
-        await shot(page, 'auth-options', [300, 125, 400, 330]);
+        await shot(page, 'auth-options', [300, 125, 560, 330]);
     });
 };
 
@@ -252,7 +272,7 @@ const dd = async (browser) => {
         await send(page);
         await send(page);
         await shot(page, 'dd-viewer', [300, 45, 1140, 855]);
-        await shot(page, 'dd-viewer-pagination', [868, 45, 572, 240]);
+        await shot(page, 'dd-viewer-pagination', [868, 80, 572, 240]);
     });
 };
 
@@ -371,7 +391,7 @@ const environments = async (browser) => {
 
 const requestOptions = async (browser) => {
     const page = await open(browser);
-    const menu = [620, 70, 260, 210];
+    const menu = [620, 110, 250, 375];
 
     await step('request-options', async () => {
         await openRoute(page, 'inline-validation', /POST \/conditional/);
@@ -380,16 +400,16 @@ const requestOptions = async (browser) => {
 
         await page.getByTestId('request-options-button').click();
         await wait(page, 500);
-        await page.getByRole('menu').getByRole('switch').click();
+        await page.getByTestId('transaction-mode-option').getByRole('switch').click();
         await wait(page, 500);
-        await page.mouse.move(700, 600);
+        await page.mouse.move(700, 700);
         await shot(page, 'transaction-mode', menu);
 
         await page.getByRole('menuitem', { name: /Export to cURL/i }).hover();
         await wait(page, 300);
         await shot(page, 'export-to-curl', menu);
 
-        await page.getByRole('menuitem', { name: /Shareable Link/i }).hover();
+        await page.getByRole('menuitem', { name: /shareable link/i }).hover();
         await wait(page, 300);
         await shot(page, 'shareable-link', menu);
 
@@ -401,7 +421,7 @@ const requestOptions = async (browser) => {
 
         await page.getByTestId('request-options-button').click();
         await wait(page, 500);
-        await page.getByRole('menuitem', { name: /Shareable Link/i }).click();
+        await page.getByRole('menuitem', { name: /shareable link/i }).click();
         await wait(page, 800);
         await page.getByRole('dialog').screenshot({ path: path.join(OUT, 'shareable-link-2.png') });
     });
@@ -420,6 +440,304 @@ const openapi = async (browser) => {
     });
 };
 
+const requestOptionsMenu = async (browser) => {
+    const page = await open(browser);
+
+    await step('request-options-menu', async () => {
+        await openRoute(page, 'inline-validation', /POST \/conditional/);
+        await page.getByTestId('request-options-button').click();
+        await wait(page, 500);
+        await page.getByTestId('sandbox-option').hover();
+        await wait(page, 700);
+        await shot(page, 'request-options-menu', [620, 110, 440, 380]);
+    });
+
+    await step('time-travel-dialog', async () => {
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Escape');
+        await wait(page, 300);
+        await page.getByTestId('request-options-button').click();
+        await page.getByRole('menuitem', { name: /Set current time/i }).click();
+        await wait(page, 600);
+        await page.getByTestId('time-travel-mode').getByRole('tab', { name: /Relative/i }).click();
+        await wait(page, 300);
+        await page.getByTestId('time-travel-preset-1').click();
+        await wait(page, 600);
+        await page.getByRole('dialog').screenshot({ path: path.join(OUT, 'time-travel-dialog.png') });
+    });
+};
+
+const existingRecords = async (browser) => {
+    const page = await open(browser);
+
+    await step('existing-records-picker', async () => {
+        await openRoute(page, 'shapes', /POST \/rule-coverage/);
+        await page.getByRole('tab', { name: 'Body' }).click();
+        await wait(page, 500);
+        await page.getByTestId('record-picker-trigger').click();
+        await wait(page, 800);
+        await shot(page, 'existing-records-picker', [300, 110, 800, 330]);
+    });
+};
+
+const dynamicVariables = async (browser) => {
+    const page = await open(browser);
+
+    await step('dynamic-variable-suggestions', async () => {
+        await openRoute(page, 'request-parameters', /GET \//);
+        await page.getByRole('tab', { name: 'Parameters' }).click();
+        await page.getByTestId('request-parameters').getByRole('button', { name: 'Add' }).click();
+        await wait(page, 300);
+        const value = page.getByTestId('request-parameters').getByTestId('kv-value').first();
+        await value.click();
+        await page.keyboard.type('{$');
+        await wait(page, 800);
+        await shot(page, 'dynamic-variable-suggestions', [300, 110, 565, 340]);
+    });
+};
+
+const authorization = async (browser) => {
+    const page = await open(browser, '', { login: true });
+
+    const chooseType = async (name) => {
+        await page.getByRole('tab', { name: 'Authorization' }).click();
+        await wait(page, 300);
+        await page.getByTestId('request-authorization').getByRole('combobox').first().click();
+        await wait(page, 400);
+        await page.getByRole('option', { name }).click();
+        await wait(page, 600);
+    };
+
+    await openRoute(page, 'auth', /GET \/session/);
+
+    await step('impersonate-picker', async () => {
+        await chooseType(/Impersonate/i);
+        await page.getByTestId('actor-picker-button').click();
+        await wait(page, 1000);
+        await shot(page, 'impersonate-picker', [300, 110, 565, 540]);
+        await page.keyboard.press('Escape');
+    });
+
+    await step('token-for-user', async () => {
+        await chooseType(/Token for user/i);
+        await wait(page, 600);
+        await shot(page, 'token-for-user', [300, 110, 565, 350]);
+    });
+};
+
+const responseExtras = async (browser) => {
+    const page = await open(browser);
+
+    await step('response-search', async () => {
+        await openRoute(page, 'responses', /GET \/json-resource/);
+        await send(page);
+        await page.mouse.move(1100, 400);
+        await page.keyboard.press('ControlOrMeta+f');
+        await wait(page, 400);
+        await page.keyboard.type('id');
+        await wait(page, 600);
+        await shot(page, 'response-search', [868, 80, 572, 300]);
+        await page.keyboard.press('Escape');
+    });
+
+    await step('response-plain-tab', async () => {
+        await openRoute(page, 'echo', /GET \/redirect/);
+        await send(page);
+        await page.getByRole('tab', { name: 'Plain' }).click();
+        await wait(page, 600);
+        await shot(page, 'response-plain-tab', [868, 80, 572, 640]);
+    });
+};
+
+const insight = async (browser) => {
+    const page = await open(browser);
+
+    await openRoute(page, 'insight', /GET \/activity/);
+    await send(page);
+    await page.getByRole('tab', { name: /Insight/ }).click();
+    await wait(page, 800);
+
+    await step('insight-timeline', async () => {
+        await page.getByRole('tab', { name: /Timeline/ }).click();
+        await wait(page, 800);
+        await shot(page, 'insight-timeline', [868, 80, 572, 480]);
+    });
+
+    await step('insight-queries', async () => {
+        await page.getByRole('tab', { name: /Queries/ }).click();
+        await wait(page, 800);
+        await shot(page, 'insight-queries', [868, 80, 572, 520]);
+    });
+};
+
+const sandbox = async (browser) => {
+    const page = await open(browser);
+
+    await step('sandbox-tab', async () => {
+        await openRoute(page, 'insight', /GET \/sandbox/);
+        await page.getByTestId('request-options-button').click();
+        await page.getByTestId('sandbox-option').hover();
+        await wait(page, 500);
+
+        for (const name of ['Mail', 'Notifications', 'Queued jobs']) {
+            await page.getByRole('menuitemcheckbox', { name }).click();
+            await wait(page, 200);
+        }
+
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Escape');
+        await send(page);
+        await page.getByRole('tab', { name: /Insight/ }).click();
+        await wait(page, 600);
+        await page.getByRole('tab', { name: /Sandbox/ }).click();
+        await wait(page, 800);
+        await shot(page, 'sandbox-tab', [868, 80, 572, 400]);
+    });
+};
+
+const rateLimit = async (browser) => {
+    const page = await open(browser);
+
+    await step('rate-limit-meter', async () => {
+        await openRoute(page, 'rate-limit', /GET/);
+        await send(page);
+        await send(page);
+        await page.getByTestId('rate-limit-meter').click();
+        await wait(page, 700);
+        await shot(page, 'rate-limit-meter', [868, 80, 572, 200]);
+    });
+};
+
+const routeFilters = async (browser) => {
+    const page = await open(browser);
+
+    await step('route-filters', async () => {
+        await page.getByTestId('routes-filter-toggle').click();
+        await wait(page, 500);
+        await page.getByTestId('routes-filters').getByText('POST', { exact: true }).click();
+        await page.getByTestId('routes-filters').getByText('PUT', { exact: true }).click();
+        await page.mouse.move(700, 700);
+        await wait(page, 500);
+        await shot(page, 'route-filters', [0, 40, 300, 380]);
+    });
+};
+
+const workspace = async (browser) => {
+    const page = await open(browser);
+    const api = `${new URL(BASE).origin}${new URL(BASE).pathname}/api/workspace`;
+    const folder = 'docs-demo';
+
+    await step('workspace-sidebar', async () => {
+        await page.getByTestId('explorer-sidebar-tabs').getByRole('tab', { name: 'Workspace' }).click();
+        await wait(page, 500);
+
+        for (const name of [folder, `${folder}/users`]) {
+            await page.getByTestId('workspace-new-folder').click();
+            await page.getByTestId('workspace-folder-input').fill(name);
+            await page.getByTestId('workspace-folder-input').press('Enter');
+            await wait(page, 500);
+        }
+
+        await page.getByTestId('explorer-sidebar-tabs').getByRole('tab', { name: 'Routes' }).click();
+        await openRoute(page, 'verbs', /GET \/verbs/);
+        await page.getByTestId('request-options-button').click();
+        await page.getByTestId('save-request-option').click();
+        await page.getByTestId('save-request-name').fill('List verbs');
+        await page.getByTestId('save-request-folder').fill(`${folder}/users`);
+        await page.getByTestId('save-request-submit').click();
+        await wait(page, 800);
+
+        await page.getByTestId('explorer-sidebar-tabs').getByRole('tab', { name: 'Workspace' }).click();
+        await wait(page, 500);
+        await page.getByTestId('endpoint-input').click();
+        await page.keyboard.press('End');
+        await page.keyboard.type('?page=2');
+        await wait(page, 600);
+        await page.mouse.move(700, 700);
+        await shot(page, 'workspace-sidebar', [0, 40, 300, 420]);
+    });
+
+    const listing = await page.request.get(api).then((response) => response.json()).catch(() => ({ requests: [], folders: [] }));
+
+    for (const request of listing.requests ?? []) {
+        if (request.folder.startsWith(folder)) {
+            await page.request.delete(`${api}/requests/${request.id}`);
+        }
+    }
+
+    for (const name of [`${folder}/users`, folder]) {
+        await page.request.delete(`${api}/folders`, { data: { folder: name } });
+    }
+};
+
+const toolbox = async (browser) => {
+    const page = await open(browser);
+
+    await step('toolbox-dialog', async () => {
+        await page.getByTestId('toolbox-button').click();
+        await wait(page, 600);
+        await page.getByTestId('toolbox-tabs').getByRole('tab', { name: 'Hash' }).click();
+        await wait(page, 400);
+        await page.getByTestId('hash-value').fill('secret-password');
+        await page.getByTestId('hash-submit').click();
+        await wait(page, 800);
+        await page.getByRole('dialog').screenshot({ path: path.join(OUT, 'toolbox-dialog.png') });
+    });
+};
+
+const codeExport = async (browser) => {
+    const page = await open(browser);
+
+    await step('code-export-dialog', async () => {
+        await openRoute(page, 'inline-validation', /POST \/conditional/);
+        await autoFill(page);
+        await page.getByTestId('request-options-button').click();
+        await page.getByTestId('export-code-option').click();
+        await wait(page, 800);
+        await page.getByTestId('export-language').click();
+        await wait(page, 400);
+        await page.getByRole('option').nth(1).click();
+        await wait(page, 600);
+        await page.getByRole('dialog').screenshot({ path: path.join(OUT, 'code-export-dialog.png') });
+    });
+};
+
+const shell = async (browser) => {
+    const page = await open(browser);
+
+    await step('command-palette', async () => {
+        await page.keyboard.press('ControlOrMeta+k');
+        await wait(page, 700);
+        await page.getByRole('dialog').screenshot({ path: path.join(OUT, 'command-palette.png') });
+        await page.keyboard.press('Escape');
+        await wait(page, 400);
+    });
+
+    await step('shortcuts-dialog', async () => {
+        await page.getByTestId('shortcuts-button').click();
+        await wait(page, 700);
+        await page.getByRole('dialog').screenshot({ path: path.join(OUT, 'shortcuts-dialog.png') });
+        await page.keyboard.press('Escape');
+        await wait(page, 400);
+    });
+
+    await step('theme-picker', async () => {
+        await page.getByRole('button', { name: 'Settings' }).click();
+        await wait(page, 800);
+        const cards = page.getByTestId('radio-card-sakura');
+        await cards.scrollIntoViewIfNeeded();
+        await wait(page, 400);
+        const first = await page.getByTestId('radio-card-system').boundingBox();
+        const last = await cards.boundingBox();
+        await shot(page, 'theme-picker', [
+            first.x - 10,
+            Math.max(first.y - 80, 0),
+            775,
+            last.y + last.height - first.y + 100,
+        ]);
+    });
+};
+
 const FEATURES = {
     layout,
     schema,
@@ -430,6 +748,19 @@ const FEATURES = {
     environments,
     'request-options': requestOptions,
     openapi,
+    'request-options-menu': requestOptionsMenu,
+    'existing-records': existingRecords,
+    'dynamic-variables': dynamicVariables,
+    authorization,
+    'response-extras': responseExtras,
+    insight,
+    sandbox,
+    'rate-limit': rateLimit,
+    'route-filters': routeFilters,
+    workspace,
+    toolbox,
+    'code-export': codeExport,
+    shell,
 };
 
 const unknown = ONLY.filter((name) => !(name in FEATURES));

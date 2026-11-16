@@ -32,7 +32,7 @@ The rest of the app imports the `App*` wrappers and never imports `@nuxt/ui`.
    Dialogs use `p-dialog` (12px) around the surface and `gap-dialog-gap` (12px) between header, body, and footer.
    Dialogs are `max-w-dialog` (480px) wide, or `max-w-dialog-lg` (560px) for code blocks, and stop at `max-h-dialog` (70dvh).
 4. Content passed into a popover or dialog slot adds no outer padding of its own, because the surface already has it.
-5. The full table is in the Design System section of `wiki/contribution-guide/README.md`.
+5. The full table is in the design system page in `wiki/content/contributing/standards/07-design-system.md`.
 
 ## Icons
 
