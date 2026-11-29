@@ -610,6 +610,39 @@ class RequestRelayActionFunctionalTest extends TestCase
         );
     }
 
+    public function test_it_returns_dump_source_relative_to_app_root(): void
+    {
+        // Arrange
+
+        $requestData = new RequestRelayData(
+            method: 'GET',
+            endpoint: self::ENDPOINT,
+            authorization: AuthorizationCredentials::none(),
+            headers: [],
+            body: [],
+            cookies: new ParameterBag,
+        );
+
+        // Anticipate
+
+        $dumpHtml = sprintf(
+            '<script> Sfdump = window.Sfdump;</script><pre class=sf-dump><span class=sf-dump-num>42</span><span style="color: #A0A0A0;"> // %s</span></pre>',
+            base_path('app/Services/PaymentService.php:100'),
+        );
+
+        Http::fake(fn () => Http::response(body: $dumpHtml, status: 500));
+
+        $this->mockAuthorizationHandler();
+
+        // Act
+
+        $response = resolve(RequestRelayAction::class)->execute($requestData);
+
+        // Assert
+
+        $this->assertEquals('app/Services/PaymentService.php:100', $response->body->body['source']);
+    }
+
     public function test_it_relays_transaction_mode_header(): void
     {
         // Arrange

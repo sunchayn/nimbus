@@ -30,10 +30,13 @@ const props = defineProps<PanelSubHeaderProps>();
             )
         "
     >
-        <span class="text-muted text-xs">
+        <span class="text-muted min-w-0 text-xs">
             <slot></slot>
         </span>
-        <div v-if="$slots.toolbox" class="sub-toolbox flex items-center self-stretch">
+        <div
+            v-if="$slots.toolbox"
+            class="sub-toolbox flex shrink-0 items-center self-stretch"
+        >
             <slot name="toolbox"></slot>
         </div>
     </div>

@@ -41,7 +41,7 @@ class DumpAndDieResponse extends Response
         $this->decoded = [
             'id' => Str::uuid()->toString(),
             'timestamp' => now()->format('Y-m-d H:i:s'),
-            'source' => $source,
+            'source' => $this->relativeToAppRoot($source),
             'dumps' => $dumps,
         ];
 
@@ -51,5 +51,21 @@ class DumpAndDieResponse extends Response
             $this->decodedJson = true;
             $this->decodingFlags = self::$defaultJsonDecodingFlags;
         }
+    }
+
+    private function relativeToAppRoot(?string $source): ?string
+    {
+        if ($source === null) {
+            return null;
+        }
+
+        // The real path covers deployments where the app root is a symlink.
+        foreach (array_filter([base_path(), realpath(base_path())]) as $root) {
+            if (str_starts_with($source, $root.DIRECTORY_SEPARATOR)) {
+                return substr($source, strlen($root.DIRECTORY_SEPARATOR));
+            }
+        }
+
+        return $source;
     }
 }

@@ -69,7 +69,8 @@ class VarDumpParser
     private function extractComment(string $html): ?string
     {
         if (preg_match(self::PATTERN_LARAVEL_COMMENT, $html, $match)) {
-            return trim($match[1]);
+            // Laravel wraps the path in an editor link that holds the full system path.
+            return trim(html_entity_decode(strip_tags($match[1]), ENT_QUOTES | ENT_HTML5));
         }
 
         return null;
