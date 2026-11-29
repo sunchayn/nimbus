@@ -45,6 +45,10 @@ const props = withDefaults(
     },
 );
 
+const emit = defineEmits<{
+    clearSearch: [];
+}>();
+
 const workspaceStore = useWorkspaceStore();
 const tabsStore = useTabsStore();
 
@@ -84,22 +88,35 @@ const isFiltering = computed(
     () => props.search.trim().length > 0 || hasActiveRouteFilters(props.filters),
 );
 
+const matches = computed(() =>
+    filterWorkspaceRequests(
+        workspaceStore.listing?.requests ?? [],
+        props.search,
+        props.filters,
+        props.routes,
+    ),
+);
+
 // The full tree keeps serving the reordering, the shown one only has the matches.
 const shownTree = computed(() =>
     isFiltering.value
         ? pruneEmptyFolders(
-              buildWorkspaceTree(
-                  workspaceStore.listing?.folders ?? [],
-                  filterWorkspaceRequests(
-                      workspaceStore.listing?.requests ?? [],
-                      props.search,
-                      props.filters,
-                      props.routes,
-                  ),
-              ),
+              buildWorkspaceTree(workspaceStore.listing?.folders ?? [], matches.value),
           )
         : tree.value,
 );
+
+const hiddenCount = computed(
+    () => (workspaceStore.listing?.requests.length ?? 0) - matches.value.length,
+);
+
+const hiddenNotice = computed(() => {
+    const count = hiddenCount.value;
+    const subject = count === 1 ? '1 request' : `${count} requests`;
+    const cause = hasActiveRouteFilters(props.filters) ? 'search or filters' : 'search';
+
+    return `${subject} hidden by your ${cause}.`;
+});
 
 const hasNoMatches = computed(
     () =>
@@ -287,6 +304,27 @@ const moveTo = (id: string, folder: string) => workspaceStore.move(id, { folder 
                         data-testid="workspace-new-folder"
                     />
                 </AppInputPopover>
+            </div>
+
+            <div
+                v-if="hiddenCount > 0"
+                class="border-default bg-elevated mt-tight gap-tight pl-base pr-hair py-hair flex shrink-0 items-center justify-between rounded-sm border"
+                data-testid="workspace-hidden-notice"
+            >
+                <span class="text-muted min-w-0 truncate text-xs">
+                    {{ hiddenNotice }}
+                </span>
+                <AppButton
+                    icon="i-hugeicons-cancel-01"
+                    aria-label="Clear search"
+                    title="Clear search"
+                    color="neutral"
+                    variant="ghost"
+                    size="xs"
+                    square
+                    data-testid="workspace-clear-search"
+                    @click="emit('clearSearch')"
+                />
             </div>
 
             <WorkspaceEmptyState v-if="isEmpty" :is-loading="workspaceStore.isLoading" />

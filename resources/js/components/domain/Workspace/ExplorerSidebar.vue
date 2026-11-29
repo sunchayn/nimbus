@@ -45,6 +45,11 @@ const isWorkspaceTab = computed(
     () => configStore.workspaceEnabled && tab.value === 'workspace',
 );
 
+const clearSearch = () => {
+    search.value = '';
+    filters.value = emptyRouteFilters();
+};
+
 const versions = computed(() => Object.keys(props.routes || {}));
 
 // Initialize or update the current version when the versions change, such as after a project switch.
@@ -132,6 +137,7 @@ const items = [
                 :routes="allRoutes"
                 class="h-full min-h-0"
                 :class="{ [hiddenClass]: !isWorkspaceTab }"
+                @clear-search="clearSearch"
             />
         </div>
     </div>
