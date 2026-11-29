@@ -3,6 +3,7 @@ import { useConfigStore } from '@/stores/core/useConfigStore';
 import { createTestingPinia } from '@pinia/testing';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 
 const createWrapper = (workspaceEnabled: boolean) => {
     const pinia = createTestingPinia({ createSpy: vi.fn, stubActions: true });
@@ -38,6 +39,22 @@ describe('ExplorerSidebar', () => {
         expect(tabs.text()).toContain('Routes');
         expect(tabs.text()).toContain('Workspace');
         expect(tabs.text()).not.toContain('Collections');
+    });
+
+    it('empties the search when the workspace asks to clear it', async () => {
+        const wrapper = createWrapper(true);
+        const toolbar = wrapper.findComponent({ name: 'ExplorerToolbar' });
+        const workspace = wrapper.findComponent({ name: 'WorkspaceExplorer' });
+
+        toolbar.vm.$emit('update:search', 'order');
+        await nextTick();
+
+        expect(workspace.props('search')).toBe('order');
+
+        workspace.vm.$emit('clearSearch');
+        await nextTick();
+
+        expect(workspace.props('search')).toBe('');
     });
 
     it('keeps both lists rendered and hides the one that is not selected', () => {

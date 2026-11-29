@@ -16,7 +16,10 @@ const summary = {
     hash: 'hash-1',
 };
 
-const createWrapper = (state: Record<string, unknown>) => {
+const createWrapper = (
+    state: Record<string, unknown>,
+    props: Record<string, unknown> = {},
+) => {
     const pinia = createTestingPinia({
         createSpy: vi.fn,
         stubActions: true,
@@ -27,6 +30,7 @@ const createWrapper = (state: Record<string, unknown>) => {
     vi.mocked(useWorkspaceStore().isFolderOpen).mockReturnValue(true);
 
     const wrapper = mount(WorkspaceExplorer, {
+        props,
         global: { plugins: [pinia] },
         attachTo: document.body,
     });
@@ -63,6 +67,39 @@ describe('WorkspaceExplorer', () => {
         });
 
         expect(wrapper.find('[data-testid="workspace-empty"]').exists()).toBe(true);
+    });
+
+    it('tells how many requests the search hides', async () => {
+        const { wrapper } = createWrapper(
+            {
+                listing: {
+                    folders: [],
+                    requests: [
+                        summary,
+                        { ...summary, id: 'request-5678', name: 'List orders' },
+                    ],
+                },
+            },
+            { search: 'orders' },
+        );
+
+        const notice = wrapper.find('[data-testid="workspace-hidden-notice"]');
+
+        expect(notice.text()).toContain('1 request hidden by your search.');
+
+        await wrapper.find('[data-testid="workspace-clear-search"]').trigger('click');
+
+        expect(wrapper.emitted('clearSearch')).toHaveLength(1);
+    });
+
+    it('shows no hidden notice when every request is listed', () => {
+        const { wrapper } = createWrapper({
+            listing: { folders: [], requests: [summary] },
+        });
+
+        expect(wrapper.find('[data-testid="workspace-hidden-notice"]').exists()).toBe(
+            false,
+        );
     });
 
     it('opens a saved request on click', async () => {
