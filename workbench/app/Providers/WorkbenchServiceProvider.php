@@ -6,6 +6,7 @@ namespace Workbench\App\Providers;
 
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\HtmlDumper;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 use Workbench\App\Http\Middleware\WorkbenchToken;
@@ -30,6 +31,11 @@ class WorkbenchServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The demo app lives in workbench/, so dd() paths are shown relative to it.
+        if (! $this->app->runningInConsole()) {
+            HtmlDumper::register(dirname(__DIR__, 2), $this->app->make('config')->get('view.compiled'));
+        }
+
         // Testbench ignores the middleware callbacks of workbench/bootstrap/app.php, so the demo API group is set here.
         // The static except method does not exist in Laravel 10.
         if (method_exists(EncryptCookies::class, 'except')) {

@@ -15,7 +15,8 @@ import ResponseNotice from '@/components/domain/Client/Response/ResponseBody/Res
 import PanelSubHeader from '@/components/layout/PanelSubHeader/PanelSubHeader.vue';
 import { useConfirmationAction } from '@/composables/ui/useConfirmationAction';
 import { withOccurrenceKeys } from '@/utils/ui';
-import { computed, type Ref, ref, shallowRef, watch } from 'vue';
+import { useResizeObserver, useScroll } from '@vueuse/core';
+import { computed, type Ref, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 /*
  * Types & Interfaces.
@@ -126,8 +127,29 @@ const goToNext = () => {
 };
 
 /*
+ * Source path scrolling.
+ */
+
+const sourceElement = useTemplateRef<HTMLElement>('sourcePath');
+const { arrivedState, measure } = useScroll(sourceElement);
+
+useResizeObserver(sourceElement, () => measure());
+
+/*
  * Watchers.
  */
+
+watch(
+    () => selectedDumpsLog.value?.source,
+    () => {
+        if (sourceElement.value) {
+            sourceElement.value.scrollLeft = 0;
+        }
+
+        measure();
+    },
+    { flush: 'post' },
+);
 
 watch(
     () => props.rawContent,
@@ -165,7 +187,15 @@ watch(
 
 <template>
     <PanelSubHeader class="border-b">
-        <div class="flex flex-col">
+        <div
+            ref="sourcePath"
+            class="no-scrollbar overflow-x-auto whitespace-nowrap"
+            :class="{
+                'mask-fade-start': !arrivedState.left,
+                'mask-fade-end': !arrivedState.right,
+            }"
+            data-testid="dump-source"
+        >
             <span class="text-default text-xs">
                 {{ selectedDumpsLog?.source ?? 'Unknown Source' }}
             </span>

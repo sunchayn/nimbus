@@ -1725,6 +1725,11 @@ HTML,
             'expectedComment' => '/var/www/app/Services/PaymentService.php:100',
         ];
 
+        yield 'comment with editor link' => [
+            'html' => '<pre class=sf-dump><span class=sf-dump-num>42</span><span style="color: #A0A0A0;"> // <a href="phpstorm://open?file=/var/www/app/Services/PaymentService.php&amp;line=100">app/Services/PaymentService.php:100</a></span></pre>',
+            'expectedComment' => 'app/Services/PaymentService.php:100',
+        ];
+
         yield 'no comment present' => [
             'html' => '<pre class=sf-dump><span class=sf-dump-num>42</span></pre>',
             'expectedComment' => null,
