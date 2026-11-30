@@ -68,8 +68,3 @@ Treat `record.mjs` as code that follows the UI. Read the diff of the UI change, 
 - Recording against a stale dev server or a built `resources/dist`.
 - Adding many beats. A longer GIF is a bigger file and fewer viewers reach the end.
 - Committing the raw `.webm`.
-
-## Related
-
-- [update-doc-screenshots](../update-doc-screenshots/SKILL.md)
-- [write-comments](../write-comments/SKILL.md)

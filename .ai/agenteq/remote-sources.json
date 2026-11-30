@@ -1,0 +1,41 @@
+{
+  "remotes": {
+    "ai-guidelines": {
+      "selection": {
+        "commands": [],
+        "guidelines": true,
+        "mcp": [
+          "context7",
+          "github"
+        ],
+        "references": [
+          "design::dedicated-design-skills.md",
+          "php::code-shape-examples.md"
+        ],
+        "skills": [
+          "design::*",
+          "laravel-package::*",
+          "php::*",
+          "typescript::*",
+          "vue::*",
+          "laravel::write-laravel-code",
+          "laravel::structure-laravel-modules",
+          "laravel::create-action",
+          "laravel::create-endpoint",
+          "laravel::write-laravel-tests",
+          "laravel::create-mcp-tool",
+          "commit-changes",
+          "finalize-task",
+          "orchestrate-subagents",
+          "push-stacked-prs",
+          "update-remote-capability",
+          "use-ubiquitous-language",
+          "write-comments",
+          "write-docs",
+          "write-plans"
+        ]
+      },
+      "url": "git@github.com:sunchayn/ai-guidelines.git"
+    }
+  }
+}

@@ -71,9 +71,3 @@ Treat `capture.mjs` as code that follows the UI. Read the diff of the UI change,
 - Trusting the `ok` output without opening the image.
 - Editing `wiki/` for anything except screenshots and the wording they require. Larger guide changes need an explicit request.
 - Committing a `resources/dist` change or a build made for the screenshots.
-
-## Related (when adjusting the script)
-
-- [write-comments](../write-comments/SKILL.md)
-- [write-frontend-code](../write-frontend-code/SKILL.md)
-- [task-finalization](../task-finalization/SKILL.md)

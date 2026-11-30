@@ -2,24 +2,36 @@
 
 A Laravel package (`sunchayn/nimbus`). An in-browser API client that extracts validation rules from host routes, builds JSON schemas, and relays requests from a Vue SPA.
 PHP 8.2+, Laravel 10 to 13. Frontend is Vue 3, TypeScript, Tailwind v4.
-No database, no Eloquent, no migrations.
+Nimbus has no database, Eloquent models or migrations of its own.
 
 ## Conventions
 
-- Use Laravel-native APIs and the existing `NimbusServiceProvider` before adding abstractions.
-- Add only what the change needs. No new dependency without approval.
 - Never execute host application code during extraction. Read source through the AST modules.
-- Support the matrix in `.github/workflows/php-tests.yml`. See `package-compatibility`.
+- Support the matrix in `.github/workflows/php-tests.yml`. Reproduce one cell with `composer switch:lNN && composer test`, and keep every `switch:lNN` script.
+- The `nesbot/carbon` package spans two majors. The `spatie/laravel-data` and `devizzent/cebe-php-openapi` packages are optional, so code that uses them must degrade when they are absent.
+- PHP code passes PHPStan level 8.
+- Add a Strategy class for an interchangeable behaviour family such as extraction, not a new branch.
 
 ## Structure
 
-- `src/Modules/<Domain>`: logic by domain (`Ast`, `Config`, `Export`, `Extractor`, `Relay`, `Routes`, `Schemas`). Create a subfolder only when a class needs it.
+- `src/Modules/<Domain>`: logic by domain (`Ast`, `Config`, `Doctor`, `Export`, `Extractor`, `Intellisense`, `Magic`, `Mcp`, `Relay`, `Routes`, `Schemas`, `Workspace`).
 - `src/Http/Api/<Domain>`, `src/Http/Web/Controllers`: HTTP layer. Routes in `routes/api.php` and `routes/web.php`.
-- `src/Console`: Artisan commands.
+- `src/Console`: Artisan commands. Register through `NimbusServiceProvider`.
+- The `Queries/` folder of a module holds read-only AST helpers such as `ClassQuery`. They are never Eloquent queries.
+- Strategy families live in `Services/<Area>/Strategies` with their interfaces in `Contracts`.
 - `resources/js`: see each folder's `README.md`. Never edit `interfaces/generated`, run `php bin/intellisense`.
 - `workbench/`: Testbench dev app with demo routes (`_demo/*`), an OpenAPI file, and seeders. Its code uses the `Workbench\` namespace.
 - `tests/App` and `tests/Integration` mirror `src`. `tests/E2E` is Playwright and runs against `workbench/`. `resources/js/tests` is Vitest.
-- Modules are isolated. Cross them through Actions, DTOs, or `Contracts`, and add a contract only when a second module needs it.
+- Modules are isolated. Cross them through Actions, DTOs, or `Contracts`.
+
+## Routes
+
+- The Nimbus routes are internal toolbox endpoints for its own frontend, not a REST API.
+- Keep their current paths, route names and controller shapes. REST naming and versioning rules do not apply to them.
+
+## Tests
+
+- PHP tests that need the framework extend `Sunchayn\Nimbus\Tests\TestCase`.
 
 ## Commands
 
@@ -28,37 +40,14 @@ No database, no Eloquent, no migrations.
 - `npm run style:check`, `npm run type:check`, `npm run test:run`, `npm run test:e2e`
 - `composer build`, `composer serve`: build the `workbench/` app (Testbench) and serve it on two servers, ports 8000 and 8001. E2E starts or reuses the same servers through Playwright. Demo UI at `/demo`.
 - `composer dev`: `composer serve` and `npm run dev` together.
-- `php bin/intellisense`
+- `php bin/intellisense`: run it when the backend shape behind a TypeScript interface changes.
 
-Prefer a named script over a vendor binary.
+## Git
 
-## Commits
-
-- Conventional Commits, `type(scope): description`.
+- The default branch is `base`.
 - release-please owns `CHANGELOG.md` and versions. Do not edit them.
 - Never build or commit `resources/dist` files in a PR. The release workflow builds and commits them. Do not run `npm run build` or `npm run build:dev` to produce a change for a PR.
+
+## Documentation
+
 - Update `wiki/user-guide` for user-facing changes and `wiki/contribution-guide` for architecture changes.
-
-## Agent Behavior
-
-- A question is not a command. Answer it and wait for instruction before editing.
-- No emojis or em dashes.
-- No documentation files unless asked. Write plans and audits to `.ai/artifacts/` with a dated name.
-- Do not edit `wiki/` unless asked.
-
-## Subagents
-
-Delegate non-trivial, multi-file, or refactoring work to a subagent. Review its diff against `write-php-code`, `write-comments`, `write-php-test`, and `write-frontend-code`, then run `task-finalization`. Skip the split for small low-risk changes.
-
-## Skills
-
-- `scaffold-module`: where files go and how they are wired.
-- `create-dto-action`: Action and DTO pairs.
-- `write-php-code`: PHP conventions.
-- `write-comments`: comment rules for PHP, TypeScript, Vue.
-- `write-php-test`: PHPUnit conventions.
-- `write-frontend-code`: Vue, TypeScript, Tailwind, and their tests.
-- `task-finalization`: checks before marking work done.
-- `package-compatibility`: PHP and Laravel matrix.
-- `update-doc-screenshots`: re-capture user guide screenshots after UI changes.
-- `record-demo-video`: re-record the demo GIF after UI changes.

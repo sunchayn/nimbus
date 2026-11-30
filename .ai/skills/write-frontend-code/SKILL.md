@@ -31,7 +31,7 @@ Put code in the right folder, type it strictly, style it with the existing Tailw
    - Icons use full literal names such as `i-hugeicons-cancel-01`, through `AppIcon` or an `icon` prop. Never build a name from parts.
 8. Run `npm run style:fix` instead of formatting by hand.
 9. Add `data-testid` to elements tests need.
-10. Apply `write-comments`.
+10. Apply `write-vue-code`, `write-typescript-code` and `write-comments`. This skill wins where they differ.
 
 ## Testing
 
@@ -50,8 +50,3 @@ Put code in the right folder, type it strictly, style it with the existing Tailw
 - Raw palette classes, arbitrary values, or class name assertions in tests.
 - Editing `interfaces/generated`.
 - `any` or non-null assertions to silence the type checker.
-
-## Related
-
-- [write-comments](../write-comments/SKILL.md)
-- [task-finalization](../task-finalization/SKILL.md)

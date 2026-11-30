@@ -31,7 +31,8 @@ node_modules/
 .mcp.json
 .agents
 .claude
-.ai/agenteq
+.ai/agenteq/*
+!.ai/agenteq/remote-sources.json
 CLAUDE.md
 AGENTS.md
 skills-lock.json
