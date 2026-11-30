@@ -5,7 +5,8 @@
         ".": {
             "release-type": "node",
             "extra-files": [
-                "resources/js/pages/Settings.vue"
+                "resources/js/pages/Settings.vue",
+                "wiki/website/.vitepress/config.mts"
             ],
             "changelog-path": "CHANGELOG.md",
             "changelog-sections": [

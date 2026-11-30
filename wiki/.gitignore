@@ -1,0 +1,4 @@
+website/dist
+website/.vitepress/cache
+website/.env
+website/.env.local

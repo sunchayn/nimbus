@@ -6,7 +6,7 @@ namespace Sunchayn\Nimbus\Modules\Doctor\Services;
 
 class SingleThreadedServerDetector
 {
-    public const GUIDE_URL = 'https://github.com/sunchayn/nimbus/tree/base/wiki/user-guide#making-nimbus-work-with-single-threaded-servers';
+    public const GUIDE_URL = 'https://nimbus.sunchayn.dev/docs/troubleshooting/single-threaded-servers';
 
     public function isSameHostAndPort(string $first, string $second): bool
     {

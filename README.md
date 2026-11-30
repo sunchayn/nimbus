@@ -76,12 +76,12 @@ That's it! Nimbus will automatically discover your API routes and their validati
 > [!NOTE]
 > **Single-Threaded Server Environments**
 > When using `php artisan serve` or Laravel Sail, concurrent relay requests may lead to timeouts due to PHP's single-threaded nature.
-> Refer to the [Single-Threaded Guide](wiki/user-guide/README.md#making-nimbus-work-with-single-threaded-servers) for the recommended workaround.
+> Refer to the [single-threaded servers guide](https://nimbus.sunchayn.dev/docs/troubleshooting/single-threaded-servers) for the recommended workaround.
 
 ## Documentation
 
-*   **[User Guide](wiki/user-guide/README.md)**: Comprehensive interface walkthrough and troubleshooting.
-*   **[Contributor Guide](wiki/contribution-guide/README.md)**: Architecture overview and local development instructions.
+*   **[User Guide](https://nimbus.sunchayn.dev/docs/)**: Comprehensive interface walkthrough and troubleshooting.
+*   **[Contributor Guide](https://nimbus.sunchayn.dev/docs/contributing/)**: Architecture overview and local development instructions.
 
 ## Security Considerations
 - **Development Only**: Nimbus is designed for local development environments. Do not deploy it to production servers.

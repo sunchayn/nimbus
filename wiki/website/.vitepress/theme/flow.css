@@ -1,0 +1,78 @@
+/*
+ * Flow diagrams, drawn with the borders, surfaces and radius of the app.
+ */
+.flow {
+    @apply my-loose flex flex-col items-center;
+}
+
+.flow > * {
+    @apply w-full;
+}
+
+/* Every block after the first hangs from a line with an arrow head. */
+.flow > * + * {
+    @apply relative;
+    margin-block-start: calc(var(--spacing-loose) * 2);
+}
+
+.flow > * + *::before {
+    content: '';
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: 50%;
+    width: var(--spacing-line);
+    height: calc(var(--spacing-loose) * 2);
+    background: var(--ui-border-accented);
+}
+
+.flow > * + *::after {
+    content: '';
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: 50%;
+    width: var(--spacing-base);
+    height: var(--spacing-base);
+    border-right: var(--spacing-line) solid var(--ui-text-dimmed);
+    border-bottom: var(--spacing-line) solid var(--ui-text-dimmed);
+    transform: translate(-50%, -25%) rotate(45deg);
+}
+
+.flow-step {
+    @apply gap-hair p-loose flex flex-col items-center rounded-(--ui-radius) border border-(--ui-border) bg-(--ui-bg-muted) text-center;
+}
+
+.flow-title {
+    @apply font-medium text-(--ui-text-highlighted);
+}
+
+.VPContent .vp-doc .flow-code {
+    @apply p-0 text-xs text-(--ui-text-muted);
+    background: none;
+    overflow-wrap: anywhere;
+}
+
+.flow-note {
+    @apply text-sm text-(--ui-text-muted);
+}
+
+.flow-branch {
+    @apply gap-base p-base flex flex-col rounded-(--ui-radius) border border-dashed border-(--ui-border-accented);
+}
+
+.flow-label {
+    @apply text-center text-xs text-(--ui-text-muted);
+}
+
+.flow-paths {
+    @apply gap-base grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(var(--wiki-flow-path), 100%), 1fr));
+}
+
+/* Paths with long class names take a full row each, so no name breaks. */
+.flow-ordered .flow-paths {
+    grid-template-columns: 1fr;
+}
+
+.flow-paths .flow-step {
+    @apply px-tight bg-(--ui-bg) justify-start;
+}

@@ -1,0 +1,411 @@
+/*
+ * Page content, such as text, steps, tables, code blocks, callouts and the pager.
+ */
+.VPContent .vp-doc {
+    font-size: var(--wiki-text);
+    line-height: var(--wiki-leading);
+}
+
+/* Body text is softer than the headings, so the two are easy to tell apart. */
+.VPContent .vp-doc p,
+.VPContent .vp-doc li {
+    @apply text-(--ui-text-toned);
+    line-height: var(--wiki-leading);
+}
+
+.VPContent .vp-doc :is(h1, h2, h3, h4, strong) {
+    @apply text-(--ui-text-highlighted);
+}
+
+.VPContent .vp-doc h1 {
+    @apply mb-base;
+    font-size: var(--wiki-text-h1);
+    line-height: 1.2;
+    letter-spacing: var(--wiki-tracking-title);
+}
+
+/* The first paragraph introduces the page. */
+.VPContent .vp-doc h1 + p {
+    @apply text-(--ui-text-muted);
+}
+
+.VPContent .vp-doc h2 {
+    margin-block: calc(var(--spacing-loose) * 3) var(--spacing-loose);
+    padding-block-start: calc(var(--spacing-loose) + var(--spacing-base));
+    font-size: var(--wiki-text-h2);
+    line-height: 1.3;
+}
+
+.VPContent .vp-doc h3 {
+    margin-block: calc(var(--spacing-loose) * 3) var(--spacing-base);
+    font-size: var(--wiki-text-h3);
+}
+
+/* A small heading sits close to its text and far from the text before it. */
+.VPContent .vp-doc h4 {
+    margin-block: calc(var(--spacing-loose) * 2) 0;
+    font-size: var(--wiki-text);
+}
+
+.VPContent .vp-doc h3 + h4 {
+    @apply mt-loose;
+}
+
+.VPContent .vp-doc h4 + * {
+    @apply mt-tight;
+}
+
+/* Code in a heading drops its box, so the heading reads as one line. */
+.VPContent .vp-doc :is(h2, h3, h4) > code {
+    @apply p-0;
+    background: none;
+    color: inherit;
+}
+
+.VPContent .vp-doc a {
+    font-weight: inherit;
+    text-decoration-color: var(--ui-border-accented);
+}
+
+.VPContent .vp-doc a:hover {
+    text-decoration-color: currentColor;
+}
+
+/* A linked heading stops below the fixed header. */
+@media (min-width: 60rem) {
+    .VPContent .vp-doc [id] {
+        scroll-margin-top: calc(var(--vp-nav-height) + var(--wiki-pane-gap));
+    }
+}
+
+/* The anchor follows the title, so it never reaches the pane border. */
+.VPContent .vp-doc a.header-anchor {
+    @apply ms-base;
+    position: static;
+    text-decoration: none;
+}
+
+.VPContent .vp-doc :not(pre) > code {
+    border-radius: calc(var(--ui-radius) - var(--spacing-hair));
+}
+
+.VPContent .vp-doc img {
+    @apply h-auto;
+    border: var(--spacing-line) solid var(--ui-border);
+    border-radius: var(--ui-radius);
+}
+
+/* Steps. */
+
+.vp-doc .steps > ol {
+    @apply p-0;
+    list-style: none;
+    counter-reset: step;
+}
+
+.vp-doc .steps > ol > li {
+    @apply relative m-0;
+    padding: 0 0 var(--spacing-loose) var(--wiki-indent);
+    counter-increment: step;
+}
+
+.vp-doc .steps > ol > li::before {
+    @apply absolute top-hair grid place-items-center w-(--wiki-marker) h-(--wiki-marker) bg-(--ui-bg-muted);
+    content: counter(step);
+    left: 0;
+    border: var(--spacing-line) solid var(--ui-border-accented);
+    border-radius: calc(var(--ui-radius) - var(--spacing-hair));
+    font: 500 var(--text-xxs) var(--font-mono);
+}
+
+.vp-doc .steps > ol > li:not(:last-child)::after {
+    @apply absolute w-line bg-(--ui-border);
+    content: "";
+    top: calc(var(--wiki-marker) + var(--spacing-base));
+    bottom: var(--spacing-tight);
+    left: calc(var(--wiki-marker) / 2);
+}
+
+.vp-doc .steps > ol > li > p:first-child {
+    margin-block-start: 0;
+}
+
+/* Tables. */
+
+.vp-doc .table-frame {
+    @apply my-loose overflow-x-auto;
+    border: var(--spacing-line) solid var(--ui-border);
+    border-radius: var(--ui-radius);
+}
+
+.VPContent .vp-doc .table-frame table {
+    @apply table w-full m-0;
+    font-size: var(--text-sm);
+}
+
+.VPContent .vp-doc .table-frame tr {
+    @apply bg-(--ui-bg);
+    border: 0;
+}
+
+.VPContent .vp-doc .table-frame th,
+.VPContent .vp-doc .table-frame td {
+    @apply py-base px-loose;
+    border: 0;
+    border-bottom: var(--spacing-line) solid var(--ui-border);
+    vertical-align: top;
+}
+
+.VPContent .vp-doc .table-frame th {
+    @apply bg-(--ui-bg-muted) font-medium text-(--ui-text-muted);
+    font-size: var(--text-xs);
+}
+
+.VPContent .vp-doc .table-frame tr:last-child td {
+    border-bottom: 0;
+}
+
+.VPContent .vp-doc .table-frame td:first-child:not(:only-child) {
+    @apply font-medium;
+    border-inline-end: var(--spacing-line) solid var(--ui-border);
+}
+
+/* Walkthrough, a looping demo in a browser window with a button that opens the video. */
+
+.walkthrough {
+    @apply my-loose overflow-hidden;
+    border: var(--spacing-line) solid var(--ui-border);
+    border-radius: var(--ui-radius);
+}
+
+.walkthrough-bar {
+    @apply grid items-center h-(--toolbar-height) px-loose bg-(--ui-bg-muted);
+    grid-template-columns: 1fr auto 1fr;
+    border-bottom: var(--spacing-line) solid var(--ui-border);
+}
+
+.walkthrough-dots {
+    @apply flex gap-base;
+}
+
+.walkthrough-dots i {
+    @apply w-dot-sm h-dot-sm bg-(--ui-bg-accented);
+    border-radius: 50%;
+}
+
+.walkthrough-url {
+    @apply text-(--ui-text-dimmed);
+    font: 400 var(--text-xs) / var(--text-xs--line-height) var(--font-mono);
+}
+
+.walkthrough-screen {
+    @apply relative;
+}
+
+.VPContent .vp-doc .walkthrough-screen video {
+    @apply block w-full h-auto;
+}
+
+/* Grain over the demo, so the button stands out from the moving screen. */
+.walkthrough-screen::after {
+    @apply absolute inset-0;
+    content: "";
+    background: var(--wiki-noise);
+    opacity: var(--wiki-noise-opacity);
+    pointer-events: none;
+}
+
+.VPContent .vp-doc a.walkthrough-button {
+    @apply absolute flex items-center gap-base bg-(--ui-primary) whitespace-nowrap font-medium text-(--ui-text-inverted);
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    padding: var(--spacing-tight) var(--spacing-loose) var(--spacing-tight)
+        var(--spacing-tight);
+    border-radius: calc(var(--wiki-play));
+    box-shadow: var(--elevation-modal);
+    text-decoration: none;
+}
+
+.walkthrough-play {
+    @apply grid place-items-center w-(--wiki-play) h-(--wiki-play) bg-(--ui-bg) text-(--ui-text);
+    border-radius: 50%;
+}
+
+.walkthrough-dialog {
+    @apply w-(--wiki-player-width) max-w-none p-0 text-center;
+    margin: auto;
+    border: 0;
+    background: transparent;
+}
+
+.walkthrough-dialog::backdrop {
+    @apply bg-(--surface-scrim);
+    backdrop-filter: blur(var(--spacing-tight));
+}
+
+.walkthrough-player {
+    @apply mb-loose overflow-hidden rounded-(--ui-radius) bg-(--ui-bg);
+    aspect-ratio: 16 / 9;
+    box-shadow: var(--elevation-modal);
+}
+
+.walkthrough-player iframe {
+    @apply w-full h-full;
+    border: 0;
+}
+
+/* Code blocks, with the language and the copy button in a toolbar. */
+
+.VPContent .vp-doc div[class*="language-"] {
+    @apply pt-(--wiki-code-bar-height);
+    margin: var(--spacing-loose) 0;
+    border: var(--spacing-line) solid var(--ui-border);
+    border-radius: var(--ui-radius);
+}
+
+/* The second selector keeps the toolbar visible on hover, focus and copy. */
+.VPContent .vp-doc div[class*="language-"] > span.lang,
+.VPContent .vp-doc div[class*="language-"] > button.copy + span.lang {
+    @apply flex items-center h-(--wiki-code-bar-height) px-base bg-(--ui-bg-muted) font-normal;
+    top: 0;
+    inset-inline: 0;
+    border-bottom: var(--spacing-line) solid var(--ui-border);
+    border-radius: var(--ui-radius) var(--ui-radius) 0 0;
+    opacity: 1;
+}
+
+.VPContent .vp-doc div[class*="language-"] > button.copy {
+    @apply top-hair w-item-md h-item-md;
+    right: var(--spacing-hair);
+    z-index: 3;
+    background-size: var(--spacing-icon-sm);
+    opacity: 1;
+}
+
+.VPContent .vp-doc div[class*="language-"] pre,
+.VPContent .vp-doc div[class*="language-"] .line-numbers-wrapper {
+    @apply py-base;
+}
+
+.VPContent .vp-doc div[class*="language-"] pre code,
+.VPContent .vp-doc div[class*="language-"] .line-numbers-wrapper {
+    font-size: var(--text-sm);
+    line-height: var(--wiki-leading);
+}
+
+.VPContent .vp-doc div[class*="language-"] .line-numbers-wrapper {
+    @apply top-(--wiki-code-bar-height);
+}
+
+/* Callouts, marked by a status dot. */
+
+.VPContent .vp-doc .custom-block {
+    @apply relative isolate bg-(--ui-bg) text-(--ui-text);
+    --callout-color: var(--ui-info);
+    padding: var(--spacing-loose) var(--spacing-loose) var(--spacing-loose)
+        var(--wiki-indent);
+    border: var(--spacing-line) solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    font-size: var(--text-sm);
+}
+
+.VPContent .vp-doc .custom-block.tip {
+    --callout-color: var(--ui-success);
+}
+
+.VPContent .vp-doc .custom-block.warning {
+    --callout-color: var(--ui-warning);
+}
+
+.VPContent .vp-doc .custom-block.danger {
+    --callout-color: var(--ui-error);
+}
+
+/* The dot copies AppRoundIndicator of the app, with a shaded core and a soft side glow. */
+.VPContent .vp-doc .custom-block::before,
+.VPContent .vp-doc .custom-block::after {
+    @apply absolute rounded-full;
+    content: "";
+}
+
+/* Both parts are centered on the first line of the title. */
+.VPContent .vp-doc .custom-block::before {
+    @apply left-loose size-dot-sm;
+    top: calc(
+        var(--spacing-loose) +
+            (var(--text-sm--line-height) - var(--spacing-dot-sm)) / 2
+    );
+    border: var(--spacing-line) solid var(--callout-color);
+    background: radial-gradient(
+        circle at bottom,
+        var(--callout-color) 75%,
+        var(--ui-bg) 100%
+    );
+}
+
+.VPContent .vp-doc .custom-block::after {
+    @apply size-dot-xs -z-1 opacity-40;
+    top: calc(
+        var(--spacing-loose) +
+            (var(--text-sm--line-height) - var(--spacing-dot-xs)) / 2
+    );
+    left: calc(
+        var(--spacing-loose) +
+            (var(--spacing-dot-sm) - var(--spacing-dot-xs)) / 2
+    );
+    box-shadow:
+        var(--spacing-dot-xs) 0 var(--spacing-dot-xs) var(--callout-color),
+        calc(var(--spacing-dot-xs) * -1) 0 var(--spacing-dot-xs)
+            var(--callout-color);
+}
+
+.VPContent .vp-doc .custom-block .custom-block-title {
+    @apply text-sm m-0 font-semibold text-(--callout-color);
+}
+
+.VPContent .vp-doc .custom-block p {
+    margin: var(--spacing-tight) 0 0;
+}
+
+/* Footer and pager. */
+
+.VPContent .VPDoc .VPDocFooter {
+    margin-block-start: calc(var(--spacing-loose) * 2);
+    padding-block-end: calc(var(--spacing-loose) * 3);
+}
+
+.VPDocFooter .prev-next {
+    @apply gap-tight;
+    padding-block-start: 0;
+    border: 0;
+}
+
+.VPDocFooter .pager-link {
+    @apply py-base px-loose;
+    border: var(--spacing-line) solid var(--ui-border);
+    border-radius: var(--ui-radius);
+}
+
+.VPDocFooter .pager-link:hover {
+    @apply bg-(--ui-bg-muted);
+}
+
+.VPDocFooter .pager-link .desc {
+    @apply text-(--ui-text-dimmed);
+    font-size: var(--text-xxs);
+}
+
+.VPDocFooter .pager-link .title {
+    @apply font-normal text-(--ui-text);
+    font-size: var(--text-sm);
+}
+
+.VPContent .vp-doc .custom-block :is(a, code) {
+    color: inherit;
+}
+
+.VPContent .vp-doc .custom-block code {
+    @apply bg-(--ui-bg-elevated);
+}

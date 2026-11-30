@@ -1,0 +1,377 @@
+/*
+ * The search window, styled like the command palette of the app.
+ */
+
+/* VitePress sets these with a doubled root, so the same weight is needed. */
+:root:root {
+    --docsearch-modal-background: var(--surface-overlay);
+    --docsearch-footer-background: var(--surface-overlay);
+    --docsearch-searchbox-background: var(--ui-bg-muted);
+    --docsearch-hit-background: var(--ui-bg-muted);
+    --docsearch-highlight-color: var(--ui-bg-elevated);
+    --docsearch-hit-highlight-color: var(--ui-bg-accented);
+    --docsearch-focus-color: var(--ui-border-accented);
+    --docsearch-modal-width: var(--wiki-search-modal-width);
+    --docsearch-modal-height: var(--wiki-search-height);
+    --docsearch-logo-color: var(--ui-text-dimmed);
+    --docsearch-text-color: var(--ui-text);
+    --docsearch-muted-color: var(--ui-text-muted);
+}
+
+div.VPLocalSearchBox .shell,
+.DocSearch-Container .DocSearch-Modal {
+    @apply overflow-hidden bg-(--surface-overlay);
+    border: var(--spacing-line) solid var(--ui-border-accented);
+    border-radius: var(--wiki-search-radius);
+    box-shadow: var(--elevation-modal);
+}
+
+/* The local window. */
+
+div.VPLocalSearchBox .shell {
+    @apply w-(--wiki-search-fit) p-0;
+    gap: 0;
+}
+
+div.VPLocalSearchBox .search-bar {
+    @apply flex-none h-(--wiki-search-bar) px-base;
+    border: 0;
+    border-bottom: var(--spacing-line) solid var(--overlay-separator);
+    border-radius: 0;
+}
+
+div.VPLocalSearchBox .search-bar:focus-within {
+    border-color: var(--ui-border);
+}
+
+/* The spinner sits before the actions, so it never splits them. */
+div.VPLocalSearchBox .search-loading {
+    @apply -order-2;
+}
+
+div.VPLocalSearchBox .search-input {
+    @apply px-base;
+    font-size: var(--wiki-search-text);
+}
+
+div.VPLocalSearchBox .search-actions {
+    @apply items-center;
+}
+
+div.VPLocalSearchBox .results {
+    @apply flex-1 justify-start gap-hair p-base;
+    scroll-padding-block: var(--spacing-base);
+}
+
+div.VPLocalSearchBox .results > li {
+    @apply flex-none;
+}
+
+div.VPLocalSearchBox .results .result {
+    border: var(--spacing-line) solid transparent;
+    border-radius: var(--ui-radius);
+}
+
+div.VPLocalSearchBox .results .result.selected {
+    @apply bg-(--ui-bg-elevated);
+    border-color: var(--ui-border-accented);
+}
+
+div.VPLocalSearchBox .results .result::after {
+    @apply flex-none w-icon-sm h-icon-sm me-loose bg-(--ui-text-dimmed) invisible;
+    content: "";
+    mask: var(--icon-enter) center / contain no-repeat;
+}
+
+div.VPLocalSearchBox .results .result.selected::after {
+    @apply visible;
+}
+
+div.VPLocalSearchBox .result > div {
+    @apply flex-1 min-w-0 m-loose;
+}
+
+/* The match comes first, and the pages that lead to it follow below. */
+div.VPLocalSearchBox .titles {
+    @apply gap-x-tight gap-y-tight p-0 text-(--ui-text-dimmed);
+    font-size: var(--text-xs);
+}
+
+div.VPLocalSearchBox .results .result.selected .title:not(.main) {
+    color: var(--ui-text-dimmed) !important;
+}
+
+div.VPLocalSearchBox .titles .title-icon {
+    @apply hidden;
+}
+
+div.VPLocalSearchBox .titles .title.main {
+    @apply -order-1 font-normal text-(--ui-text);
+    flex-basis: 100%;
+    font-size: var(--text-sm);
+}
+
+div.VPLocalSearchBox .titles .title:nth-last-child(2) .local-search-icon {
+    @apply hidden;
+}
+
+div.VPLocalSearchBox .titles .title .local-search-icon {
+    font-size: var(--text-xs);
+}
+
+div.VPLocalSearchBox .results mark {
+    @apply p-0 bg-(--ui-bg-accented) text-(--ui-text);
+    border-radius: var(--spacing-hair);
+}
+
+/* Excerpts arrive after the list, so their space is reserved. */
+div.VPLocalSearchBox .excerpt-wrapper {
+    @apply h-(--wiki-excerpt-height) mt-base overflow-hidden;
+}
+
+div.VPLocalSearchBox .search-keyboard-shortcuts {
+    @apply flex-none py-base px-loose text-(--ui-text-muted);
+    border-top: var(--spacing-line) solid var(--overlay-separator);
+}
+
+/* A fixed height keeps the window still while results and details load. */
+@media (min-width: 48rem) {
+    div.VPLocalSearchBox .shell {
+        @apply h-(--wiki-search-height);
+    }
+}
+
+@media (max-width: 47.99rem) {
+    div.VPLocalSearchBox .shell {
+        @apply w-(--wiki-search-full);
+        border: 0;
+        border-radius: 0;
+    }
+}
+
+/* The Algolia window, which replaces the local one when the keys are set. */
+
+.DocSearch-Modal .DocSearch-SearchBar {
+    @apply p-0;
+    border-bottom: var(--spacing-line) solid var(--overlay-separator);
+}
+
+.DocSearch-Modal .DocSearch-Form {
+    @apply h-(--wiki-search-bar) px-loose;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.DocSearch-Modal .DocSearch-MagnifierLabel svg {
+    @apply w-icon-sm h-icon-sm;
+}
+
+.DocSearch-Modal .DocSearch-Input {
+    @apply px-base;
+    font-size: var(--wiki-search-text);
+}
+
+.DocSearch-Modal .DocSearch-Dropdown {
+    @apply flex-1 px-base;
+}
+
+.DocSearch-Modal .DocSearch-Hit-source {
+    @apply bg-(--surface-overlay) uppercase text-(--ui-text-dimmed);
+    padding: var(--spacing-base) var(--spacing-base) var(--spacing-tight);
+    font: 500 var(--text-xxs) / var(--text-xxs--line-height) var(--font-mono);
+}
+
+.DocSearch-Modal .DocSearch-Hit {
+    @apply pb-hair;
+}
+
+.DocSearch-Modal .DocSearch-Hit a {
+    @apply px-loose;
+    border: var(--spacing-line) solid transparent;
+    border-radius: var(--ui-radius);
+    background: transparent;
+    box-shadow: none;
+}
+
+.DocSearch-Modal .DocSearch-Hit[aria-selected="true"] a {
+    @apply bg-(--ui-bg-elevated);
+    border-color: var(--ui-border-accented);
+}
+
+.DocSearch-Modal .DocSearch-Hit-Container {
+    @apply p-0 text-(--ui-text);
+}
+
+.DocSearch-Modal .DocSearch-Hit-icon {
+    @apply w-icon-sm text-(--ui-text-dimmed);
+}
+
+.DocSearch-Modal .DocSearch-Hit-Tree {
+    @apply hidden;
+}
+
+.DocSearch-Modal .DocSearch-Hit-content-wrapper {
+    @apply gap-tight;
+    margin-inline: var(--spacing-loose) 0;
+}
+
+.DocSearch-Modal .DocSearch-Hit-title {
+    @apply font-normal text-(--ui-text);
+    font-size: var(--text-sm);
+}
+
+.DocSearch-Modal .DocSearch-Hit-path {
+    @apply text-(--ui-text-dimmed);
+    font-size: var(--text-xs);
+}
+
+.DocSearch-Modal .DocSearch-Hit mark {
+    @apply bg-(--ui-bg-accented) text-(--ui-text);
+    border-radius: var(--spacing-hair);
+    text-decoration: none;
+}
+
+.DocSearch-Modal .DocSearch-Footer {
+    border-top: var(--spacing-line) solid var(--overlay-separator);
+    box-shadow: none;
+}
+
+/* The empty window suggests pages, and any typed text replaces them. */
+
+.search-discover {
+    @apply flex flex-1 flex-col gap-base min-h-0 overflow-y-auto p-loose;
+}
+
+.search-discover-title {
+    @apply uppercase text-(--ui-text-dimmed);
+    font: 500 var(--text-xxs) / var(--text-xxs--line-height) var(--font-mono);
+}
+
+.search-discover ul {
+    @apply grid gap-base;
+    grid-template-columns: repeat(auto-fill, minmax(var(--wiki-card-min), 1fr));
+}
+
+.search-discover a {
+    @apply grid gap-x-loose content-center h-full p-loose text-(--ui-text-muted);
+    grid-template-columns: auto 1fr;
+    border: var(--spacing-line) solid var(--overlay-separator);
+    border-radius: var(--ui-radius);
+    font-size: var(--text-xs);
+}
+
+.search-discover a:hover,
+.search-discover a:focus-visible {
+    @apply bg-(--ui-bg-elevated);
+    border-color: var(--ui-border-accented);
+}
+
+.search-discover strong {
+    @apply font-medium text-(--ui-text);
+    font-size: var(--text-sm);
+}
+
+.search-discover a > span:last-child {
+    grid-column: 2;
+}
+
+.search-discover-icon {
+    @apply grid place-items-center w-item-md h-item-md bg-(--ui-bg-muted) text-(--ui-text);
+    grid-row: span 2;
+    align-self: start;
+    border: var(--spacing-line) solid var(--overlay-separator);
+    border-radius: calc(var(--ui-radius) - var(--spacing-hair));
+}
+
+/* A search without results states it quietly and offers a few pages. */
+
+/* The local message is loose text, so it stays in the normal flow. */
+div.VPLocalSearchBox .no-results::before {
+    @apply block mb-base;
+}
+
+div.VPLocalSearchBox .no-results {
+    @apply py-loose px-base text-start text-(--ui-text-muted);
+    font-size: var(--text-sm);
+}
+
+.DocSearch-Modal .DocSearch-NoResults {
+    @apply flex flex-col items-start gap-base w-auto max-h-none m-0 py-loose px-base text-start text-(--ui-text-muted);
+    font-size: var(--text-sm);
+}
+
+div.VPLocalSearchBox .no-results::before,
+.DocSearch-Modal .DocSearch-NoResults::before {
+    @apply w-icon-lg h-icon-lg bg-(--ui-text-dimmed);
+    content: "";
+    mask: var(--icon-no-results) center / contain no-repeat;
+}
+
+.DocSearch-Modal .DocSearch-NoResults .DocSearch-Screen-Icon {
+    @apply hidden;
+}
+
+.DocSearch-Modal .DocSearch-NoResults .DocSearch-Title {
+    @apply m-0 text-(--ui-text-muted);
+    font-size: var(--text-sm);
+}
+
+.DocSearch-Modal .DocSearch-NoResults .DocSearch-Title strong {
+    @apply text-(--ui-text);
+}
+
+.search-missing {
+    @apply hidden flex-1 flex-col gap-tight min-h-0 overflow-y-auto mx-loose py-loose;
+    border-top: var(--spacing-line) solid var(--overlay-separator);
+}
+
+.search-missing a {
+    @apply flex items-center gap-base h-item-md px-base text-(--ui-text-muted);
+    margin-inline: calc(var(--spacing-base) * -1);
+    border-radius: calc(var(--ui-radius) - var(--spacing-hair));
+    font-size: var(--text-sm);
+}
+
+.search-missing a:hover,
+.search-missing a:focus-visible {
+    @apply bg-(--ui-bg-elevated) text-(--ui-text);
+}
+
+div.VPLocalSearchBox .shell:has(.no-results) > .results,
+.DocSearch-Modal:has(.DocSearch-NoResults) .DocSearch-Dropdown {
+    @apply flex-none h-auto;
+}
+
+div.VPLocalSearchBox .shell:has(.no-results) > .search-missing,
+.DocSearch-Modal:has(.DocSearch-NoResults):has(
+        .DocSearch-Input:not(:placeholder-shown)
+    )
+    > .search-missing {
+    @apply flex;
+}
+
+/* The footer stays last, below the suggestions that were added after it. */
+div.VPLocalSearchBox .search-keyboard-shortcuts,
+.DocSearch-Modal .DocSearch-Footer {
+    @apply order-1;
+}
+
+div.VPLocalSearchBox
+    .shell:has(#localsearch-input:placeholder-shown)
+    > .results,
+.DocSearch-Modal:has(.DocSearch-Input:placeholder-shown) .DocSearch-Dropdown,
+div.VPLocalSearchBox
+    .shell:has(#localsearch-input:not(:placeholder-shown))
+    > .search-discover,
+.DocSearch-Modal:has(.DocSearch-Input:not(:placeholder-shown))
+    .search-discover {
+    @apply hidden;
+}
+
+@media (min-width: 48rem) {
+    .DocSearch-Modal {
+        @apply h-(--wiki-search-height);
+    }
+}

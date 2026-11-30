@@ -1,0 +1,471 @@
+body {
+    @apply text-sm bg-(--ui-bg-muted);
+}
+
+.icon {
+    @apply flex-none w-icon-sm h-icon-sm;
+    background: currentColor;
+    mask: var(--icon) center / contain no-repeat;
+}
+
+.icon-folder {
+    --icon: var(--icon-folder);
+}
+
+.icon-copy {
+    --icon: var(--icon-copy);
+}
+
+.icon-edit {
+    --icon: var(--icon-edit);
+}
+
+.icon-github {
+    --icon: var(--icon-github);
+}
+
+.icon-play {
+    --icon: var(--icon-play);
+}
+
+.icon-install {
+    --icon: var(--icon-install);
+}
+
+.icon-wand {
+    --icon: var(--icon-wand);
+}
+
+.icon-environment {
+    --icon: var(--icon-environment);
+}
+
+.icon-command {
+    --icon: var(--icon-command);
+}
+
+.icon-agent {
+    --icon: var(--icon-agent);
+}
+
+.icon-chevron {
+    --icon: var(--icon-chevron);
+}
+
+.icon-theme {
+    --icon: var(--icon-moon);
+}
+
+.dark .icon-theme {
+    --icon: var(--icon-sun);
+}
+
+/* Header. */
+
+.VPNav .VPNavBar {
+    @apply bg-(--ui-bg);
+    border-bottom: var(--spacing-line) solid var(--ui-border);
+}
+
+.VPNav .VPNavBar::before,
+.VPNav .VPNavBar .divider,
+.VPNav .VPNavBarAppearance,
+.VPNav .VPNavBarExtra,
+.VPNav .VPNavBarHamburger {
+    @apply hidden;
+}
+
+.VPNav .VPNavBar .wrapper {
+    @apply relative;
+    padding-inline: 0;
+}
+
+.VPNav .VPNavBar .container {
+    @apply max-w-(--wiki-frame-width) px-(--wiki-pane-gap);
+}
+
+.VPNav .VPNavBar .content-body {
+    @apply gap-hair;
+    position: static;
+}
+
+.VPNav .VPNavBarTitle .title {
+    @apply gap-base;
+    border: 0;
+    font-size: var(--text-sm);
+}
+
+.VPNav .VPNavBarTitle .logo {
+    @apply h-(--wiki-marker) m-0;
+}
+
+.header-links {
+    @apply flex gap-hair;
+    margin-inline: var(--spacing-loose) auto;
+}
+
+.header-links a {
+    @apply flex items-center h-item-md px-base font-medium text-(--ui-text-muted);
+    border-radius: calc(var(--ui-radius) - var(--spacing-hair));
+    font-size: var(--text-sm);
+}
+
+.header-links a:hover,
+.header-links a[aria-current] {
+    @apply bg-(--ui-bg-elevated) text-(--ui-text);
+}
+
+.version-badge {
+    @apply me-tight py-hair px-tight text-(--ui-text-muted);
+    border: var(--spacing-line) dashed var(--ui-border-accented);
+    border-radius: calc(var(--ui-radius) - var(--spacing-hair));
+    font: 400 var(--text-xxs) / var(--text-xxs--line-height) var(--font-mono);
+}
+
+.version-badge:hover {
+    @apply bg-(--ui-bg-elevated) text-(--ui-text);
+}
+
+.header-actions {
+    @apply flex items-center gap-hair;
+}
+
+.header-separator {
+    @apply w-line h-icon-lg mx-tight bg-(--ui-border);
+}
+
+.icon-button,
+.bar-button {
+    @apply inline-flex items-center justify-center gap-base h-item-md text-(--ui-text);
+    border: var(--spacing-line) solid transparent;
+    border-radius: calc(var(--ui-radius) - var(--spacing-hair));
+}
+
+.icon-button {
+    @apply w-item-md;
+}
+
+.bar-button {
+    @apply px-base bg-(--ui-bg) whitespace-nowrap;
+    border-color: var(--ui-border);
+}
+
+.icon-button:hover,
+.bar-button:hover {
+    @apply bg-(--ui-bg-elevated);
+}
+
+.VPNav .VPNavBarSearchButton {
+    @apply gap-base h-item-md bg-(--ui-bg) text-(--ui-text-dimmed);
+    padding: 0 var(--spacing-tight) 0 var(--spacing-base);
+    border: var(--spacing-line) solid var(--ui-border);
+    border-radius: calc(var(--ui-radius) - var(--spacing-hair));
+    font-size: var(--text-sm);
+}
+
+/* The shortcut hint has the same space above, below and beside it. */
+.VPNav .VPNavBarSearchButton .keys {
+    height: calc(
+        var(--spacing-item-md) - (var(--spacing-line) + var(--spacing-tight)) *
+            2
+    );
+}
+
+.VPNav .VPNavBarSearchButton .vpi-search {
+    @apply w-icon-sm h-icon-sm;
+}
+
+@media (min-width: 48rem) {
+    .VPNav .VPNavBarSearch {
+        @apply flex-none p-0;
+        margin: 0 var(--spacing-base) 0 0;
+    }
+
+    .VPNav .VPNavBarSearchButton {
+        @apply w-(--wiki-search-width);
+    }
+
+    .VPNav .VPNavBarSearchButton .text {
+        @apply flex-1 text-start;
+    }
+}
+
+/* Narrower screens keep the search in the row, so it never covers the links. */
+@media (min-width: 80rem) {
+    .VPNav .VPNavBarSearch {
+        @apply absolute m-0;
+        left: 50%;
+        translate: -50%;
+    }
+}
+
+@media (max-width: 47.99rem) {
+    /* The logo stands for the name, so the section links fit beside it. */
+    .VPNav .VPNavBarTitle .title > span,
+    .version-badge {
+        @apply hidden;
+    }
+
+    .header-links {
+        @apply ms-tight;
+    }
+
+    .header-links a {
+        @apply px-tight;
+        font-size: var(--text-xs);
+    }
+
+    /* The icons stand for the page actions, so the trail keeps its room. */
+    .bar-label {
+        @apply hidden;
+    }
+
+    .VPNav .VPNavBarSearchButton {
+        @apply w-item-md p-0 justify-center text-(--ui-text);
+        border-color: transparent;
+    }
+}
+
+/* Sidebar tree. */
+
+/* The item text starts where the logo starts. */
+.Layout .VPSidebar {
+    padding: 0 0 var(--spacing-loose)
+        calc(var(--wiki-pane-gap) - var(--spacing-base));
+}
+
+.VPSidebar .nav {
+    @apply pt-(--wiki-pane-gap);
+}
+
+.VPSidebar .nav .group.group {
+    @apply w-auto p-0;
+    border: 0;
+}
+
+.VPSidebar .VPSidebarItem.VPSidebarItem.VPSidebarItem {
+    @apply p-0;
+}
+
+.VPSidebar .VPSidebarItem .item {
+    @apply items-center gap-base px-base;
+    min-height: calc(var(--spacing-item-md) + var(--spacing-hair));
+    border-radius: calc(var(--ui-radius) - var(--spacing-hair));
+}
+
+.VPSidebar .VPSidebarItem .item:hover,
+.VPSidebar .VPSidebarItem.is-active > .item {
+    @apply bg-(--ui-bg-elevated);
+}
+
+.VPSidebar .VPSidebarItem .indicator {
+    @apply hidden;
+}
+
+.VPSidebar .VPSidebarItem .item .text {
+    @apply text-sm font-normal text-(--ui-text-muted);
+    padding: var(--spacing-tight) 0;
+}
+
+.VPSidebar .VPSidebarItem.is-active > .item .link > .text {
+    @apply font-medium text-(--ui-text);
+}
+
+/* The folder icon shows the state, and the unseen toggle covers the row for the keyboard. */
+.VPSidebar .VPSidebarItem.collapsible > .item {
+    @apply relative;
+}
+
+.VPSidebar .VPSidebarItem.collapsible > .item > .caret {
+    @apply absolute inset-0 w-auto h-auto m-0;
+    border-radius: inherit;
+}
+
+.VPSidebar .VPSidebarItem .caret-icon {
+    @apply hidden;
+}
+
+.VPSidebar .VPSidebarItem.collapsible > .item > .text {
+    @apply flex items-center gap-base text-(--ui-text);
+}
+
+.VPSidebar .VPSidebarItem.collapsible > .item > .text::before {
+    @apply w-icon-sm h-icon-sm;
+    content: "";
+    background: currentColor;
+    mask: var(--icon-folder) center / contain no-repeat;
+}
+
+.VPSidebar .VPSidebarItem.collapsible:not(.collapsed) > .item > .text::before {
+    mask-image: var(--icon-folder-open);
+}
+
+.VPSidebar .VPSidebarItem.collapsible > .items {
+    @apply ps-base;
+    margin-inline-start: calc(var(--spacing-base) + var(--spacing-icon-sm) / 2);
+    border-inline-start: var(--spacing-line) solid var(--ui-border);
+}
+
+/* Toolbar of the content pane. */
+
+.page-bar {
+    @apply flex items-center justify-between gap-base h-(--toolbar-height) ps-base pe-tight bg-(--ui-bg);
+    border-bottom: var(--spacing-line) solid var(--ui-border);
+    border-radius: var(--ui-radius) var(--ui-radius) 0 0;
+}
+
+.page-actions {
+    @apply flex gap-tight;
+}
+
+/* The space above and below a bar button equals the space beside it. */
+.page-bar .bar-button {
+    height: calc(
+        var(--toolbar-height) - var(--spacing-line) - var(--spacing-tight) * 2
+    );
+}
+
+.breadcrumbs {
+    @apply flex items-center gap-base min-w-0 whitespace-nowrap text-(--ui-text-dimmed);
+}
+
+.breadcrumbs strong {
+    @apply overflow-hidden text-ellipsis font-medium text-(--ui-text);
+}
+
+/* Content and outline panes. */
+
+.VPContent .VPDoc {
+    @apply p-(--wiki-pane-gap);
+}
+
+.VPContent .VPDoc .container {
+    @apply flex items-start gap-(--wiki-pane-gap) max-w-none;
+}
+
+.VPContent .VPDoc .container > .content {
+    @apply flex-1 min-w-0 max-w-none p-0 bg-(--ui-bg);
+    border: var(--spacing-line) solid var(--ui-border);
+    border-radius: var(--ui-radius);
+}
+
+.VPContent .VPDoc .container .content-container {
+    @apply max-w-none;
+}
+
+.VPContent .VPDoc main,
+.VPContent .VPDoc .VPDocFooter {
+    @apply max-w-(--wiki-article-width);
+    margin-inline: auto;
+    padding-inline: calc(var(--spacing-loose) * 2);
+}
+
+.VPContent .VPDoc main {
+    padding-block-start: calc(var(--spacing-loose) * 2);
+}
+
+.VPDoc .aside .aside-curtain {
+    @apply hidden;
+}
+
+@media (min-width: 60rem) {
+    /* The title keeps its own width, so the links sit right next to it. */
+    .VPNav .VPNavBar.has-sidebar .title {
+        @apply min-w-0 max-w-none;
+    }
+
+    .Layout .VPContent.has-sidebar {
+        @apply max-w-(--wiki-frame-width);
+        margin: 0 auto;
+        padding: var(--vp-nav-height) 0 0 var(--vp-sidebar-width);
+    }
+
+    .Layout .VPSidebar {
+        @apply top-(--vp-nav-height) left-(--wiki-frame-offset) w-(--vp-sidebar-width);
+    }
+
+    .Layout .VPSidebar .curtain {
+        @apply hidden;
+    }
+
+    /* The outline pane covers wide screens, and narrower ones go without it. */
+    .Layout .VPLocalNav {
+        @apply hidden;
+    }
+
+    .VPContent .VPDoc .container > .content {
+        min-height: calc(
+            var(--wiki-screen) - var(--vp-nav-height) - var(--wiki-pane-gap) * 2
+        );
+    }
+}
+
+@media (min-width: 80rem) {
+    .VPContent .VPDoc .aside {
+        @apply order-2 flex-none w-(--wiki-aside-width) max-w-none p-0 self-stretch;
+    }
+
+    .VPDoc .aside .aside-container {
+        @apply sticky w-auto p-0;
+        top: calc(var(--vp-nav-height) + var(--wiki-pane-gap));
+        height: calc(
+            var(--wiki-screen) - var(--vp-nav-height) - var(--wiki-pane-gap) * 2
+        );
+    }
+
+    .VPDoc .aside .aside-content {
+        @apply min-h-0 p-0;
+    }
+
+    .VPContent .VPDocFooter .edit-info {
+        @apply hidden;
+    }
+}
+
+.VPDocAside .VPDocAsideOutline .content {
+    @apply p-0;
+    border: 0;
+}
+
+.VPDocAside .VPDocAsideOutline .outline-marker {
+    @apply hidden;
+}
+
+.VPDocAside .VPDocAsideOutline .outline-title {
+    @apply flex items-center h-(--toolbar-height) px-loose font-medium;
+    font-size: var(--text-sm);
+}
+
+.VPDocAside .VPDocAsideOutline .root {
+    @apply px-tight;
+}
+
+.VPDocAside .VPDocAsideOutline .nested {
+    @apply ms-loose;
+    padding-inline: var(--spacing-tight) 0;
+    border-inline-start: var(--spacing-line) solid var(--ui-border);
+}
+
+.VPDocAside .VPDocAsideOutline .outline-link {
+    @apply text-sm py-tight px-base text-(--ui-text-muted);
+    border-radius: calc(var(--ui-radius) - var(--spacing-hair));
+}
+
+.VPDocAside .VPDocAsideOutline .outline-link:hover,
+.VPDocAside .VPDocAsideOutline .outline-link.active {
+    @apply bg-(--ui-bg-elevated) text-(--ui-text);
+}
+
+.page-meta {
+    @apply grid gap-base mt-base p-loose text-(--ui-text-dimmed);
+    border-top: var(--spacing-line) solid var(--ui-border);
+    font-size: var(--text-xs);
+}
+
+.page-meta a {
+    @apply flex items-center gap-base;
+}
+
+.page-meta a:hover {
+    @apply text-(--ui-text);
+}

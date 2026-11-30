@@ -74,5 +74,5 @@ Eloquent models or migrations of its own.
 
 ## Documentation
 
-- Update `wiki/user-guide` for user-facing changes and `wiki/contribution-guide` for
-  architecture changes.
+- Update the user pages in `wiki/content/guide` and `wiki/content/troubleshooting` for
+  user-facing changes. Update `wiki/content/contributing` for architecture changes.
