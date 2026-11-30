@@ -52,5 +52,9 @@ export const useShareableLink = (): {
         }
     };
 
-    return { showShareableLinkDialog, shareableLink, openShareableLinkDialog };
+    return {
+        showShareableLinkDialog: showShareableLinkDialog,
+        shareableLink: shareableLink,
+        openShareableLinkDialog: openShareableLinkDialog,
+    };
 };

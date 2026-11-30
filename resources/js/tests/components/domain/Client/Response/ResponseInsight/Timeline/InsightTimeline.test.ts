@@ -14,7 +14,7 @@ vi.mock('@vueuse/core', async importOriginal => {
 
     return {
         ...(await importOriginal<Record<string, unknown>>()),
-        useElementSize: () => ({ width, height: ref(0) }),
+        useElementSize: () => ({ width: width, height: ref(0) }),
     };
 });
 
@@ -22,7 +22,8 @@ const setAxisWidth = (px: number) => {
     useElementSize(ref(null)).width.value = px;
 };
 
-const render = (insight: Insight) => mount(InsightTimeline, { props: { insight } });
+const render = (insight: Insight) =>
+    mount(InsightTimeline, { props: { insight: insight } });
 
 // The width reaches the axis one tick after it is mounted.
 const renderMeasured = async (insight: Insight) => {
@@ -197,7 +198,7 @@ describe('InsightTimeline', () => {
 
     describe('axis', () => {
         const insight = (duration_ms: number) =>
-            makeInsight({ duration_ms, queries: [makeQuery('select 1')] });
+            makeInsight({ duration_ms: duration_ms, queries: [makeQuery('select 1')] });
 
         it('labels the axis from zero to the length of the request', () => {
             const labels = tickLabels(render(insight(100)));

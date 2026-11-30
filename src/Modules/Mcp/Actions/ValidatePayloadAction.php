@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sunchayn\Nimbus\Modules\Mcp\Actions;
 
+use Sunchayn\Nimbus\Modules\Mcp\DataTransferObjects\PayloadValidationResult;
 use Sunchayn\Nimbus\Modules\Mcp\Exceptions\McpToolException;
 use Sunchayn\Nimbus\Modules\Schemas\Services\SchemaPayloadValidator;
 
@@ -17,11 +18,10 @@ class ValidatePayloadAction
 
     /**
      * @param  array<array-key, mixed>  $body
-     * @return array{route: string, valid: bool, errors: list<array{path: string, rule: string, message: string}>}
      *
      * @throws McpToolException
      */
-    public function execute(string $route, array $body, ?string $application = null): array
+    public function execute(string $route, array $body, ?string $application = null): PayloadValidationResult
     {
         $extractedRoute = $this->extractRoutesByApplicationAction->execute(application: $application)->findRouteOrFail($route)->route;
 
@@ -30,10 +30,9 @@ class ValidatePayloadAction
             $body,
         );
 
-        return [
-            'route' => $extractedRoute->id(),
-            'valid' => $errors === [],
-            'errors' => $errors,
-        ];
+        return new PayloadValidationResult(
+            route: $extractedRoute->id(),
+            errors: $errors,
+        );
     }
 }

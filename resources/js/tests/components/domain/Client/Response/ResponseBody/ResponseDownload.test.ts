@@ -14,7 +14,7 @@ const download = {
 
 describe('ResponseDownload', () => {
     it('renders the forwarded download metadata', () => {
-        const wrapper = mount(ResponseDownload, { props: { download } });
+        const wrapper = mount(ResponseDownload, { props: { download: download } });
 
         expect(wrapper.text()).toContain('Download forwarded');
         expect(wrapper.get('[data-testid="download-filename"]').text()).toBe(

@@ -132,21 +132,21 @@ export const useGeneratorCommandStore = defineStore('_generatorCommand', () => {
 
     return {
         // State
-        commandState,
-        isCommandOpen,
-        currentInputRef,
+        commandState: commandState,
+        isCommandOpen: isCommandOpen,
+        currentInputRef: currentInputRef,
 
         // Computed
-        filteredGenerators,
-        recentGenerators,
-        wasOpenedViaShiftShift,
+        filteredGenerators: filteredGenerators,
+        recentGenerators: recentGenerators,
+        wasOpenedViaShiftShift: wasOpenedViaShiftShift,
 
         // Actions
-        openCommand,
-        closeCommand,
-        setSearchQuery,
-        setSelectedCategory,
-        addToRecentGenerators,
-        restoreCommandState,
+        openCommand: openCommand,
+        closeCommand: closeCommand,
+        setSearchQuery: setSearchQuery,
+        setSelectedCategory: setSelectedCategory,
+        addToRecentGenerators: addToRecentGenerators,
+        restoreCommandState: restoreCommandState,
     };
 });

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Sunchayn\Nimbus\Tests\App\Modules\Magic\Injectors;
 
 use Illuminate\Auth\AuthManager;
@@ -12,10 +14,10 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Request;
 use Mockery;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 use Sunchayn\Nimbus\Modules\Config\ActiveApplicationResolver;
 use Sunchayn\Nimbus\Modules\Magic\Injectors\RememberMeCookieInjector;
 use Sunchayn\Nimbus\Tests\App\Modules\Relay\Authorization\Injectors\MockInterface;
-use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(RememberMeCookieInjector::class)]
 class RememberMeCookieInjectorUnitTest extends TestCase
@@ -54,6 +56,12 @@ class RememberMeCookieInjectorUnitTest extends TestCase
         $relayRequest = Request::create('ping', server: ['HTTP_HOST' => 'example.com']);
         $relayRequest->setUserResolver(fn () => null); // <- no authenticated user in relay request
 
+        $pendingRequestMock = Mockery::mock(PendingRequest::class);
+
+        $injector = $this->instantiateInjector($relayRequest);
+
+        // Anticipate
+
         $this->authGuardMock
             ->shouldReceive('getRecallerName')
             ->andReturn('remember_web');
@@ -64,41 +72,10 @@ class RememberMeCookieInjectorUnitTest extends TestCase
 
         $this->encrypterMock
             ->shouldReceive('encrypt')
-            ->withArgs(function (mixed $value, bool $serialize) {
-                $this->assertStringEndsWith(
-                    '|123|existing_token|password',
-                    $value,
-                );
-
-                $this->assertFalse($serialize);
-
-                return true;
-            })
-            ->once()
             ->andReturn('encrypted_recaller_token');
-
-        $pendingRequestMock = Mockery::mock(PendingRequest::class);
-
-        $injector = $this->instantiateInjector($relayRequest);
-
-        // Anticipate
 
         $pendingRequestMock
             ->shouldReceive('withCookies')
-            ->once()
-            ->withArgs(function (array $withCookiesArg, string $domain) {
-                $this->assertEquals(
-                    ['remember_web' => 'encrypted_recaller_token'],
-                    $withCookiesArg,
-                );
-
-                $this->assertEquals(
-                    'example.com',
-                    $domain,
-                );
-
-                return true;
-            })
             ->andReturnSelf();
 
         // Act
@@ -107,7 +84,41 @@ class RememberMeCookieInjectorUnitTest extends TestCase
 
         // Assert
 
-        $this->assertSame($pendingRequestMock, $result);
+        $this->encrypterMock
+            ->shouldHaveReceived('encrypt')
+            ->once()
+            ->withArgs(function (mixed $value, bool $serialize) {
+                $this->assertStringEndsWith(
+                    suffix: '|123|existing_token|password',
+                    string: $value,
+                );
+
+                $this->assertFalse($serialize);
+
+                return true;
+            });
+
+        $pendingRequestMock
+            ->shouldHaveReceived('withCookies')
+            ->once()
+            ->withArgs(function (array $withCookiesArg, string $domain) {
+                $this->assertEquals(
+                    expected: ['remember_web' => 'encrypted_recaller_token'],
+                    actual: $withCookiesArg,
+                );
+
+                $this->assertEquals(
+                    expected: 'example.com',
+                    actual: $domain,
+                );
+
+                return true;
+            });
+
+        $this->assertSame(
+            expected: $pendingRequestMock,
+            actual: $result,
+        );
     }
 
     public function test_it_generates_new_remember_token_when_user_has_none(): void
@@ -123,6 +134,12 @@ class RememberMeCookieInjectorUnitTest extends TestCase
         $relayRequest = Request::create('ping', server: ['HTTP_HOST' => 'example.com']);
         $relayRequest->setUserResolver(fn () => null);
 
+        $pendingRequestMock = Mockery::mock(PendingRequest::class);
+
+        $injector = $this->instantiateInjector($relayRequest);
+
+        // Anticipate
+
         $this->authGuardMock
             ->shouldReceive('getRecallerName')
             ->andReturn('remember_web');
@@ -135,15 +152,9 @@ class RememberMeCookieInjectorUnitTest extends TestCase
             ->shouldReceive('encrypt')
             ->andReturn('encrypted_recaller_token');
 
-        $pendingRequestMock = Mockery::mock(PendingRequest::class);
-
         $pendingRequestMock
             ->shouldReceive('withCookies')
             ->andReturnSelf();
-
-        $injector = $this->instantiateInjector($relayRequest);
-
-        // Anticipate
 
         $this->userProviderMock->expects('updateRememberToken');
 
@@ -158,8 +169,15 @@ class RememberMeCookieInjectorUnitTest extends TestCase
             ->shouldHaveReceived('updateRememberToken')
             ->once()
             ->withArgs(function (Authenticatable $user, string $token) {
-                $this->assertSame(456, $user->getAuthIdentifier());
-                $this->assertMatchesRegularExpression('/^[a-f0-9]{64}$/', $token);
+                $this->assertSame(
+                    expected: 456,
+                    actual: $user->getAuthIdentifier(),
+                );
+
+                $this->assertMatchesRegularExpression(
+                    pattern: '/^[a-f0-9]{64}$/',
+                    string: $token,
+                );
 
                 return true;
             });
@@ -185,6 +203,12 @@ class RememberMeCookieInjectorUnitTest extends TestCase
         $relayRequest->setUserResolver(fn () => $currentUser);
         $relayRequest->cookies->set('remember_web', $encrytpedCookieValue = sha1('::value::'));
 
+        $pendingRequestMock = Mockery::mock(PendingRequest::class);
+
+        $injector = $this->instantiateInjector($relayRequest);
+
+        // Anticipate
+
         $this->authGuardMock
             ->shouldReceive('getRecallerName')
             ->andReturn('remember_web');
@@ -192,12 +216,6 @@ class RememberMeCookieInjectorUnitTest extends TestCase
         $this->encrypterMock
             ->shouldReceive('getKey')
             ->andReturn('base64:test-key');
-
-        $pendingRequestMock = Mockery::mock(PendingRequest::class);
-
-        $injector = $this->instantiateInjector($relayRequest);
-
-        // Anticipate
 
         $this->encrypterMock->shouldNotReceive('encrypt');
 
@@ -211,18 +229,24 @@ class RememberMeCookieInjectorUnitTest extends TestCase
 
         // Assert
 
-        $this->assertSame($pendingRequestMock, $result);
+        $this->assertSame(
+            expected: $pendingRequestMock,
+            actual: $result,
+        );
 
         $pendingRequestMock
             ->shouldHaveReceived('withCookies')
             ->once()
             ->withArgs(function (array $cookies, string $domain) use ($encrytpedCookieValue) {
                 $this->assertEquals(
-                    ['remember_web' => $encrytpedCookieValue],
-                    $cookies,
+                    expected: ['remember_web' => $encrytpedCookieValue],
+                    actual: $cookies,
                 );
 
-                $this->assertEquals('example.com', $domain);
+                $this->assertEquals(
+                    expected: 'example.com',
+                    actual: $domain,
+                );
 
                 return true;
             });
@@ -248,6 +272,12 @@ class RememberMeCookieInjectorUnitTest extends TestCase
         $relayRequest->setUserResolver(fn () => $currentUser);
         $relayRequest->cookies->set('remember_web', 'existing_cookie_value');
 
+        $pendingRequestMock = Mockery::mock(PendingRequest::class);
+
+        $injector = $this->instantiateInjector($relayRequest);
+
+        // Anticipate
+
         $this->authGuardMock
             ->shouldReceive('getRecallerName')
             ->andReturn('remember_web');
@@ -256,36 +286,12 @@ class RememberMeCookieInjectorUnitTest extends TestCase
             ->shouldReceive('getKey')
             ->andReturn('base64:test-key');
 
-        $pendingRequestMock = Mockery::mock(PendingRequest::class);
-
-        $injector = $this->instantiateInjector($relayRequest);
-
-        // Anticipate
-
         $this->encrypterMock
             ->shouldReceive('encrypt')
-            ->once()
-            ->withArgs(function (mixed $value, bool $serialize) {
-                $this->assertStringEndsWith('|200|target_token|password2', $value);
-                $this->assertFalse($serialize);
-
-                return true;
-            })
             ->andReturn('encrypted_new_cookie');
 
         $pendingRequestMock
             ->shouldReceive('withCookies')
-            ->once()
-            ->withArgs(function (array $cookies, string $domain) {
-                $this->assertEquals(
-                    ['remember_web' => 'encrypted_new_cookie'],
-                    $cookies,
-                );
-
-                $this->assertEquals('example.com', $domain);
-
-                return true;
-            })
             ->andReturnSelf();
 
         // Act
@@ -294,7 +300,41 @@ class RememberMeCookieInjectorUnitTest extends TestCase
 
         // Assert
 
-        $this->assertSame($pendingRequestMock, $result);
+        $this->encrypterMock
+            ->shouldHaveReceived('encrypt')
+            ->once()
+            ->withArgs(function (mixed $value, bool $serialize) {
+                $this->assertStringEndsWith(
+                    suffix: '|200|target_token|password2',
+                    string: $value,
+                );
+
+                $this->assertFalse($serialize);
+
+                return true;
+            });
+
+        $pendingRequestMock
+            ->shouldHaveReceived('withCookies')
+            ->once()
+            ->withArgs(function (array $cookies, string $domain) {
+                $this->assertEquals(
+                    expected: ['remember_web' => 'encrypted_new_cookie'],
+                    actual: $cookies,
+                );
+
+                $this->assertEquals(
+                    expected: 'example.com',
+                    actual: $domain,
+                );
+
+                return true;
+            });
+
+        $this->assertSame(
+            expected: $pendingRequestMock,
+            actual: $result,
+        );
     }
 
     public function test_it_does_not_forward_when_no_cookie_exists(): void
@@ -315,6 +355,13 @@ class RememberMeCookieInjectorUnitTest extends TestCase
 
         $relayRequest = Request::create('ping', server: ['HTTP_HOST' => 'example.com']);
         $relayRequest->setUserResolver(fn () => $currentUser);
+
+        $pendingRequestMock = Mockery::mock(PendingRequest::class);
+
+        $injector = $this->instantiateInjector($relayRequest);
+
+        // Anticipate
+
         // No cookie set
 
         $this->authGuardMock
@@ -325,26 +372,12 @@ class RememberMeCookieInjectorUnitTest extends TestCase
             ->shouldReceive('getKey')
             ->andReturn('base64:test-key');
 
-        $pendingRequestMock = Mockery::mock(PendingRequest::class);
-
-        $injector = $this->instantiateInjector($relayRequest);
-
-        // Anticipate
-
         $this->encrypterMock
             ->shouldReceive('encrypt')
-            ->once()
-            ->withArgs(function (mixed $value, bool $serialize) {
-                $this->assertStringEndsWith('|100|target_token|password', $value);
-                $this->assertFalse($serialize);
-
-                return true;
-            })
             ->andReturn('encrypted_new_cookie');
 
         $pendingRequestMock
             ->shouldReceive('withCookies')
-            ->once()
             ->andReturnSelf();
 
         // Act
@@ -353,7 +386,28 @@ class RememberMeCookieInjectorUnitTest extends TestCase
 
         // Assert
 
-        $this->assertSame($pendingRequestMock, $result);
+        $this->encrypterMock
+            ->shouldHaveReceived('encrypt')
+            ->once()
+            ->withArgs(function (mixed $value, bool $serialize) {
+                $this->assertStringEndsWith(
+                    suffix: '|100|target_token|password',
+                    string: $value,
+                );
+
+                $this->assertFalse($serialize);
+
+                return true;
+            });
+
+        $pendingRequestMock
+            ->shouldHaveReceived('withCookies')
+            ->once();
+
+        $this->assertSame(
+            expected: $pendingRequestMock,
+            actual: $result,
+        );
     }
 
     /*

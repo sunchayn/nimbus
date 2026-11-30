@@ -31,12 +31,12 @@ export const useCommandPalette = (): {
         isPaletteOpen.value ? closePalette() : openPalette('all');
 
     return {
-        isPaletteOpen,
-        paletteMode,
-        isHelpOpen,
-        isToolboxOpen,
-        openPalette,
-        closePalette,
-        togglePalette,
+        isPaletteOpen: isPaletteOpen,
+        paletteMode: paletteMode,
+        isHelpOpen: isHelpOpen,
+        isToolboxOpen: isToolboxOpen,
+        openPalette: openPalette,
+        closePalette: closePalette,
+        togglePalette: togglePalette,
     };
 };

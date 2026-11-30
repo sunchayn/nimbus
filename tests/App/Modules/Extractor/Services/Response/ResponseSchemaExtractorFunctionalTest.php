@@ -43,7 +43,7 @@ class ResponseSchemaExtractorFunctionalTest extends TestCase
         $this->rawJsonResponseStrategyMock = $this->mock(RawJsonResponseStrategy::class);
         $this->inferSchemaFromArrayActionMock = $this->mock(InferSchemaFromArrayAction::class);
 
-        $this->extractor = $this->app->make(ResponseSchemaExtractor::class);
+        $this->extractor = resolve(ResponseSchemaExtractor::class);
     }
 
     public function test_it_delegates_to_strategies(): void
@@ -65,22 +65,16 @@ class ResponseSchemaExtractorFunctionalTest extends TestCase
         $this
             ->paginatedResourceCollectionStrategyMock
             ->shouldReceive('attempt')
-            ->with($data->route)
-            ->once()
             ->andReturn(null);
 
         $this
             ->jsonResourceStrategyMock
             ->shouldReceive('attempt')
-            ->with($data->route)
-            ->once()
             ->andReturn(null);
 
         $this
             ->spatieDataObjectResponseStrategyMock
             ->shouldReceive('attempt')
-            ->with($data->route)
-            ->once()
             ->andReturn($schema);
 
         // Act
@@ -89,7 +83,28 @@ class ResponseSchemaExtractorFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertSame($schema, $actual);
+        $this
+            ->paginatedResourceCollectionStrategyMock
+            ->shouldHaveReceived('attempt')
+            ->once()
+            ->with($data->route);
+
+        $this
+            ->jsonResourceStrategyMock
+            ->shouldHaveReceived('attempt')
+            ->once()
+            ->with($data->route);
+
+        $this
+            ->spatieDataObjectResponseStrategyMock
+            ->shouldHaveReceived('attempt')
+            ->once()
+            ->with($data->route);
+
+        $this->assertSame(
+            expected: $schema,
+            actual: $actual,
+        );
     }
 
     public function test_it_falls_back_to_concrete_payload_transformer_when_route_is_null(): void
@@ -102,7 +117,9 @@ class ResponseSchemaExtractorFunctionalTest extends TestCase
 
         // Anticipate
 
-        $this->inferSchemaFromArrayActionMock->shouldReceive('execute')->with(['name' => 'Alice'])->once()->andReturn($fallbackSchema);
+        $this->inferSchemaFromArrayActionMock
+            ->shouldReceive('execute')
+            ->andReturn($fallbackSchema);
 
         // Act
 
@@ -110,7 +127,15 @@ class ResponseSchemaExtractorFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertSame($fallbackSchema, $actual);
+        $this->inferSchemaFromArrayActionMock
+            ->shouldHaveReceived('execute')
+            ->once()
+            ->with(['name' => 'Alice']);
+
+        $this->assertSame(
+            expected: $fallbackSchema,
+            actual: $actual,
+        );
     }
 
     public function test_it_falls_back_to_concrete_payload_transformer_when_strategies_yield_null(): void
@@ -126,32 +151,22 @@ class ResponseSchemaExtractorFunctionalTest extends TestCase
 
         $this->paginatedResourceCollectionStrategyMock
             ->shouldReceive('attempt')
-            ->with($routeMock)
-            ->once()
             ->andReturn(null);
 
         $this->jsonResourceStrategyMock
             ->shouldReceive('attempt')
-            ->with($routeMock)
-            ->once()
             ->andReturn(null);
 
         $this->spatieDataObjectResponseStrategyMock
             ->shouldReceive('attempt')
-            ->with($routeMock)
-            ->once()
             ->andReturn(null);
 
         $this->rawJsonResponseStrategyMock
             ->shouldReceive('attempt')
-            ->with($routeMock)
-            ->once()
             ->andReturn(null);
 
         $this->inferSchemaFromArrayActionMock
             ->shouldReceive('execute')
-            ->with(['name' => 'Alice'])
-            ->once()
             ->andReturn($fallbackSchema);
 
         // Act
@@ -160,6 +175,34 @@ class ResponseSchemaExtractorFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertSame($fallbackSchema, $actual);
+        $this->paginatedResourceCollectionStrategyMock
+            ->shouldHaveReceived('attempt')
+            ->once()
+            ->with($routeMock);
+
+        $this->jsonResourceStrategyMock
+            ->shouldHaveReceived('attempt')
+            ->once()
+            ->with($routeMock);
+
+        $this->spatieDataObjectResponseStrategyMock
+            ->shouldHaveReceived('attempt')
+            ->once()
+            ->with($routeMock);
+
+        $this->rawJsonResponseStrategyMock
+            ->shouldHaveReceived('attempt')
+            ->once()
+            ->with($routeMock);
+
+        $this->inferSchemaFromArrayActionMock
+            ->shouldHaveReceived('execute')
+            ->once()
+            ->with(['name' => 'Alice']);
+
+        $this->assertSame(
+            expected: $fallbackSchema,
+            actual: $actual,
+        );
     }
 }

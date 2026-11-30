@@ -13,7 +13,7 @@ const makeMail = (overrides: Partial<InsightMailEntry> = {}): InsightMailEntry =
 const CARD = '[data-testid="insight-mail-message"]';
 
 const render = (entries: InsightMailEntry[], dropped?: number) =>
-    mount(InsightMail, { props: { entries, dropped } });
+    mount(InsightMail, { props: { entries: entries, dropped: dropped } });
 
 describe('InsightMail', () => {
     it('lists each message with its subject', () => {

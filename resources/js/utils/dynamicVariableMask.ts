@@ -78,5 +78,5 @@ export const maskDynamicVariables = (source: string): MaskedText => {
         },
     );
 
-    return { text, valueRanges };
+    return { text: text, valueRanges: valueRanges };
 };

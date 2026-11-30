@@ -56,7 +56,7 @@ const setupAxiosInterceptors = (
 
             return {
                 ...response,
-                duration,
+                duration: duration,
             };
         },
         error => {
@@ -67,7 +67,7 @@ const setupAxiosInterceptors = (
 
                 error.response = {
                     ...error.response,
-                    duration,
+                    duration: duration,
                 };
             }
 

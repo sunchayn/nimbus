@@ -24,7 +24,7 @@ export const useRouteParameterParsing = (
     const hasParameters = computed(() => parameters.value.length > 0);
 
     return {
-        parameters,
-        hasParameters,
+        parameters: parameters,
+        hasParameters: hasParameters,
     };
 };

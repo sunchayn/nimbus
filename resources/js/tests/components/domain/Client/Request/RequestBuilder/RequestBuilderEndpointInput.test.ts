@@ -24,7 +24,7 @@ vi.mock('@/stores/request/useRequestStore', () => ({
 vi.mock('@/stores/core/useEnvironmentVariablesStore', () => ({
     useEnvironmentVariablesStore: () => ({
         baseUrl: 'https://api.test',
-        getSegments: (text: string) => [{ isEnvVariable: false, text }],
+        getSegments: (text: string) => [{ isEnvVariable: false, text: text }],
     }),
 }));
 
@@ -73,7 +73,7 @@ describe('RequestBuilderEndpointInput', () => {
             wrapper.find('input').element.dispatchEvent(event);
             await wrapper.vm.$nextTick();
 
-            return { wrapper, event };
+            return { wrapper: wrapper, event: event };
         };
 
         it('inserts only the path when the URL matches the base URL', async () => {

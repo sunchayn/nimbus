@@ -119,25 +119,25 @@ export const useRoutesStore = defineStore('routes', () => {
 
     return {
         // State
-        routes,
-        routeExtractorException,
-        isLoading,
-        error,
-        snapshotAt,
+        routes: routes,
+        routeExtractorException: routeExtractorException,
+        isLoading: isLoading,
+        error: error,
+        snapshotAt: snapshotAt,
 
         // Actions
-        initializeRoutes,
-        resetRoutesState,
-        isMissingImplementation,
-        isUndocumented,
+        initializeRoutes: initializeRoutes,
+        resetRoutesState: resetRoutesState,
+        isMissingImplementation: isMissingImplementation,
+        isUndocumented: isUndocumented,
 
         // Computed
-        hasRoutes,
-        hasExtractionError,
-        hasAnyError,
-        routeVersions,
-        totalRouteCount,
-        getRoutesByVersion,
+        hasRoutes: hasRoutes,
+        hasExtractionError: hasExtractionError,
+        hasAnyError: hasAnyError,
+        routeVersions: routeVersions,
+        totalRouteCount: totalRouteCount,
+        getRoutesByVersion: getRoutesByVersion,
         searchRoutes: searchRoutesComputed,
     };
 });

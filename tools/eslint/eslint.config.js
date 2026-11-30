@@ -7,6 +7,7 @@ import importX from 'eslint-plugin-import-x';
 import prettier from 'eslint-plugin-prettier/recommended';
 import pluginVue from 'eslint-plugin-vue';
 import globals from 'globals';
+import noPropertyShorthand from './no-property-shorthand.js';
 
 export default defineConfigWithVueTs(
     {
@@ -14,6 +15,7 @@ export default defineConfigWithVueTs(
             '**/node_modules/**',
             '**/vendor/**',
             'resources/dist/**',
+            'resources/js/interfaces/generated/**',
             'resources/**/*.snap',
             'build/**',
             'coverage/**',
@@ -23,7 +25,8 @@ export default defineConfigWithVueTs(
     },
     js.configs.recommended,
     pluginVue.configs['flat/recommended'],
-    vueTsEslintConfig(),
+    // A scan of the whole project enters the git worktrees and crashes.
+    vueTsEslintConfig({ rootDir: 'resources/js' }),
     prettier,
     skipFormatting,
     {
@@ -33,7 +36,10 @@ export default defineConfigWithVueTs(
             sourceType: 'module',
             globals: { ...globals.browser, ...globals.node, ...globals.es2022 },
         },
-        plugins: { 'import-x': importX },
+        plugins: {
+            'import-x': importX,
+            nimbus: { rules: { 'no-property-shorthand': noPropertyShorthand } },
+        },
         rules: {
             /*
              * TypeScript.
@@ -65,6 +71,7 @@ export default defineConfigWithVueTs(
             curly: ['error', 'all'],
             'import-x/no-relative-parent-imports': 'error',
             'newline-before-return': 'error',
+            'nimbus/no-property-shorthand': 'error',
 
             /*
              * Vue-specific Rules.

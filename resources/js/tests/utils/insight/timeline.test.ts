@@ -9,11 +9,11 @@ import {
 import { describe, expect, it } from 'vitest';
 
 const query = (offset_ms: number, time_ms: number, sql = 'select 1'): InsightQuery => ({
-    sql,
+    sql: sql,
     bindings: [],
-    time_ms,
+    time_ms: time_ms,
     connection: 'sqlite',
-    offset_ms,
+    offset_ms: offset_ms,
 });
 
 const call = (
@@ -23,12 +23,12 @@ const call = (
     method: 'GET',
     url: `https://a.test/${offset_ms}`,
     status: duration_ms === null ? null : 200,
-    duration_ms,
-    offset_ms,
+    duration_ms: duration_ms,
+    offset_ms: offset_ms,
 });
 
 const insight = (duration_ms: number, queries: InsightQuery[] = []): Insight => ({
-    queries,
+    queries: queries,
     logs: [],
     gates: [],
     cache: [],
@@ -39,7 +39,7 @@ const insight = (duration_ms: number, queries: InsightQuery[] = []): Insight => 
     events: [],
     exception: null,
     peak_memory: 0,
-    duration_ms,
+    duration_ms: duration_ms,
     dropped: {
         queries: 0,
         logs: 0,

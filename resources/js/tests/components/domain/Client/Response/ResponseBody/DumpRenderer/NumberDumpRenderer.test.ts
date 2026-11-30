@@ -45,7 +45,7 @@ describe('NumberDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -66,7 +66,7 @@ describe('NumberDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -87,7 +87,7 @@ describe('NumberDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -108,7 +108,7 @@ describe('NumberDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -129,7 +129,7 @@ describe('NumberDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -150,7 +150,7 @@ describe('NumberDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -171,7 +171,7 @@ describe('NumberDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -192,7 +192,7 @@ describe('NumberDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -221,7 +221,7 @@ describe('NumberDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -242,7 +242,7 @@ describe('NumberDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -263,7 +263,7 @@ describe('NumberDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act

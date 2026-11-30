@@ -12,7 +12,7 @@ use Sunchayn\Nimbus\Modules\Ast\ValueObjects\ArrayAstContextValue;
 use Sunchayn\Nimbus\Modules\Ast\ValueObjects\ObjectAstContextValue;
 use Sunchayn\Nimbus\Modules\Ast\ValueObjects\ScalarAstContextValue;
 use Sunchayn\Nimbus\Modules\Ast\ValueObjects\VariablesContext;
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\Enums\SchemaPropertyType;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\ArraySchemaProperty;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\BooleanSchemaProperty;
@@ -45,7 +45,7 @@ class InferSchemaFromArrayAstAction
     }
 
     /**
-     * @return array<string, SchemaPropertyInterface|Schema>
+     * @return array<string, SchemaPropertyContract|Schema>
      */
     private function process(Array_ $array, VariablesContext $context): array
     {
@@ -68,7 +68,7 @@ class InferSchemaFromArrayAstAction
     /**
      * Resolves type definitions from AST expressions.
      */
-    private function resolveTypeFromExpression(Expr $expr, string $key, VariablesContext $context): SchemaPropertyInterface|Schema
+    private function resolveTypeFromExpression(Expr $expr, string $key, VariablesContext $context): SchemaPropertyContract|Schema
     {
         if ($expr instanceof Array_) {
             if ($this->isListArray($expr)) {
@@ -86,7 +86,7 @@ class InferSchemaFromArrayAstAction
             ?? new StringSchemaProperty($key, required: true);
     }
 
-    private function attemptGettingValueFromVariable(Expr $expr, string $key, VariablesContext $context): SchemaPropertyInterface|Schema|null
+    private function attemptGettingValueFromVariable(Expr $expr, string $key, VariablesContext $context): SchemaPropertyContract|Schema|null
     {
         if (! $expr instanceof Expr\Variable || ! is_string($expr->name)) {
             return null;
@@ -109,7 +109,7 @@ class InferSchemaFromArrayAstAction
         return null;
     }
 
-    private function attemptGettingTypeFromScalar(Expr $expr, string $key): ?SchemaPropertyInterface
+    private function attemptGettingTypeFromScalar(Expr $expr, string $key): ?SchemaPropertyContract
     {
         $phpType = $this->getPhpTypeFromAstScalarAction->execute($expr);
 
@@ -127,7 +127,7 @@ class InferSchemaFromArrayAstAction
         };
     }
 
-    private function buildPropertyFromValue(string $key, mixed $value): SchemaPropertyInterface
+    private function buildPropertyFromValue(string $key, mixed $value): SchemaPropertyContract
     {
         if (is_int($value)) {
             return new IntegerSchemaProperty($key, required: true);
@@ -159,7 +159,7 @@ class InferSchemaFromArrayAstAction
         return true;
     }
 
-    public function resolveFromListArray(Array_ $expr, VariablesContext $context, string $key): ArraySchemaProperty
+    private function resolveFromListArray(Array_ $expr, VariablesContext $context, string $key): ArraySchemaProperty
     {
         $firstItem = $expr->items[0] ?? null;
 
@@ -168,7 +168,7 @@ class InferSchemaFromArrayAstAction
         if ($firstItem !== null) {
             $resolvedItem = $this->resolveTypeFromExpression($firstItem->value, 'items', $context);
 
-            if ($resolvedItem instanceof SchemaPropertyInterface) {
+            if ($resolvedItem instanceof SchemaPropertyContract) {
                 $itemSchema = $resolvedItem;
             }
         }

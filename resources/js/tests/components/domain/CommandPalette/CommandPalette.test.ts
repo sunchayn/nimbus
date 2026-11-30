@@ -10,8 +10,8 @@ import type * as VueRouter from 'vue-router';
  */
 
 const route = (method: string, endpoint: string) => ({
-    method,
-    endpoint,
+    method: method,
+    endpoint: endpoint,
     shortEndpoint: endpoint,
     schema: { shape: {}, extractionErrors: null },
 });
@@ -50,7 +50,7 @@ const push = vi.fn();
 
 vi.mock('vue-router', async importOriginal => ({
     ...(await importOriginal<typeof VueRouter>()),
-    useRouter: () => ({ push, currentRoute: { value: { name: 'main' } } }),
+    useRouter: () => ({ push: push, currentRoute: { value: { name: 'main' } } }),
 }));
 
 vi.mock('@/composables/environment/useEnvironmentSwitch', () => ({

@@ -6,6 +6,7 @@ use Illuminate\Support\Arr;
 use Sunchayn\Nimbus\Modules\Config\ActiveApplicationResolver;
 use Sunchayn\Nimbus\Modules\Config\GlobalHeaderGeneratorTypeEnum;
 
+/** @final */
 class BuildGlobalHeadersAction
 {
     public function __construct(

@@ -16,8 +16,8 @@ const isEnabled = (parameter: ParameterContract): boolean =>
 
 const toQueryParameter = (key: string, value: string): ParameterContract => ({
     type: ParameterType.Text,
-    key,
-    value,
+    key: key,
+    value: value,
     enabled: true,
 });
 
@@ -34,8 +34,8 @@ const readBinaryBody = (stored: FormData): ExportBody => {
 const readFields = (stored: FormData, resolver: ResolverFn): Field[] =>
     Array.from(stored.entries()).map(([key, value]) =>
         value instanceof File
-            ? { key, value: value.name, file: true }
-            : { key, value: maskValue(key, resolver(value)) },
+            ? { key: key, value: value.name, file: true }
+            : { key: key, value: maskValue(key, resolver(value)) },
     );
 
 const readTextBody = (stored: string, resolver: ResolverFn): ExportBody => {
@@ -178,11 +178,11 @@ export const buildExportModel = (
     const { pathname, search } = new URL(url);
 
     return {
-        method,
-        url,
+        method: method,
+        url: url,
         path: pathname + search,
-        headers,
-        body,
+        headers: headers,
+        body: body,
         actor: actsAsUser(request),
     };
 };

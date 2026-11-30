@@ -10,7 +10,7 @@ use Sunchayn\Nimbus\Modules\Workspace\Actions\LockWorkspaceAction;
 use Sunchayn\Nimbus\Modules\Workspace\Actions\TryLockWorkspaceAction;
 use Sunchayn\Nimbus\Modules\Workspace\Services\WorkspaceLockFile;
 use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\WorkspaceConfig;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryWorkspace;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryWorkspace;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(TryLockWorkspaceAction::class)]

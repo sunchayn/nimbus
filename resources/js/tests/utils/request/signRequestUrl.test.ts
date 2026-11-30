@@ -40,7 +40,7 @@ describe('signRequestUrl', () => {
 
         // Act
 
-        const signed = await signRequestUrl(request, options);
+        const signed = await signRequestUrl({ ...options, request: request });
 
         // Assert
 
@@ -66,7 +66,10 @@ describe('signRequestUrl', () => {
         // Act and Assert
 
         await expect(
-            signRequestUrl(createMockPendingRequest({ endpoint: 'plain' }), options),
+            signRequestUrl({
+                ...options,
+                request: createMockPendingRequest({ endpoint: 'plain' }),
+            }),
         ).rejects.toThrow('The route does not use the signed middleware.');
     });
 });

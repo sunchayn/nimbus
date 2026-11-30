@@ -11,7 +11,7 @@ import { nextTick } from 'vue';
 const mountTooltip = (props = {}) =>
     mount(
         {
-            components: { AppTooltip, UApp },
+            components: { AppTooltip: AppTooltip, UApp: UApp },
             props: ['text', 'open'],
             template: `
                 <UApp>
@@ -21,7 +21,7 @@ const mountTooltip = (props = {}) =>
                 </UApp>
             `,
         },
-        { props, attachTo: document.body },
+        { props: props, attachTo: document.body },
     );
 
 describe('AppTooltip', () => {

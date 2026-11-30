@@ -23,4 +23,4 @@ const messages: UseTimeAgoMessages = {
  */
 export const useShortTimeAgo = (
     time: MaybeRefOrGetter<Date | number | string>,
-): UseTimeAgoReturn<false> => useTimeAgo(time, { messages });
+): UseTimeAgoReturn<false> => useTimeAgo(time, { messages: messages });

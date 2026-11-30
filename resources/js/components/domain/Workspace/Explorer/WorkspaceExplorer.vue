@@ -205,7 +205,7 @@ const renameFolder = (folder: WorkspaceFolderNode, name: string) =>
     workspaceStore.renameFolder(folder.path, name);
 
 const renameRequest = (request: WorkspaceSummary, name: string) =>
-    workspaceStore.move(request.id, { name });
+    workspaceStore.move(request.id, { name: name });
 
 const confirmFolder = () => {
     const folder = folderValue.value.trim();
@@ -254,7 +254,8 @@ const folderMenu = (folder: WorkspaceFolderNode): AppContextMenuItem[][] => [
     ],
 ];
 
-const moveTo = (id: string, folder: string) => workspaceStore.move(id, { folder });
+const moveTo = (id: string, folder: string) =>
+    workspaceStore.move(id, { folder: folder });
 </script>
 
 <template>

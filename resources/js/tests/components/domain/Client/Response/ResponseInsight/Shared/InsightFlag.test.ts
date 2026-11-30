@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
 const dot = (tone?: 'error' | 'warning' | 'success' | 'primary' | 'muted' | null) =>
-    mount(InsightFlag, { props: { tone }, slots: { default: 'Label' } }).find(
+    mount(InsightFlag, { props: { tone: tone }, slots: { default: 'Label' } }).find(
         '[data-testid="insight-flag-dot"]',
     );
 

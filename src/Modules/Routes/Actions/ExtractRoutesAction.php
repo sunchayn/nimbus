@@ -11,6 +11,7 @@ use Sunchayn\Nimbus\Modules\Routes\Exceptions\RoutesProcessingException;
 use Sunchayn\Nimbus\Modules\Routes\Services\RoutesProcessors\Strategies\RoutesProcessorContract;
 use Sunchayn\Nimbus\Modules\Routes\Services\Snapshot\ManifestManager;
 
+/** @final */
 class ExtractRoutesAction
 {
     public function __construct(
@@ -49,7 +50,7 @@ class ExtractRoutesAction
     /**
      * @throws RoutesProcessingException
      */
-    public function processRoutes(): ExtractedRoutesCollection
+    private function processRoutes(): ExtractedRoutesCollection
     {
         return $this->routesProcessorContract->process();
     }

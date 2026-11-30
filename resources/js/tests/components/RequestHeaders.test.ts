@@ -29,7 +29,9 @@ const mockRequestStore = reactive({
     updateRequestHeaders: vi.fn(),
 });
 
-vi.mock('@/utils/value-generator/generateValue', () => ({ generateValue }));
+vi.mock('@/utils/value-generator/generateValue', () => ({
+    generateValue: generateValue,
+}));
 
 vi.mock('@/stores/request/useRequestStore', () => ({
     useRequestStore: () => mockRequestStore,

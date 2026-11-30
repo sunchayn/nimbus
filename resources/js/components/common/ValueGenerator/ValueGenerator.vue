@@ -56,7 +56,12 @@ const calculateCommandPosition = (inputRef: HTMLElement | null) => {
     const width = `${commandWidth}px`;
 
     if (!inputRef) {
-        return { top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width };
+        return {
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: width,
+        };
     }
 
     const rect = inputRef.getBoundingClientRect();
@@ -76,7 +81,7 @@ const calculateCommandPosition = (inputRef: HTMLElement | null) => {
             top: `${rect.bottom + 4}px`,
             left: `${left}px`,
             transform: 'none',
-            width,
+            width: width,
         };
     }
 
@@ -84,7 +89,7 @@ const calculateCommandPosition = (inputRef: HTMLElement | null) => {
         bottom: `${window.innerHeight - rect.top + 4}px`,
         left: `${left}px`,
         transform: 'none',
-        width,
+        width: width,
     };
 };
 

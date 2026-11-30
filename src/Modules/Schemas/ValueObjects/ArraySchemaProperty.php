@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sunchayn\Nimbus\Modules\Schemas\ValueObjects;
 
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\Enums\SchemaPropertyType;
 
 /**
@@ -19,13 +19,13 @@ use Sunchayn\Nimbus\Modules\Schemas\Enums\SchemaPropertyType;
  * - Objects
  * - Nested arrays
  */
-class ArraySchemaProperty implements SchemaPropertyInterface
+class ArraySchemaProperty implements SchemaPropertyContract
 {
     public function __construct(
         private readonly string $name,
         private readonly bool $required = false,
         private readonly bool $nullable = false,
-        private readonly ?SchemaPropertyInterface $schemaProperty = null,
+        private readonly ?SchemaPropertyContract $schemaProperty = null,
         private readonly ?int $minItems = null,
         private readonly ?int $maxItems = null,
         private readonly bool $uniqueItems = false,
@@ -55,7 +55,7 @@ class ArraySchemaProperty implements SchemaPropertyInterface
     /**
      * Get the items schema (for nested structure building).
      */
-    public function getItemsSchema(): ?SchemaPropertyInterface
+    public function getItemsSchema(): ?SchemaPropertyContract
     {
         return $this->schemaProperty;
     }
@@ -86,7 +86,7 @@ class ArraySchemaProperty implements SchemaPropertyInterface
             'type' => $this->nullable ? [$this->getType()->value, 'null'] : $this->getType()->value,
         ];
 
-        if ($this->schemaProperty instanceof SchemaPropertyInterface) {
+        if ($this->schemaProperty instanceof SchemaPropertyContract) {
             $properties['items'] = $this->schemaProperty->toJsonSchema();
         }
 

@@ -25,9 +25,9 @@ vi.mock('@/composables/toolbox/useToolRequest', async () => {
             return {
                 loading: shallowRef(false),
                 error: shallowRef(null),
-                result,
+                result: result,
                 run: async (payload: Record<string, unknown>) => {
-                    posts.push({ path, payload });
+                    posts.push({ path: path, payload: payload });
                     result.value = { ok: path };
                 },
             };

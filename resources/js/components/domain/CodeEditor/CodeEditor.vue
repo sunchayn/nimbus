@@ -98,7 +98,7 @@ const updateModel = (value: string) => {
 // The view lets a parent run editor commands, such as the response search.
 const view = shallowRef<EditorView | null>(null);
 
-defineExpose({ view });
+defineExpose({ view: view });
 </script>
 
 <template>

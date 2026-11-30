@@ -78,7 +78,7 @@ export const groupQueries = (queries: InsightQuery[]): QueryGroup[] => {
             group.indices.push(index);
         } else {
             groups.set(key, {
-                shape,
+                shape: shape,
                 sample: fillBindings(query.sql, query.bindings),
                 connection: query.connection,
                 count: 1,

@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
 const render = (entries: InsightEventEntry[], dropped?: number) =>
-    mount(InsightEvents, { props: { entries, dropped } });
+    mount(InsightEvents, { props: { entries: entries, dropped: dropped } });
 
 describe('InsightEvents', () => {
     it('lists each event by name', () => {

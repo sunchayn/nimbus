@@ -3,8 +3,8 @@ import { listRoutes } from '@/utils/routes';
 import { describe, expect, it } from 'vitest';
 
 const route = (method: string, endpoint: string): RouteDefinition => ({
-    method,
-    endpoint,
+    method: method,
+    endpoint: endpoint,
     shortEndpoint: endpoint,
     schema: { shape: {}, extractionErrors: null },
 });

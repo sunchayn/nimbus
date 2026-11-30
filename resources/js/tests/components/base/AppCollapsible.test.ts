@@ -10,7 +10,7 @@ import { nextTick } from 'vue';
 const mountCollapsible = (props = {}) =>
     mount(
         {
-            components: { AppCollapsible },
+            components: { AppCollapsible: AppCollapsible },
             props: ['defaultOpen', 'disabled'],
             template: `
                 <AppCollapsible :default-open="defaultOpen" :disabled="disabled">
@@ -19,7 +19,7 @@ const mountCollapsible = (props = {}) =>
                 </AppCollapsible>
             `,
         },
-        { props, attachTo: document.body },
+        { props: props, attachTo: document.body },
     );
 
 describe('AppCollapsible', () => {

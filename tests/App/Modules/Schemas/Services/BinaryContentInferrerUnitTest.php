@@ -8,7 +8,7 @@ use Generator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\Enums\StringFormat;
 use Sunchayn\Nimbus\Modules\Schemas\Services\BinaryContentInferrer;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\IntegerSchemaProperty;
@@ -18,7 +18,7 @@ use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\StringSchemaProperty;
 class BinaryContentInferrerUnitTest extends TestCase
 {
     /**
-     * @param  SchemaPropertyInterface[]  $properties
+     * @param  SchemaPropertyContract[]  $properties
      * @param  string[]  $expectedEncoded
      */
     #[DataProvider('inferDataProvider')]
@@ -35,8 +35,8 @@ class BinaryContentInferrerUnitTest extends TestCase
         // Assert
 
         $encoded = collect($result)
-            ->filter(fn (SchemaPropertyInterface $property): bool => ($property->toJsonSchema()['contentEncoding'] ?? null) === 'base64')
-            ->map(fn (SchemaPropertyInterface $property): string => $property->getName())
+            ->filter(fn (SchemaPropertyContract $property): bool => ($property->toJsonSchema()['contentEncoding'] ?? null) === 'base64')
+            ->map(fn (SchemaPropertyContract $property): string => $property->getName())
             ->values()
             ->all();
 

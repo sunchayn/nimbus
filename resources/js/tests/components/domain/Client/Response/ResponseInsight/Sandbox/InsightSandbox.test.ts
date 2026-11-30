@@ -3,7 +3,8 @@ import type { InsightSandbox as Sandbox } from '@/interfaces/http';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
-const render = (sandbox: Sandbox) => mount(InsightSandbox, { props: { sandbox } });
+const render = (sandbox: Sandbox) =>
+    mount(InsightSandbox, { props: { sandbox: sandbox } });
 
 const full: Sandbox = {
     mail: [{ subject: 'Welcome', to: ['a@b.test'], body: '<p>Hi</p>' }],

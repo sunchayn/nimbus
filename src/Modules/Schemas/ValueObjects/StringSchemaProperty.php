@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sunchayn\Nimbus\Modules\Schemas\ValueObjects;
 
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\Enums\SchemaPropertyType;
 use Sunchayn\Nimbus\Modules\Schemas\Enums\StringFormat;
 
@@ -17,7 +17,7 @@ use Sunchayn\Nimbus\Modules\Schemas\Enums\StringFormat;
  * - Length constraints (minLength, maxLength)
  * - Content encoding (the string holds base64 bytes)
  */
-class StringSchemaProperty implements SchemaPropertyInterface
+class StringSchemaProperty implements SchemaPropertyContract
 {
     public const CONTENT_ENCODING_BASE64 = 'base64';
 

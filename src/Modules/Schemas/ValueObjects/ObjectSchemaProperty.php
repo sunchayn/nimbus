@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sunchayn\Nimbus\Modules\Schemas\ValueObjects;
 
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\Enums\SchemaPropertyType;
 
 /**
@@ -18,7 +18,7 @@ use Sunchayn\Nimbus\Modules\Schemas\Enums\SchemaPropertyType;
  * Objects can contain any combination of property types,
  * including nested objects and arrays.
  */
-class ObjectSchemaProperty implements SchemaPropertyInterface
+class ObjectSchemaProperty implements SchemaPropertyContract
 {
     public function __construct(
         private readonly string $name,

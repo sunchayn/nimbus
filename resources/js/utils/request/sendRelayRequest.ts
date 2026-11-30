@@ -15,6 +15,7 @@ export interface RequestResult {
 }
 
 export interface SendRelayRequestOptions {
+    request: PendingRequest;
     apiUrl: string;
     environment?: string;
     appBasePath: string;
@@ -31,16 +32,11 @@ export interface SendRelayRequestOptions {
  * Rejects with a plain object holding the message, and the status and body for HTTP errors.
  */
 export const sendRelayRequest = (
-    request: PendingRequest,
-    {
-        apiUrl,
-        environment,
-        appBasePath,
-        resolve,
-        signal,
-        resetLimiter,
-    }: SendRelayRequestOptions,
+    options: SendRelayRequestOptions,
 ): Promise<RequestResult | null> => {
+    const { request, apiUrl, environment, appBasePath, resolve, signal, resetLimiter } =
+        options;
+
     return new Promise<RequestResult | null>((resolveResult, reject) => {
         const url = appBasePath + '/api/relay';
         const payload = createRelayPayload(request, apiUrl, resolve, environment);
@@ -70,10 +66,10 @@ export const sendRelayRequest = (
 
         axios
             .post(url, formData, {
-                headers,
+                headers: headers,
                 // Prevent Axios from parsing JSON automatically as we are handling it manually.
                 transformResponse: response => response,
-                signal,
+                signal: signal,
             })
             .then((axiosResponse: AxiosResponse) => {
                 const relayResponse = JSON.parse(

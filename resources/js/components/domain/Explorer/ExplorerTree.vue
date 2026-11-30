@@ -72,9 +72,9 @@ const options = reactive({
 }) as unknown as ExplorerOptions;
 
 provide(EXPLORER_CONTEXT, {
-    options,
-    slots,
-    drag,
+    options: options,
+    slots: slots,
+    drag: drag,
     emit: {
         renameItem: (item, name) => emit('renameItem', item as T, name),
         renameFolder: (folder, name) =>

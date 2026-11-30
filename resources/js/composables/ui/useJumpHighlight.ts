@@ -53,5 +53,5 @@ export const useJumpHighlight = (): JumpHighlight => {
         });
     };
 
-    return { highlighted, bind, jump };
+    return { highlighted: highlighted, bind: bind, jump: jump };
 };

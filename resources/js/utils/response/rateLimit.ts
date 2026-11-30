@@ -25,5 +25,9 @@ export const parseRateLimit = (headers: ResponseHeader[]): RateLimit | null => {
         return null;
     }
 
-    return { limit, remaining, retryAfter: findNumber(headers, 'retry-after') };
+    return {
+        limit: limit,
+        remaining: remaining,
+        retryAfter: findNumber(headers, 'retry-after'),
+    };
 };

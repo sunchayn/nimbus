@@ -6,22 +6,22 @@ use Generator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ObjectPropertyDto;
-use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParsedArrayResultDto;
-use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParsedClosureResultDto;
-use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParsedObjectResultDto;
-use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParsedValueDto;
-use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParseResultDto;
+use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ObjectProperty;
+use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParsedArrayResult;
+use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParsedClosureResult;
+use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParsedObjectResult;
+use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParsedValue;
+use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParseResult;
 use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\Enums\DumpValueTypeEnum;
 use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\VarDumpParser;
 
 #[CoversClass(VarDumpParser::class)]
-#[CoversClass(ParseResultDto::class)]
-#[CoversClass(ParsedValueDto::class)]
-#[CoversClass(ObjectPropertyDto::class)]
-#[CoversClass(ParsedArrayResultDto::class)]
-#[CoversClass(ParsedObjectResultDto::class)]
-#[CoversClass(ParsedClosureResultDto::class)]
+#[CoversClass(ParseResult::class)]
+#[CoversClass(ParsedValue::class)]
+#[CoversClass(ObjectProperty::class)]
+#[CoversClass(ParsedArrayResult::class)]
+#[CoversClass(ParsedObjectResult::class)]
+#[CoversClass(ParsedClosureResult::class)]
 #[CoversClass(DumpValueTypeEnum::class)]
 class VarDumpParserUnitTest extends TestCase
 {

@@ -60,15 +60,15 @@ const createDumpSnapshot = (
     timestamp: string = '2024-01-01 12:00:00',
     dumps: DumpValue[] = [],
 ): DumpSnapshot => ({
-    id,
-    timestamp,
-    source,
-    dumps,
+    id: id,
+    timestamp: timestamp,
+    source: source,
+    dumps: dumps,
 });
 
 const createStringDump = (value: string): DumpValue => ({
     type: DumpValueType.String,
-    value,
+    value: value,
 });
 
 /**

@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Sunchayn\Nimbus\Modules\Workspace\Exceptions\WorkspaceException;
 use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\FolderPath;
 use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\WorkspaceConfig;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryWorkspace;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryWorkspace;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(WorkspaceConfig::class)]
@@ -37,28 +37,28 @@ class WorkspaceConfigFunctionalTest extends TestCase
         $this->assertTrue($config->isEnabled());
 
         $this->assertSame(
-            $this->workspacePath,
-            $config->workspaceDirectory(),
+            expected: $this->workspacePath,
+            actual: $config->workspaceDirectory(),
         );
 
         $this->assertSame(
-            $this->workspacePath.'/nimbus.json',
-            $config->manifestPath(),
+            expected: $this->workspacePath.'/nimbus.json',
+            actual: $config->manifestPath(),
         );
 
         $this->assertSame(
-            $this->workspacePath.'/requests',
-            $config->requestsDirectory(),
+            expected: $this->workspacePath.'/requests',
+            actual: $config->requestsDirectory(),
         );
 
         $this->assertSame(
-            $this->workspacePath.'/requests',
-            $config->folderDirectory(FolderPath::root()),
+            expected: $this->workspacePath.'/requests',
+            actual: $config->folderDirectory(FolderPath::root()),
         );
 
         $this->assertSame(
-            $this->workspacePath.'/requests/users/admin',
-            $config->folderDirectory(FolderPath::from('users/admin')),
+            expected: $this->workspacePath.'/requests/users/admin',
+            actual: $config->folderDirectory(FolderPath::from('users/admin')),
         );
     }
 
@@ -75,15 +75,15 @@ class WorkspaceConfigFunctionalTest extends TestCase
         // Act & Assert
 
         $this->assertSame(
-            'users/admin',
-            (string) $config->folderOf($file),
+            expected: 'users/admin',
+            actual: (string) $config->folderOf($file),
         );
 
         $this->assertTrue($config->folderOf($this->workspacePath.'/requests/create.request.json')->isRoot());
 
         $this->assertSame(
-            'requests/users/admin/create.request.json',
-            $config->relativeFilepath($file),
+            expected: 'requests/users/admin/create.request.json',
+            actual: $config->relativeFilepath($file),
         );
     }
 

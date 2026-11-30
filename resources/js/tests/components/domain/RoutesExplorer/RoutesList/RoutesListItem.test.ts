@@ -15,7 +15,7 @@ const createRoute = (metadata?: RouteMetadata): RouteDefinition =>
         endpoint: 'api/products',
         shortEndpoint: 'api/products',
         schema: { shape: { type: 'object' }, extractionErrors: null },
-        metadata,
+        metadata: metadata,
     }) as unknown as RouteDefinition;
 
 const createWrapper = (metadata?: RouteMetadata) =>

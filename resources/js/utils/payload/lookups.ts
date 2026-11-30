@@ -28,7 +28,9 @@ export const collectLookupFields = (shape: JSONSchema7 | undefined): LookupField
     Object.entries(shape?.properties ?? {}).flatMap(([field, property]) => {
         const lookup = readLookup((property as { lookup?: unknown }).lookup);
 
-        return lookup ? [{ field, ...lookup, type: (property as JSONSchema7).type }] : [];
+        return lookup
+            ? [{ field: field, ...lookup, type: (property as JSONSchema7).type }]
+            : [];
     });
 
 /**

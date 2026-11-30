@@ -111,7 +111,7 @@ export const useTabsStore = defineStore(
                     return {
                         type: ParameterType.Text,
                         key: globalHeader.header,
-                        value,
+                        value: value,
                         enabled: true,
                     };
                 },
@@ -259,7 +259,7 @@ export const useTabsStore = defineStore(
 
             const id = uuidv4();
             const newTab: Tab = {
-                id,
+                id: id,
                 title: defaultRequestName(route.shortEndpoint || route.endpoint),
                 method: route.method,
                 request: createPendingRequest(route, availableRoutesForEndpoint),
@@ -577,12 +577,12 @@ export const useTabsStore = defineStore(
 
             const id = uuidv4();
             const newTab: Tab = {
-                id,
+                id: id,
                 title: defaultRequestName(route.shortEndpoint || route.endpoint),
-                method,
+                method: method,
                 request: {
                     ...pendingRequest,
-                    method,
+                    method: method,
                     endpoint: request.endpoint,
                     headers: cloneParameters(request.headers),
                     queryParameters: cloneParameters(request.queryParameters),
@@ -652,7 +652,7 @@ export const useTabsStore = defineStore(
             };
 
             return {
-                request,
+                request: request,
                 method: restored.method,
                 title: defaultRequestName(route.shortEndpoint || route.endpoint),
             };
@@ -676,15 +676,15 @@ export const useTabsStore = defineStore(
             const id = uuidv4();
 
             tabs.value.push({
-                id,
-                title,
-                method,
-                request,
+                id: id,
+                title: title,
+                method: method,
+                request: request,
                 response: null,
                 workspace: {
                     id: file.id,
                     name: file.name,
-                    hash,
+                    hash: hash,
                     saved: serializeRequestFile(toRequestFile(request, file.name)),
                 },
             });
@@ -710,7 +710,7 @@ export const useTabsStore = defineStore(
             openTab.workspace = {
                 id: file.id,
                 name: file.name,
-                hash,
+                hash: hash,
                 saved: serializeRequestFile(toRequestFile(request, file.name)),
             };
         };
@@ -720,7 +720,7 @@ export const useTabsStore = defineStore(
 
             const id = uuidv4();
             const newTab: Tab = {
-                id,
+                id: id,
                 title: payload.endpoint,
                 method: payload.method,
                 request: newRequest,
@@ -779,49 +779,49 @@ export const useTabsStore = defineStore(
 
         return {
             // State
-            tabs,
-            activeTabId,
-            activeApplication,
-            lastSyncedGlobalHeaders,
+            tabs: tabs,
+            activeTabId: activeTabId,
+            activeApplication: activeApplication,
+            lastSyncedGlobalHeaders: lastSyncedGlobalHeaders,
 
-            pendingRequestData,
+            pendingRequestData: pendingRequestData,
 
             // Computed
-            activeTab,
-            activeRequest,
-            activeResponse,
-            hasActiveRequest,
+            activeTab: activeTab,
+            activeRequest: activeRequest,
+            activeResponse: activeResponse,
+            hasActiveRequest: hasActiveRequest,
 
             // Actions
-            openTab,
-            closeTab,
-            closeOtherTabs,
-            closeTabsToLeft,
-            closeTabsToRight,
-            renameTab,
-            togglePinTab,
-            setActiveTab,
-            moveTab,
-            updateActiveTabResponse,
-            updateRequestMethod,
-            updateRequestEndpoint,
-            updateRequestHeaders,
-            updateRequestBody,
-            updateQueryParameters,
-            updateAuthorization,
-            updateTransactionMode,
-            updateOptions,
-            updateSignUrl,
-            updateTimeTravel,
-            updateSandbox,
-            resetRequest,
-            restoreFromHistory,
-            openSavedRequest,
-            reloadSavedRequest,
-            restoreFromSharedPayload,
-            syncGlobalHeadersWhenApplicable,
-            discardUnusableTabs,
-            getRequestUrl,
+            openTab: openTab,
+            closeTab: closeTab,
+            closeOtherTabs: closeOtherTabs,
+            closeTabsToLeft: closeTabsToLeft,
+            closeTabsToRight: closeTabsToRight,
+            renameTab: renameTab,
+            togglePinTab: togglePinTab,
+            setActiveTab: setActiveTab,
+            moveTab: moveTab,
+            updateActiveTabResponse: updateActiveTabResponse,
+            updateRequestMethod: updateRequestMethod,
+            updateRequestEndpoint: updateRequestEndpoint,
+            updateRequestHeaders: updateRequestHeaders,
+            updateRequestBody: updateRequestBody,
+            updateQueryParameters: updateQueryParameters,
+            updateAuthorization: updateAuthorization,
+            updateTransactionMode: updateTransactionMode,
+            updateOptions: updateOptions,
+            updateSignUrl: updateSignUrl,
+            updateTimeTravel: updateTimeTravel,
+            updateSandbox: updateSandbox,
+            resetRequest: resetRequest,
+            restoreFromHistory: restoreFromHistory,
+            openSavedRequest: openSavedRequest,
+            reloadSavedRequest: reloadSavedRequest,
+            restoreFromSharedPayload: restoreFromSharedPayload,
+            syncGlobalHeadersWhenApplicable: syncGlobalHeadersWhenApplicable,
+            discardUnusableTabs: discardUnusableTabs,
+            getRequestUrl: getRequestUrl,
         };
     },
     {

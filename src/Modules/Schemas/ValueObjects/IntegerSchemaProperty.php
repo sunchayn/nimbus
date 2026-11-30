@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sunchayn\Nimbus\Modules\Schemas\ValueObjects;
 
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\Enums\SchemaPropertyType;
 
 /**
@@ -14,7 +14,7 @@ use Sunchayn\Nimbus\Modules\Schemas\Enums\SchemaPropertyType;
  * - Range constraints (minimum, maximum)
  * - Enum constraints
  */
-class IntegerSchemaProperty implements SchemaPropertyInterface
+class IntegerSchemaProperty implements SchemaPropertyContract
 {
     /**
      * @param  array<array-key, scalar>|null  $enum

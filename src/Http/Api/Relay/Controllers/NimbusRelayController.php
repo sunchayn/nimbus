@@ -9,7 +9,6 @@ use Sunchayn\Nimbus\Http\Api\Relay\Requests\NimbusRelayRequest;
 use Sunchayn\Nimbus\Http\Api\Relay\Resources\RelayResponseResource;
 use Sunchayn\Nimbus\Modules\Doctor\Services\SingleThreadedServerDetector;
 use Sunchayn\Nimbus\Modules\Relay\Actions\RequestRelayAction;
-use Sunchayn\Nimbus\Modules\Relay\DataTransferObjects\RequestRelayData;
 
 /**
  * Relays the Execution of HTTP requests with authorization and returns structured response data.
@@ -30,7 +29,7 @@ class NimbusRelayController
         try {
             $relayedRequestResponseData = $requestRelayAction
                 ->execute(
-                    RequestRelayData::fromRelayApiRequest($nimbusRelayRequest),
+                    $nimbusRelayRequest->toRequestRelayData(),
                 );
         } catch (ConnectionException $connectionException) {
             $endpoint = (string) $nimbusRelayRequest->input('endpoint');

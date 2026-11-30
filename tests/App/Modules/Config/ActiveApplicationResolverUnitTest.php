@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Sunchayn\Nimbus\Tests\App\Modules\Config;
 
 use Generator;
@@ -9,13 +11,13 @@ use Mockery;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 use Sunchayn\Nimbus\Modules\Config\ActiveApplicationResolver;
 use Sunchayn\Nimbus\Modules\Config\Enums\RoutesProcessingStrategyEnum;
 use Sunchayn\Nimbus\Modules\Config\Exceptions\MisconfiguredValueException;
 use Sunchayn\Nimbus\Modules\Magic\Injectors\ActorHeaderInjector;
 use Sunchayn\Nimbus\Modules\Magic\Injectors\RememberMeCookieInjector;
 use Sunchayn\Nimbus\Modules\Magic\Injectors\TymonJwtTokenInjector;
-use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(ActiveApplicationResolver::class)]
 class ActiveApplicationResolverUnitTest extends TestCase
@@ -34,11 +36,9 @@ class ActiveApplicationResolverUnitTest extends TestCase
 
     public function test_it_throws_exception_if_no_applications_defined(): void
     {
-        // Arrange
+        // Anticipate
 
         $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn([]);
-
-        // Anticipate
 
         $this->expectException(MisconfiguredValueException::class);
         $this->expectExceptionMessage('There are no applications defined.');
@@ -50,13 +50,13 @@ class ActiveApplicationResolverUnitTest extends TestCase
 
     public function test_it_throws_exception_if_default_application_is_invalid(): void
     {
-        // Arrange
+        // Anticipate
 
         $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn(['p1' => []]);
-        $this->requestMock->shouldReceive('cookie')->with(ActiveApplicationResolver::CURRENT_APPLICATION_COOKIE_NAME)->andReturn(null);
-        $this->configMock->shouldReceive('get')->with('nimbus.default_application')->andReturn('invalid');
 
-        // Anticipate
+        $this->requestMock->shouldReceive('cookie')->with(ActiveApplicationResolver::CURRENT_APPLICATION_COOKIE_NAME)->andReturn(null);
+
+        $this->configMock->shouldReceive('get')->with('nimbus.default_application')->andReturn('invalid');
 
         $this->expectException(MisconfiguredValueException::class);
         $this->expectExceptionMessage("The default application `invalid` doesn't have a matching configuration.");
@@ -75,8 +75,12 @@ class ActiveApplicationResolverUnitTest extends TestCase
             'p2' => ['name' => 'Project 2'],
         ];
 
+        // Anticipate
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn($applications);
+
         $this->requestMock->shouldReceive('cookie')->with(ActiveApplicationResolver::CURRENT_APPLICATION_COOKIE_NAME)->andReturn('p2');
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications.p2', [])->andReturn($applications['p2']);
 
         // Act
@@ -85,7 +89,10 @@ class ActiveApplicationResolverUnitTest extends TestCase
 
         // Assert
 
-        $this->assertEquals('p2', $resolver->getActiveApplicationKey());
+        $this->assertEquals(
+            expected: 'p2',
+            actual: $resolver->getActiveApplicationKey(),
+        );
     }
 
     public function test_it_falls_back_to_default_if_cookie_is_invalid(): void
@@ -96,9 +103,14 @@ class ActiveApplicationResolverUnitTest extends TestCase
             'p1' => ['name' => 'Project 1'],
         ];
 
+        // Anticipate
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn($applications);
+
         $this->requestMock->shouldReceive('cookie')->with(ActiveApplicationResolver::CURRENT_APPLICATION_COOKIE_NAME)->andReturn('invalid');
+
         $this->configMock->shouldReceive('get')->with('nimbus.default_application')->andReturn('p1');
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications.p1', [])->andReturn($applications['p1']);
 
         // Act
@@ -107,7 +119,10 @@ class ActiveApplicationResolverUnitTest extends TestCase
 
         // Assert
 
-        $this->assertEquals('p1', $resolver->getActiveApplicationKey());
+        $this->assertEquals(
+            expected: 'p1',
+            actual: $resolver->getActiveApplicationKey(),
+        );
     }
 
     public function test_it_provides_specialized_getters_with_defaults(): void
@@ -115,23 +130,50 @@ class ActiveApplicationResolverUnitTest extends TestCase
         // Arrange
 
         $applications = ['main' => []];
+
+        // Anticipate
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn($applications);
+
         $this->requestMock->shouldReceive('cookie')->with(ActiveApplicationResolver::CURRENT_APPLICATION_COOKIE_NAME)->andReturn(null);
+
         $this->configMock->shouldReceive('get')->with('nimbus.default_application')->andReturn('main');
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications.main', [])->andReturn([]);
+
         $this->configMock->shouldReceive('get')->with('nimbus.base_url')->andReturn(null);
+
         $this->requestMock->shouldReceive('getSchemeAndHttpHost')->andReturn('http://localhost');
+
+        // Act
 
         $resolver = new ActiveApplicationResolver($this->configMock, $this->requestMock);
 
-        // Act & Assert
+        // Assert
 
         $this->assertFalse($resolver->isVersioned());
-        $this->assertEquals('http://localhost', $resolver->getApiBaseUrl());
-        $this->assertEquals('api', $resolver->getRoutesPrefix());
-        $this->assertEquals('web', $resolver->getAuthGuard());
+
+        $this->assertEquals(
+            expected: 'http://localhost',
+            actual: $resolver->getApiBaseUrl(),
+        );
+
+        $this->assertEquals(
+            expected: 'api',
+            actual: $resolver->getRoutesPrefix(),
+        );
+
+        $this->assertEquals(
+            expected: 'web',
+            actual: $resolver->getAuthGuard(),
+        );
+
         $this->assertNull($resolver->getSpecialAuthInjector());
-        $this->assertEquals([], $resolver->getHeaders());
+
+        $this->assertEquals(
+            expected: [],
+            actual: $resolver->getHeaders(),
+        );
     }
 
     public function test_it_provides_specialized_getters_from_config(): void
@@ -150,22 +192,50 @@ class ActiveApplicationResolverUnitTest extends TestCase
             'headers' => ['X-Test' => 'value'],
         ];
 
+        // Anticipate
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn(['main' => $config]);
+
         $this->requestMock->shouldReceive('cookie')->with(ActiveApplicationResolver::CURRENT_APPLICATION_COOKIE_NAME)->andReturn(null);
+
         $this->configMock->shouldReceive('get')->with('nimbus.default_application')->andReturn('main');
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications.main', [])->andReturn($config);
+
         $this->configMock->shouldReceive('get')->with('nimbus.base_url')->andReturn('https://api.example.com');
+
+        // Act
 
         $resolver = new ActiveApplicationResolver($this->configMock, $this->requestMock);
 
-        // Act & Assert
+        // Assert
 
         $this->assertTrue($resolver->isVersioned());
-        $this->assertEquals('https://api.example.com', $resolver->getApiBaseUrl());
-        $this->assertEquals('v1', $resolver->getRoutesPrefix());
-        $this->assertEquals('api', $resolver->getAuthGuard());
-        $this->assertEquals('SomeInjector', $resolver->getSpecialAuthInjector());
-        $this->assertEquals(['X-Test' => 'value'], $resolver->getHeaders());
+
+        $this->assertEquals(
+            expected: 'https://api.example.com',
+            actual: $resolver->getApiBaseUrl(),
+        );
+
+        $this->assertEquals(
+            expected: 'v1',
+            actual: $resolver->getRoutesPrefix(),
+        );
+
+        $this->assertEquals(
+            expected: 'api',
+            actual: $resolver->getAuthGuard(),
+        );
+
+        $this->assertEquals(
+            expected: 'SomeInjector',
+            actual: $resolver->getSpecialAuthInjector(),
+        );
+
+        $this->assertEquals(
+            expected: ['X-Test' => 'value'],
+            actual: $resolver->getHeaders(),
+        );
     }
 
     public function test_it_returns_available_applications_as_json(): void
@@ -177,21 +247,30 @@ class ActiveApplicationResolverUnitTest extends TestCase
             'p2' => [], // Should fallback to key if name missing
         ];
 
+        // Anticipate
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn($applications);
+
         $this->requestMock->shouldReceive('cookie')->with(ActiveApplicationResolver::CURRENT_APPLICATION_COOKIE_NAME)->andReturn(null);
+
         $this->configMock->shouldReceive('get')->with('nimbus.default_application')->andReturn('p1');
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications.p1', [])->andReturn($applications['p1']);
 
-        $resolver = new ActiveApplicationResolver($this->configMock, $this->requestMock);
-
         // Act
+
+        $resolver = new ActiveApplicationResolver($this->configMock, $this->requestMock);
 
         $available = $resolver->getAvailableApplications();
 
         // Assert
 
         $this->assertJson($available);
-        $this->assertEquals(['p1' => 'Project 1', 'p2' => 'p2'], json_decode($available, true));
+
+        $this->assertEquals(
+            expected: ['p1' => 'Project 1', 'p2' => 'p2'],
+            actual: json_decode($available, true),
+        );
     }
 
     public function test_it_reconciles_special_auth_injector_aliases(): void
@@ -204,16 +283,26 @@ class ActiveApplicationResolverUnitTest extends TestCase
             ],
         ];
 
+        // Anticipate
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn(['main' => $config]);
+
         $this->requestMock->shouldReceive('cookie')->with(ActiveApplicationResolver::CURRENT_APPLICATION_COOKIE_NAME)->andReturn(null);
+
         $this->configMock->shouldReceive('get')->with('nimbus.default_application')->andReturn('main');
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications.main', [])->andReturn($config);
+
+        // Act
 
         $resolver = new ActiveApplicationResolver($this->configMock, $this->requestMock);
 
-        // Act & Assert
+        // Assert
 
-        $this->assertEquals(RememberMeCookieInjector::class, $resolver->getSpecialAuthInjector());
+        $this->assertEquals(
+            expected: RememberMeCookieInjector::class,
+            actual: $resolver->getSpecialAuthInjector(),
+        );
     }
 
     public function test_it_reconciles_tymon_jwt_injector_alias(): void
@@ -226,16 +315,26 @@ class ActiveApplicationResolverUnitTest extends TestCase
             ],
         ];
 
+        // Anticipate
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn(['main' => $config]);
+
         $this->requestMock->shouldReceive('cookie')->with(ActiveApplicationResolver::CURRENT_APPLICATION_COOKIE_NAME)->andReturn(null);
+
         $this->configMock->shouldReceive('get')->with('nimbus.default_application')->andReturn('main');
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications.main', [])->andReturn($config);
+
+        // Act
 
         $resolver = new ActiveApplicationResolver($this->configMock, $this->requestMock);
 
-        // Act & Assert
+        // Assert
 
-        $this->assertEquals(TymonJwtTokenInjector::class, $resolver->getSpecialAuthInjector());
+        $this->assertEquals(
+            expected: TymonJwtTokenInjector::class,
+            actual: $resolver->getSpecialAuthInjector(),
+        );
     }
 
     public function test_it_reconciles_actor_header_injector_alias(): void
@@ -248,16 +347,26 @@ class ActiveApplicationResolverUnitTest extends TestCase
             ],
         ];
 
+        // Anticipate
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn(['main' => $config]);
+
         $this->requestMock->shouldReceive('cookie')->with(ActiveApplicationResolver::CURRENT_APPLICATION_COOKIE_NAME)->andReturn(null);
+
         $this->configMock->shouldReceive('get')->with('nimbus.default_application')->andReturn('main');
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications.main', [])->andReturn($config);
+
+        // Act
 
         $resolver = new ActiveApplicationResolver($this->configMock, $this->requestMock);
 
-        // Act & Assert
+        // Assert
 
-        $this->assertEquals(ActorHeaderInjector::class, $resolver->getSpecialAuthInjector());
+        $this->assertEquals(
+            expected: ActorHeaderInjector::class,
+            actual: $resolver->getSpecialAuthInjector(),
+        );
     }
 
     public function test_it_reconciles_route_processing_strategy(): void
@@ -270,16 +379,26 @@ class ActiveApplicationResolverUnitTest extends TestCase
             ],
         ];
 
+        // Anticipate
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn(['main' => $config]);
+
         $this->requestMock->shouldReceive('cookie')->with(ActiveApplicationResolver::CURRENT_APPLICATION_COOKIE_NAME)->andReturn(null);
+
         $this->configMock->shouldReceive('get')->with('nimbus.default_application')->andReturn('main');
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications.main', [])->andReturn($config);
+
+        // Act
 
         $resolver = new ActiveApplicationResolver($this->configMock, $this->requestMock);
 
-        // Act & Assert
+        // Assert
 
-        $this->assertEquals(RoutesProcessingStrategyEnum::AutoDetect, $resolver->getRouteExtractionStrategy());
+        $this->assertEquals(
+            expected: RoutesProcessingStrategyEnum::AutoDetect,
+            actual: $resolver->getRouteExtractionStrategy(),
+        );
     }
 
     public function test_it_throws_exception_on_invalid_route_processing_strategy(): void
@@ -292,19 +411,22 @@ class ActiveApplicationResolverUnitTest extends TestCase
             ],
         ];
 
-        $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn(['main' => $config]);
-        $this->requestMock->shouldReceive('cookie')->with(ActiveApplicationResolver::CURRENT_APPLICATION_COOKIE_NAME)->andReturn(null);
-        $this->configMock->shouldReceive('get')->with('nimbus.default_application')->andReturn('main');
-        $this->configMock->shouldReceive('get')->with('nimbus.applications.main', [])->andReturn($config);
-
-        $resolver = new ActiveApplicationResolver($this->configMock, $this->requestMock);
-
         // Anticipate
+
+        $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn(['main' => $config]);
+
+        $this->requestMock->shouldReceive('cookie')->with(ActiveApplicationResolver::CURRENT_APPLICATION_COOKIE_NAME)->andReturn(null);
+
+        $this->configMock->shouldReceive('get')->with('nimbus.default_application')->andReturn('main');
+
+        $this->configMock->shouldReceive('get')->with('nimbus.applications.main', [])->andReturn($config);
 
         $this->expectException(MisconfiguredValueException::class);
         $this->expectExceptionMessage('The configured route processing strategy `invalid_strategy_name` is invalid.');
 
         // Act
+
+        $resolver = new ActiveApplicationResolver($this->configMock, $this->requestMock);
 
         $resolver->getRouteExtractionStrategy();
     }
@@ -322,17 +444,28 @@ class ActiveApplicationResolverUnitTest extends TestCase
             ],
         ];
 
+        // Anticipate
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn(['main' => $config]);
+
         $this->requestMock->shouldReceive('cookie')->with(ActiveApplicationResolver::CURRENT_APPLICATION_COOKIE_NAME)->andReturn(null);
+
         $this->configMock->shouldReceive('get')->with('nimbus.default_application')->andReturn('main');
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications.main', [])->andReturn($config);
+
+        // Act
 
         $resolver = new ActiveApplicationResolver($this->configMock, $this->requestMock);
 
-        // Act & Assert
+        // Assert
 
         $this->assertTrue($resolver->showOperationId());
-        $this->assertEquals(['v1' => '/path/to/v1.yaml'], $resolver->getOpenApiFiles());
+
+        $this->assertEquals(
+            expected: ['v1' => '/path/to/v1.yaml'],
+            actual: $resolver->getOpenApiFiles(),
+        );
     }
 
     public function test_it_returns_null_when_special_auth_injector_is_empty_or_non_string(): void
@@ -345,14 +478,21 @@ class ActiveApplicationResolverUnitTest extends TestCase
             ],
         ];
 
+        // Anticipate
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn(['main' => $config]);
+
         $this->requestMock->shouldReceive('cookie')->with(ActiveApplicationResolver::CURRENT_APPLICATION_COOKIE_NAME)->andReturn(null);
+
         $this->configMock->shouldReceive('get')->with('nimbus.default_application')->andReturn('main');
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications.main', [])->andReturn($config);
+
+        // Act
 
         $resolver = new ActiveApplicationResolver($this->configMock, $this->requestMock);
 
-        // Act & Assert
+        // Assert
 
         $this->assertNull($resolver->getSpecialAuthInjector());
     }
@@ -367,32 +507,23 @@ class ActiveApplicationResolverUnitTest extends TestCase
             ],
         ];
 
+        // Anticipate
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn(['main' => $config]);
+
         $this->requestMock->shouldReceive('cookie')->with(ActiveApplicationResolver::CURRENT_APPLICATION_COOKIE_NAME)->andReturn(null);
+
         $this->configMock->shouldReceive('get')->with('nimbus.default_application')->andReturn('main');
+
         $this->configMock->shouldReceive('get')->with('nimbus.applications.main', [])->andReturn($config);
+
+        // Act
 
         $resolver = new ActiveApplicationResolver($this->configMock, $this->requestMock);
 
-        // Act & Assert
+        // Assert
 
         $this->assertNull($resolver->getSpecialAuthInjector());
-    }
-
-    /**
-     * @param  array<string, mixed>  $environments
-     */
-    private function makeResolverWithEnvironments(array $environments, ?string $appUrl, ?string $appEnv): ActiveApplicationResolver
-    {
-        $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn(['p1' => []]);
-        $this->requestMock->shouldReceive('cookie')->andReturn('p1');
-        $this->configMock->shouldReceive('get')->with('nimbus.applications.p1', [])->andReturn([]);
-        $this->configMock->shouldReceive('get')->with('nimbus.base_url')->andReturn('http://localhost:8000');
-        $this->configMock->shouldReceive('get')->with('nimbus.environments', [])->andReturn($environments);
-        $this->configMock->shouldReceive('get')->with('app.url')->andReturn($appUrl);
-        $this->configMock->shouldReceive('get')->with('app.env')->andReturn($appEnv);
-
-        return new ActiveApplicationResolver($this->configMock, $this->requestMock);
     }
 
     public function test_it_lists_current_host_first_and_ignores_current_key(): void
@@ -411,11 +542,14 @@ class ActiveApplicationResolverUnitTest extends TestCase
 
         // Assert
 
-        $this->assertSame([
-            ['id' => 'current', 'name' => 'Current host', 'baseUrl' => 'http://localhost:8000', 'enabled' => true, 'source' => 'current', 'detected' => null],
-            ['id' => 'staging', 'name' => 'Staging', 'baseUrl' => 'https://staging.test', 'enabled' => true, 'source' => 'config', 'detected' => null],
-            ['id' => 'production', 'name' => 'Production', 'baseUrl' => 'https://prod.test', 'enabled' => false, 'source' => 'config', 'detected' => null],
-        ], $environments);
+        $this->assertSame(
+            expected: [
+                ['id' => 'current', 'name' => 'Current host', 'baseUrl' => 'http://localhost:8000', 'enabled' => true, 'source' => 'current', 'detected' => null],
+                ['id' => 'staging', 'name' => 'Staging', 'baseUrl' => 'https://staging.test', 'enabled' => true, 'source' => 'config', 'detected' => null],
+                ['id' => 'production', 'name' => 'Production', 'baseUrl' => 'https://prod.test', 'enabled' => false, 'source' => 'config', 'detected' => null],
+            ],
+            actual: $environments,
+        );
     }
 
     public function test_it_allows_local_as_a_normal_config_key(): void
@@ -432,7 +566,10 @@ class ActiveApplicationResolverUnitTest extends TestCase
 
         // Assert
 
-        $this->assertSame(['current', 'local'], array_map(fn ($environment): string => $environment->id, $environments));
+        $this->assertSame(
+            expected: ['current', 'local'],
+            actual: array_map(fn ($environment): string => $environment->id, $environments),
+        );
     }
 
     public function test_it_detects_the_current_host_by_app_url_host_and_port(): void
@@ -450,9 +587,20 @@ class ActiveApplicationResolverUnitTest extends TestCase
 
         // Assert
 
-        $this->assertSame(['current', 'staging'], array_column($environments, 'id'));
-        $this->assertSame('Production (current host)', $environments[0]['name']);
-        $this->assertSame('production', $environments[0]['detected']);
+        $this->assertSame(
+            expected: ['current', 'staging'],
+            actual: array_column($environments, 'id'),
+        );
+
+        $this->assertSame(
+            expected: 'Production (current host)',
+            actual: $environments[0]['name'],
+        );
+
+        $this->assertSame(
+            expected: 'production',
+            actual: $environments[0]['detected'],
+        );
     }
 
     public function test_it_names_an_undetected_host_local_when_it_runs_locally(): void
@@ -467,7 +615,11 @@ class ActiveApplicationResolverUnitTest extends TestCase
 
         // Assert
 
-        $this->assertSame('Local', $environments[0]->name);
+        $this->assertSame(
+            expected: 'Local',
+            actual: $environments[0]->name,
+        );
+
         $this->assertNull($environments[0]->detected);
     }
 
@@ -483,7 +635,10 @@ class ActiveApplicationResolverUnitTest extends TestCase
 
         // Assert
 
-        $this->assertSame('Current host', $environments[0]->name);
+        $this->assertSame(
+            expected: 'Current host',
+            actual: $environments[0]->name,
+        );
     }
 
     public function test_it_falls_back_to_app_env_when_no_url_matches(): void
@@ -501,9 +656,20 @@ class ActiveApplicationResolverUnitTest extends TestCase
 
         // Assert
 
-        $this->assertSame(['current', 'staging'], array_column($environments, 'id'));
-        $this->assertSame('Production (current host)', $environments[0]['name']);
-        $this->assertSame('production', $environments[0]['detected']);
+        $this->assertSame(
+            expected: ['current', 'staging'],
+            actual: array_column($environments, 'id'),
+        );
+
+        $this->assertSame(
+            expected: 'Production (current host)',
+            actual: $environments[0]['name'],
+        );
+
+        $this->assertSame(
+            expected: 'production',
+            actual: $environments[0]['detected'],
+        );
     }
 
     #[DataProvider('invalidEnvironmentProvider')]
@@ -511,21 +677,26 @@ class ActiveApplicationResolverUnitTest extends TestCase
     {
         // Arrange
 
-        $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn(['p1' => []]);
-        $this->requestMock->shouldReceive('cookie')->andReturn('p1');
-        $this->configMock->shouldReceive('get')->with('nimbus.applications.p1', [])->andReturn([]);
-        $this->configMock->shouldReceive('get')->with('nimbus.base_url')->andReturn(null);
-        $this->requestMock->shouldReceive('getSchemeAndHttpHost')->andReturn('http://localhost');
-        $this->configMock->shouldReceive('get')->with('nimbus.environments', [])->andReturn(['staging' => $environment]);
-
-        $resolver = new ActiveApplicationResolver($this->configMock, $this->requestMock);
-
         // Anticipate
+
+        $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn(['p1' => []]);
+
+        $this->requestMock->shouldReceive('cookie')->andReturn('p1');
+
+        $this->configMock->shouldReceive('get')->with('nimbus.applications.p1', [])->andReturn([]);
+
+        $this->configMock->shouldReceive('get')->with('nimbus.base_url')->andReturn(null);
+
+        $this->requestMock->shouldReceive('getSchemeAndHttpHost')->andReturn('http://localhost');
+
+        $this->configMock->shouldReceive('get')->with('nimbus.environments', [])->andReturn(['staging' => $environment]);
 
         $this->expectException(MisconfiguredValueException::class);
         $this->expectExceptionCode(MisconfiguredValueException::INVALID_ENVIRONMENT);
 
         // Act
+
+        $resolver = new ActiveApplicationResolver($this->configMock, $this->requestMock);
 
         $resolver->getEnvironments();
     }
@@ -543,5 +714,25 @@ class ActiveApplicationResolverUnitTest extends TestCase
         yield 'unsupported scheme' => [
             'environment' => ['name' => 'Staging', 'base_url' => 'ftp://staging.test'],
         ];
+    }
+
+    /*
+     * Generators.
+     */
+
+    /**
+     * @param  array<string, mixed>  $environments
+     */
+    private function makeResolverWithEnvironments(array $environments, ?string $appUrl, ?string $appEnv): ActiveApplicationResolver
+    {
+        $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn(['p1' => []]);
+        $this->requestMock->shouldReceive('cookie')->andReturn('p1');
+        $this->configMock->shouldReceive('get')->with('nimbus.applications.p1', [])->andReturn([]);
+        $this->configMock->shouldReceive('get')->with('nimbus.base_url')->andReturn('http://localhost:8000');
+        $this->configMock->shouldReceive('get')->with('nimbus.environments', [])->andReturn($environments);
+        $this->configMock->shouldReceive('get')->with('app.url')->andReturn($appUrl);
+        $this->configMock->shouldReceive('get')->with('app.env')->andReturn($appEnv);
+
+        return new ActiveApplicationResolver($this->configMock, $this->requestMock);
     }
 }

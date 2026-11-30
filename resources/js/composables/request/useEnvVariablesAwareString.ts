@@ -66,6 +66,6 @@ export const useEnvVariablesAwareString = (
     return {
         raw: rawValue,
         resolved: fullyResolvedString,
-        segments,
+        segments: segments,
     };
 };

@@ -25,7 +25,7 @@ export const buildWorkspaceTree = (
         const segments = path.split('/');
         const node: WorkspaceFolderNode = {
             name: segments[segments.length - 1],
-            path,
+            path: path,
             folders: [],
             items: [],
         };
@@ -125,5 +125,5 @@ export const reorderRequestIds = (
 
     ids.splice(ids.indexOf(target) + (position === 'after' ? 1 : 0), 0, moved);
 
-    return { folder: source.folder, ids };
+    return { folder: source.folder, ids: ids };
 };

@@ -12,7 +12,7 @@ use Sunchayn\Nimbus\Console\Doctor\DoctorCommand;
 use Sunchayn\Nimbus\Console\Mcp\NimbusMcpCommand;
 use Sunchayn\Nimbus\Console\Mcp\NimbusMcpRequestCommand;
 use Sunchayn\Nimbus\Console\Snapshot\ClearRoutesSnapshotCommand;
-use Sunchayn\Nimbus\Http\Api\Mcp\Controllers\McpController;
+use Sunchayn\Nimbus\Mcp\Http\Controllers\McpController;
 use Sunchayn\Nimbus\Modules\Ast\Events\ClassFileResolved;
 use Sunchayn\Nimbus\Modules\Config\ActiveApplicationResolver;
 use Sunchayn\Nimbus\Modules\Config\Enums\RoutesProcessingStrategyEnum;

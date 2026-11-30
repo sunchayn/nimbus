@@ -35,7 +35,11 @@ describe('AppSidebarMenu', () => {
             const wrapper = mount(AppSidebarMenu, {
                 props: {
                     items: [
-                        { label: 'Settings', icon: 'i-hugeicons-settings-01', onSelect },
+                        {
+                            label: 'Settings',
+                            icon: 'i-hugeicons-settings-01',
+                            onSelect: onSelect,
+                        },
                     ],
                 },
             });

@@ -73,19 +73,19 @@ export const useSharedStateStore = defineStore('sharedState', () => {
 
     return {
         // State
-        sharedState,
-        isRestoredFromShare,
+        sharedState: sharedState,
+        isRestoredFromShare: isRestoredFromShare,
 
         // Computed
-        hasSharedState,
-        wasImportedFromShare,
-        routeExists,
-        sharedPayload,
-        sharedError,
+        hasSharedState: hasSharedState,
+        wasImportedFromShare: wasImportedFromShare,
+        routeExists: routeExists,
+        sharedPayload: sharedPayload,
+        sharedError: sharedError,
 
         // Actions
-        initializeFromWindow,
-        markAsConsumed,
-        clearSharedState,
+        initializeFromWindow: initializeFromWindow,
+        markAsConsumed: markAsConsumed,
+        clearSharedState: clearSharedState,
     };
 });

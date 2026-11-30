@@ -205,11 +205,11 @@ const envVariablesLinter = (
 
             if (status === EnvVariableCheckStatus.Resolved) {
                 diagnostics.push({
-                    from,
+                    from: from,
                     to: from + value.length,
                     severity: 'info',
                     message: 'Environment variable resolved.',
-                    source,
+                    source: source,
                 });
 
                 continue;
@@ -217,23 +217,23 @@ const envVariablesLinter = (
 
             if (status === EnvVariableCheckStatus.Empty) {
                 diagnostics.push({
-                    from,
+                    from: from,
                     to: from + value.length,
                     severity: 'warning',
                     message: 'The referenced variable is found, but its value is empty.',
-                    source,
+                    source: source,
                 });
 
                 continue;
             }
 
             diagnostics.push({
-                from,
+                from: from,
                 to: from + value.length,
                 severity: 'error',
                 message:
                     'The referenced variable cannot be found in the selected collection.',
-                source,
+                source: source,
             });
         }
 

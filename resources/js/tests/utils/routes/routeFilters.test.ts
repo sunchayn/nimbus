@@ -15,11 +15,11 @@ const route = (
     endpoint: string,
     metadata: RouteDefinition['metadata'] = {},
 ): RouteDefinition => ({
-    method,
-    endpoint,
+    method: method,
+    endpoint: endpoint,
     shortEndpoint: endpoint,
     schema: { shape: {}, extractionErrors: null },
-    metadata,
+    metadata: metadata,
 });
 
 const getUsers = route('GET', 'users', {

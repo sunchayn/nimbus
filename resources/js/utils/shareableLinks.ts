@@ -45,7 +45,7 @@ export function encodeShareablePayload(
             type: pendingRequest.authorization.type,
             value: buildAuthorizationValue(pendingRequest.authorization.value, resolver),
         },
-        applicationKey,
+        applicationKey: applicationKey,
     };
 
     if (response) {

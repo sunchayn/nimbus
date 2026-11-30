@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
 const render = (entries: InsightNotificationEntry[], dropped?: number) =>
-    mount(InsightNotifications, { props: { entries, dropped } });
+    mount(InsightNotifications, { props: { entries: entries, dropped: dropped } });
 
 describe('InsightNotifications', () => {
     it('lists each notification with its channel', () => {

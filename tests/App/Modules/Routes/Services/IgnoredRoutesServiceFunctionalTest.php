@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Sunchayn\Nimbus\Tests\App\Modules\Routes\Services;
 
 use Carbon\CarbonImmutable;
@@ -9,19 +11,26 @@ use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Sunchayn\Nimbus\Modules\Routes\Services\IgnoredRoutesService;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryBasePath;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(IgnoredRoutesService::class)]
 class IgnoredRoutesServiceFunctionalTest extends TestCase
 {
+    use UsesTemporaryBasePath;
+
     private const FILE_PATH = 'vendor/sunchayn/nimbus/storage/ignored_routes.json';
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        File::delete(base_path(self::FILE_PATH));
-        File::deleteDirectory(dirname(base_path(self::FILE_PATH)));
+        $this->useTemporaryBasePath();
+
+        // The service saves itself on destruct, so release it before the folder is removed.
+        $this->beforeApplicationDestroyed(
+            fn () => $this->app->forgetInstance(IgnoredRoutesService::class),
+        );
     }
 
     public function test_it_has_no_ignored_routes_initially(): void
@@ -84,14 +93,14 @@ class IgnoredRoutesServiceFunctionalTest extends TestCase
         $content = json_decode(File::get($filePath), true);
 
         $this->assertEquals(
-            [
+            expected: [
                 '/api/users' => [
                     'methods' => ['GET'],
                     'reason' => 'Test reason',
                     'ignored_at' => CarbonImmutable::now()->toISOString(),
                 ],
             ],
-            $content,
+            actual: $content,
         );
     }
 
@@ -117,9 +126,15 @@ class IgnoredRoutesServiceFunctionalTest extends TestCase
 
         $content = json_decode(File::get($filePath), true);
 
-        $this->assertEquals(['POST'], $content['/api/users']['methods']);
+        $this->assertEquals(
+            expected: ['POST'],
+            actual: $content['/api/users']['methods'],
+        );
 
-        $this->assertEquals('Second reason', $content['/api/users']['reason']);
+        $this->assertEquals(
+            expected: 'Second reason',
+            actual: $content['/api/users']['reason'],
+        );
     }
 
     public function test_it_does_not_write_to_file_if_not_dirty(): void
@@ -159,7 +174,10 @@ class IgnoredRoutesServiceFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertEquals($expectedIgnored, $isIgnored);
+        $this->assertEquals(
+            expected: $expectedIgnored,
+            actual: $isIgnored,
+        );
     }
 
     public static function routeIgnoredProvider(): Generator
@@ -216,7 +234,10 @@ class IgnoredRoutesServiceFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertEquals($expectedIgnored, $service->isIgnored($route));
+        $this->assertEquals(
+            expected: $expectedIgnored,
+            actual: $service->isIgnored($route),
+        );
     }
 
     public static function routeRemovalProvider(): Generator

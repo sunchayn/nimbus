@@ -225,9 +225,9 @@ describe('generateCurlCommand', () => {
             generateCurlCommand(
                 {
                     ...requestBase,
-                    method,
+                    method: method,
                     queryParameters: [],
-                    payloadType,
+                    payloadType: payloadType,
                     body: { [method]: { [payloadType]: body } },
                 },
                 baseUrl,

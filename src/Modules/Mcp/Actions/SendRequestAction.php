@@ -13,7 +13,6 @@ use Sunchayn\Nimbus\Modules\Config\Enums\EnvironmentIdEnum;
 use Sunchayn\Nimbus\Modules\Magic\DataTransferObjects\InsightData;
 use Sunchayn\Nimbus\Modules\Magic\DataTransferObjects\NimbusHeadersData;
 use Sunchayn\Nimbus\Modules\Magic\Enums\NimbusHeaderEnum;
-use Sunchayn\Nimbus\Modules\Magic\Listeners\TransactionModeListener;
 use Sunchayn\Nimbus\Modules\Mcp\Contracts\RequestExecutor;
 use Sunchayn\Nimbus\Modules\Mcp\DataTransferObjects\ApplicationGlobalHeaders;
 use Sunchayn\Nimbus\Modules\Mcp\DataTransferObjects\ExecutionRequestData;
@@ -115,7 +114,7 @@ class SendRequestAction
             executionRequestData: $executionRequestData,
         );
 
-        $skippedHeader = $executionResultData->headers[strtolower(TransactionModeListener::SKIPPED_HEADER)] ?? null;
+        $skippedHeader = $executionResultData->headers[strtolower(NimbusHeaderEnum::TransactionSkipped->value)] ?? null;
 
         $uncoveredConnections = is_string($skippedHeader)
             ? array_map(trim(...), explode(',', $skippedHeader))
@@ -496,7 +495,7 @@ class SendRequestAction
      */
     private function removeOmittedHeaders(array $headers): array
     {
-        $headersToRemove = [...self::OMITTED_HEADERS, strtolower(TransactionModeListener::SKIPPED_HEADER)];
+        $headersToRemove = [...self::OMITTED_HEADERS, strtolower(NimbusHeaderEnum::TransactionSkipped->value)];
 
         return array_diff_key($headers, array_flip($headersToRemove));
     }

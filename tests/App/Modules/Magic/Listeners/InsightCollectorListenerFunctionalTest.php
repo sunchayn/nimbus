@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Sunchayn\Nimbus\Tests\App\Modules\Magic\Listeners;
 
 use Generator;
@@ -34,7 +36,10 @@ class InsightCollectorListenerFunctionalTest extends TestCase
             ->shouldHaveReceived('start')
             ->once()
             ->withArgs(function (string $id): bool {
-                $this->assertSame(self::ID, $id);
+                $this->assertSame(
+                    expected: self::ID,
+                    actual: $id,
+                );
 
                 return true;
             });
@@ -58,14 +63,26 @@ class InsightCollectorListenerFunctionalTest extends TestCase
 
     public static function headersDataProvider(): Generator
     {
-        yield 'no header' => ['headers' => []];
+        yield 'no header' => [
+            'headers' => [],
+        ];
 
-        yield 'empty header' => ['headers' => [InsightStore::HEADER => '']];
+        yield 'empty header' => [
+            'headers' => [InsightStore::HEADER => ''],
+        ];
 
-        yield 'too short' => ['headers' => [InsightStore::HEADER => 'short']];
+        yield 'too short' => [
+            'headers' => [InsightStore::HEADER => 'short'],
+        ];
 
-        yield 'path traversal' => ['headers' => [InsightStore::HEADER => '../../etc/passwd']];
+        yield 'path traversal' => [
+            'headers' => [InsightStore::HEADER => '../../etc/passwd'],
+        ];
     }
+
+    /*
+     * Helpers.
+     */
 
     /**
      * @param  array<string, string>  $headers

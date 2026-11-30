@@ -85,7 +85,7 @@ describe('sendRelayRequest', () => {
 
             // Act
 
-            const result = await sendRelayRequest(request, options);
+            const result = await sendRelayRequest({ ...options, request: request });
 
             // Assert
 
@@ -103,10 +103,11 @@ describe('sendRelayRequest', () => {
 
             // Act
 
-            await sendRelayRequest(createMockPendingRequest(), options);
-            await sendRelayRequest(createMockPendingRequest(), {
+            await sendRelayRequest({ ...options, request: createMockPendingRequest() });
+            await sendRelayRequest({
                 ...options,
                 resetLimiter: true,
+                request: createMockPendingRequest(),
             });
 
             // Assert
@@ -128,10 +129,10 @@ describe('sendRelayRequest', () => {
 
             // Act
 
-            await sendRelayRequest(
-                createMockPendingRequest({ sandbox: ['mail', 'queue'] }),
-                options,
-            );
+            await sendRelayRequest({
+                ...options,
+                request: createMockPendingRequest({ sandbox: ['mail', 'queue'] }),
+            });
 
             // Assert
 
@@ -163,7 +164,10 @@ describe('sendRelayRequest', () => {
 
             // Act
 
-            const result = await sendRelayRequest(createMockPendingRequest(), options);
+            const result = await sendRelayRequest({
+                ...options,
+                request: createMockPendingRequest(),
+            });
 
             // Assert
 
@@ -186,7 +190,7 @@ describe('sendRelayRequest', () => {
 
             // Act
 
-            await sendRelayRequest(createMockPendingRequest(), options);
+            await sendRelayRequest({ ...options, request: createMockPendingRequest() });
 
             // Assert
 
@@ -203,7 +207,7 @@ describe('sendRelayRequest', () => {
 
             // Act
 
-            const result = await sendRelayRequest(request, options);
+            const result = await sendRelayRequest({ ...options, request: request });
 
             // Assert
 
@@ -229,7 +233,7 @@ describe('sendRelayRequest', () => {
 
             // Act
 
-            await sendRelayRequest(request, options);
+            await sendRelayRequest({ ...options, request: request });
 
             // Assert
 
@@ -248,11 +252,14 @@ describe('sendRelayRequest', () => {
 
             // Act
 
-            await sendRelayRequest(
-                createMockPendingRequest({ timeTravel: ' +31 days ' }),
-                options,
-            );
-            await sendRelayRequest(createMockPendingRequest({ timeTravel: '' }), options);
+            await sendRelayRequest({
+                ...options,
+                request: createMockPendingRequest({ timeTravel: ' +31 days ' }),
+            });
+            await sendRelayRequest({
+                ...options,
+                request: createMockPendingRequest({ timeTravel: '' }),
+            });
 
             // Assert
 

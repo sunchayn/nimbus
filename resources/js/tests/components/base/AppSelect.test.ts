@@ -14,7 +14,7 @@ const items = [
 
 const createWrapper = (props = {}) =>
     mount(AppSelect, {
-        props: { items, placeholder: 'Select', ...props },
+        props: { items: items, placeholder: 'Select', ...props },
         attrs: { 'data-testid': 'select-trigger' },
         attachTo: document.body,
     });
@@ -60,7 +60,7 @@ describe('AppSelect', () => {
             // Arrange
 
             const wrapper = mount(AppSelect, {
-                props: { items, open: true },
+                props: { items: items, open: true },
                 slots: { 'item-label': '<span data-testid="custom">custom</span>' },
                 attachTo: document.body,
             });
@@ -104,7 +104,7 @@ describe('AppSelect', () => {
 
             const onUpdate = vi.fn();
             const wrapper = mount(AppSelect, {
-                props: { items, open: true, 'onUpdate:modelValue': onUpdate },
+                props: { items: items, open: true, 'onUpdate:modelValue': onUpdate },
                 attachTo: document.body,
             });
             await nextTick();

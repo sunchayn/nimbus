@@ -219,8 +219,8 @@ onMounted(() => {
  */
 
 defineExpose({
-    activelyHoveredEnvVariableSegment,
-    mirrorRef,
+    activelyHoveredEnvVariableSegment: activelyHoveredEnvVariableSegment,
+    mirrorRef: mirrorRef,
 });
 </script>
 

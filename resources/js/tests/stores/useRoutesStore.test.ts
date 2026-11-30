@@ -17,7 +17,7 @@ Object.defineProperty(window, 'Nimbus', {
 });
 
 const jsonResponse = (body: unknown, status = 200) =>
-    ({ ok: status < 400, status, json: async () => body }) as Response;
+    ({ ok: status < 400, status: status, json: async () => body }) as Response;
 
 describe('useRoutesStore', () => {
     beforeEach(() => {

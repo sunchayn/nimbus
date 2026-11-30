@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { makeHttp } from '../helpers';
 
 const render = (entries: InsightHttpEntry[], dropped?: number) =>
-    mount(InsightHttp, { props: { entries, dropped } });
+    mount(InsightHttp, { props: { entries: entries, dropped: dropped } });
 
 describe('InsightHttp', () => {
     it('shows the status, method, and URL of a call', () => {
@@ -37,7 +37,7 @@ describe('InsightHttp', () => {
         [404, 'warning'],
         [500, 'error'],
     ])('colors a %s status as %s', (status, color) => {
-        const wrapper = render([makeHttp({ status })]);
+        const wrapper = render([makeHttp({ status: status })]);
 
         expect(wrapper.findComponent(AppBadge).props('color')).toBe(color);
     });

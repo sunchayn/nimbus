@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Sunchayn\Nimbus\Tests\App\Modules\Magic\Listeners;
 
 use Illuminate\Foundation\Http\Events\RequestHandled;
@@ -8,7 +10,9 @@ use Illuminate\Http\Response;
 use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route as RouteFacade;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Sunchayn\Nimbus\Modules\Magic\Enums\NimbusHeaderEnum;
 use Sunchayn\Nimbus\Modules\Magic\Listeners\TransactionModeListener;
 use Sunchayn\Nimbus\Tests\TestCase;
 
@@ -32,8 +36,15 @@ class TransactionModeListenerFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertSame(1, DB::connection('first')->transactionLevel());
-        $this->assertSame(1, DB::connection('second')->transactionLevel());
+        $this->assertSame(
+            expected: 1,
+            actual: DB::connection('first')->transactionLevel(),
+        );
+
+        $this->assertSame(
+            expected: 1,
+            actual: DB::connection('second')->transactionLevel(),
+        );
     }
 
     public function test_it_rolls_back_every_connection_when_the_app_terminates(): void
@@ -48,8 +59,15 @@ class TransactionModeListenerFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertSame(0, DB::connection('first')->transactionLevel());
-        $this->assertSame(0, DB::connection('second')->transactionLevel());
+        $this->assertSame(
+            expected: 0,
+            actual: DB::connection('first')->transactionLevel(),
+        );
+
+        $this->assertSame(
+            expected: 0,
+            actual: DB::connection('second')->transactionLevel(),
+        );
     }
 
     public function test_it_reports_connections_that_could_not_be_covered(): void
@@ -66,11 +84,22 @@ class TransactionModeListenerFunctionalTest extends TestCase
 
         // Assert
 
-        $skipped = explode(', ', $response->headers->get(TransactionModeListener::SKIPPED_HEADER));
+        $skipped = explode(', ', $response->headers->get(NimbusHeaderEnum::TransactionSkipped->value));
 
-        $this->assertContains('broken', $skipped);
-        $this->assertNotContains('first', $skipped);
-        $this->assertNotContains('second', $skipped);
+        $this->assertContains(
+            needle: 'broken',
+            haystack: $skipped,
+        );
+
+        $this->assertNotContains(
+            needle: 'first',
+            haystack: $skipped,
+        );
+
+        $this->assertNotContains(
+            needle: 'second',
+            haystack: $skipped,
+        );
     }
 
     public function test_it_does_nothing_when_the_header_is_missing(): void
@@ -87,9 +116,52 @@ class TransactionModeListenerFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertSame(0, DB::connection('first')->transactionLevel());
-        $this->assertFalse($response->headers->has(TransactionModeListener::SKIPPED_HEADER));
+        $this->assertSame(
+            expected: 0,
+            actual: DB::connection('first')->transactionLevel(),
+        );
+
+        $this->assertFalse($response->headers->has(NimbusHeaderEnum::TransactionSkipped->value));
     }
+
+    public function test_it_rolls_back_database_changes_made_by_a_host_request(): void
+    {
+        // Arrange
+
+        DB::statement('CREATE TABLE test_users (id INTEGER PRIMARY KEY, name TEXT)');
+
+        RouteFacade::post('/test-transaction-rollback', function () {
+            DB::table('test_users')->insert(['name' => 'Test User']);
+
+            return response()->json(['message' => 'Users Count: '.DB::table('test_users')->count()]);
+        })->name('test-transaction-rollback');
+
+        // Act
+
+        $response = $this->postJson(
+            route('test-transaction-rollback'),
+            [],
+            ['X-Nimbus-Transaction-Mode' => '1'],
+        );
+
+        // Assert
+
+        $response
+            ->assertOk()
+            ->assertJson(['message' => 'Users Count: 1']);
+
+        $this->app->terminate();
+
+        $this->assertSame(
+            expected: 0,
+            actual: DB::table('test_users')->count(),
+            message: 'Database changes should be rolled back when transaction mode is enabled',
+        );
+    }
+
+    /*
+     * Helpers.
+     */
 
     private function dispatchRouteMatched(bool $transactionMode): void
     {

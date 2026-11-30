@@ -31,7 +31,7 @@ const PAYLOAD_TYPES: Record<WorkspaceBodyType, RequestBodyTypeEnum> = {
 const toParameters = (parameters: ParameterContract[]): WorkspaceParameter[] =>
     parameters
         .filter(parameter => parameter.type === ParameterType.Text)
-        .map(({ key, value, enabled }) => ({ key, value, enabled }));
+        .map(({ key, value, enabled }) => ({ key: key, value: value, enabled: enabled }));
 
 const toAuthorization = (
     authorization: AuthorizationContract,
@@ -68,7 +68,7 @@ export const toRequestFile = (
     const content = request.body[request.method]?.[request.payloadType];
 
     return {
-        name,
+        name: name,
         method: request.method,
         endpoint: request.endpoint,
         route: request.routeDefinition.metadata?.name ?? null,

@@ -171,8 +171,8 @@ export const createRelayPayload = (
         headers: headersWithContentType,
         authorization: buildRelayAuthorization(request.authorization, resolve),
         body: getRelayBody(request, resolve),
-        ...(environment ? { environment } : {}),
-        ...(options ? { options } : {}),
+        ...(environment ? { environment: environment } : {}),
+        ...(options ? { options: options } : {}),
     };
 };
 
@@ -195,7 +195,7 @@ export const transformRelayResponse = (relayResponse: RelayProxyResponse): Respo
 
     return {
         status: getStatusGroup(statusCode),
-        statusCode,
+        statusCode: statusCode,
         statusText: relayResponse.statusText,
         body: relayResponse.body,
         // Prefer content-length header for accurate size, fallback to body length
@@ -211,7 +211,7 @@ export const transformRelayResponse = (relayResponse: RelayProxyResponse): Respo
             },
         })),
         timestamp: relayResponse.timestamp,
-        download,
+        download: download,
         sent: relayResponse.sent ?? null,
         redirects: relayResponse.redirects ?? [],
         insight: relayResponse.insight ?? null,

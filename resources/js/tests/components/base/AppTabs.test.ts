@@ -14,7 +14,7 @@ const items = [
 
 const createWrapper = (props = {}) =>
     mount(AppTabs, {
-        props: { items, modelValue: 'tab1', ...props },
+        props: { items: items, modelValue: 'tab1', ...props },
         slots: {
             one: '<div data-testid="c1">Content 1</div>',
             two: '<div data-testid="c2">Content 2</div>',

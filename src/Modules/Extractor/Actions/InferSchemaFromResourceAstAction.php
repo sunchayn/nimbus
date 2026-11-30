@@ -12,7 +12,7 @@ use PhpParser\Node\Expr\StaticCall;
 use Sunchayn\Nimbus\Modules\Ast\Actions\GetPhpTypeFromAstScalarAction;
 use Sunchayn\Nimbus\Modules\Ast\Queries\ClassQuery;
 use Sunchayn\Nimbus\Modules\Extractor\DataTransferObjects\NestedResourceTarget;
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\Enums\SchemaPropertyType;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\ArraySchemaProperty;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\BooleanSchemaProperty;
@@ -93,7 +93,7 @@ class InferSchemaFromResourceAstAction
     }
 
     /**
-     * @return array<string, SchemaPropertyInterface|Schema>
+     * @return array<string, SchemaPropertyContract|Schema>
      */
     private function parseArrayNode(Array_ $array, bool $isOptional = false): array
     {
@@ -121,7 +121,7 @@ class InferSchemaFromResourceAstAction
     }
 
     /**
-     * @return array<string, SchemaPropertyInterface|Schema>
+     * @return array<string, SchemaPropertyContract|Schema>
      */
     private function parseMergedKeys(Node\Expr $expr, bool $isOptional): array
     {
@@ -141,7 +141,7 @@ class InferSchemaFromResourceAstAction
     /**
      * Resolves a key, which is optional when the resource adds it conditionally.
      */
-    private function resolveKey(Node\Expr $expr, string $key, bool $isOptional): SchemaPropertyInterface|Schema
+    private function resolveKey(Node\Expr $expr, string $key, bool $isOptional): SchemaPropertyContract|Schema
     {
         $conditionalValue = $this->unwrapConditional($expr);
 
@@ -201,7 +201,7 @@ class InferSchemaFromResourceAstAction
             && in_array($expr->name->toString(), $names, true);
     }
 
-    private function resolveItemExpressionType(Node\Expr $expr, string $key): SchemaPropertyInterface|Schema
+    private function resolveItemExpressionType(Node\Expr $expr, string $key): SchemaPropertyContract|Schema
     {
         return $this->attemptResolvingScalarType($expr, $key)
             ?? $this->attemptResolvingNestedResource($expr, $key)
@@ -209,7 +209,7 @@ class InferSchemaFromResourceAstAction
             ?? new StringSchemaProperty($key, required: true);
     }
 
-    private function attemptResolvingScalarType(Node\Expr $expr, string $key): ?SchemaPropertyInterface
+    private function attemptResolvingScalarType(Node\Expr $expr, string $key): ?SchemaPropertyContract
     {
         $scalarType = $this->getPhpTypeFromAstScalarAction->execute($expr);
 
@@ -227,7 +227,7 @@ class InferSchemaFromResourceAstAction
         };
     }
 
-    private function attemptResolvingNestedResource(Node\Expr $expr, string $key): ?SchemaPropertyInterface
+    private function attemptResolvingNestedResource(Node\Expr $expr, string $key): ?SchemaPropertyContract
     {
         $target = $this->resolveExpression($expr);
 
@@ -252,7 +252,7 @@ class InferSchemaFromResourceAstAction
         return new ObjectSchemaProperty(name: $key, required: true, schema: $schema);
     }
 
-    private function attemptResolvingModelPropertyType(Node\Expr $expr, string $key): ?SchemaPropertyInterface
+    private function attemptResolvingModelPropertyType(Node\Expr $expr, string $key): ?SchemaPropertyContract
     {
         if (! $this->isThisOrResourcePropertyFetch($expr)) {
             return null;

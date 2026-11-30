@@ -45,7 +45,7 @@ describe('ConstDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -66,7 +66,7 @@ describe('ConstDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -87,7 +87,7 @@ describe('ConstDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -108,7 +108,7 @@ describe('ConstDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -129,7 +129,7 @@ describe('ConstDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -152,7 +152,7 @@ describe('ConstDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump, keyName: 'myKey' },
+                props: { dump: dump, keyName: 'myKey' },
             });
 
             // Act

@@ -33,9 +33,9 @@ const emit = defineEmits<{
 const groups = computed(() =>
     (['Variables', 'Dynamic'] as const)
         .map(name => ({
-            name,
+            name: name,
             entries: props.items
-                .map((item, index) => ({ item, index }))
+                .map((item, index) => ({ item: item, index: index }))
                 .filter(({ item }) => item.group === name),
         }))
         .filter(group => group.entries.length > 0),

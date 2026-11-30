@@ -34,7 +34,7 @@ vi.mock('@/utils/value-generator/generateValue', () => ({
 }));
 
 vi.mock('@/stores/core/useSettingsStore', () => ({
-    useSettingsStore: () => ({ preferences }),
+    useSettingsStore: () => ({ preferences: preferences }),
 }));
 
 vi.mock('@/stores/core/useConfigStore', () => ({

@@ -224,18 +224,18 @@ export const useRequestBody = (): UseRequestBodyResult => {
 
     return {
         // State
-        payloadType,
-        payload,
+        payloadType: payloadType,
+        payload: payload,
 
         // Computed
-        pendingRequestData,
-        supportsAutoFill,
+        pendingRequestData: pendingRequestData,
+        supportsAutoFill: supportsAutoFill,
 
         // Actions
-        autofill,
-        generateCurrentPayload,
+        autofill: autofill,
+        generateCurrentPayload: generateCurrentPayload,
 
         // Constants
-        types,
+        types: types,
     };
 };

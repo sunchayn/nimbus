@@ -6,6 +6,7 @@ namespace Sunchayn\Nimbus\Modules\Routes\Actions;
 
 use Illuminate\Contracts\Auth\Factory;
 
+/** @final */
 class BuildCurrentUserAction
 {
     public function __construct(

@@ -7,7 +7,7 @@ namespace Sunchayn\Nimbus\Tests\App\Modules\Workspace\DataTransferObjects;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\ManifestFile;
 use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\WriteWorkspaceFileData;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryWorkspace;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryWorkspace;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(WriteWorkspaceFileData::class)]
@@ -42,13 +42,13 @@ class WriteWorkspaceFileDataFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            "{$this->workspacePath}/nimbus.json",
-            $data->filepath,
+            expected: "{$this->workspacePath}/nimbus.json",
+            actual: $data->filepath,
         );
 
         $this->assertSame(
-            $manifest,
-            $data->contents,
+            expected: $manifest,
+            actual: $data->contents,
         );
     }
 }

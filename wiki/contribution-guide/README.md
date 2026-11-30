@@ -76,9 +76,11 @@ src/
 ├── Commands/              # Artisan commands
 ├── Http/                  # Controllers and middleware
 ├── Intellisenses/         # TypeScript interface generation
+├── Mcp/                   # The MCP server, its tools, resources, prompts and HTTP transport
 └── Modules/               # Core business logic
     ├── Config/            # Configuration enums and constants
     ├── Magic/             # Code that runs inside the target request (listeners, user injectors) and the toolbox tools
+    ├── Mcp/               # Actions and services behind the MCP tools
     ├── Routes/            # Route extraction and normalization
     ├── Schemas/           # Schema generation and transformation
     ├── Relay/             # HTTP request relay and authorization
@@ -91,9 +93,23 @@ src/
 - **Magic** - Laravel aware behavior that acts inside the target request, such as transaction mode, the special authentication injectors, and URL signing for routes with the `signed` middleware.
 - **Routes** - Extract and normalize Laravel routes and validation rules.
 - **Schemas** - Transform validation rules into JSON schemas.
+- **Mcp** - Actions and services behind the MCP tools, such as sending a request and storing it. See [MCP Application](#mcp-application).
 - **Relay** - Forward HTTP requests and handle authentication.
 - **Workspace** - Read and write request files in the host repository. It is made of value objects, DTOs and actions, with no service. See [Workspace Flow](#workspace-flow).
 - **Intellisenses** - Generate TypeScript interfaces for backend entities.
+
+#### MCP Application
+
+MCP is its own application in `src/Mcp`, next to `src/Http` and `src/Console`. It holds no business logic. Modules never import from it.
+
+| Path | Holds |
+| --- | --- |
+| `src/Mcp/Servers/` | The server, which registers the tools, the resource and the prompts |
+| `src/Mcp/{Domain}/Tools/` | Tools. Resources and prompts have sibling folders |
+| `src/Mcp/Http/` | The HTTP transport |
+| `src/Mcp/NimbusTool.php` | The base tool with the shared error handling |
+
+A tool calls an Action and builds the response from its result. `SendRequestAction` returns the response array itself, and `RunSavedRequestAction` returns it as it is. The `nimbus:mcp` command in `src/Console/Mcp` starts the same server over stdio.
 
 #### Frontend Structure
 

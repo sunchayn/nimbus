@@ -10,14 +10,14 @@ const createGroups = (onSelect = vi.fn()) => [
     {
         id: 'text',
         label: 'Text',
-        items: [{ label: 'Email', onSelect }, { label: 'Name' }],
+        items: [{ label: 'Email', onSelect: onSelect }, { label: 'Name' }],
     },
 ];
 
 const createWrapper = (props = {}, slots = {}) =>
     mount(AppCommand, {
         props: { groups: createGroups(), placeholder: 'Search...', ...props },
-        slots,
+        slots: slots,
         attachTo: document.body,
     });
 

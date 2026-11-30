@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Sunchayn\Nimbus\Modules\Mcp\Actions;
 
 use Sunchayn\Nimbus\Modules\Mcp\DataTransferObjects\ApplicationRoute;
+use Sunchayn\Nimbus\Modules\Mcp\DataTransferObjects\RouteListResult;
 use Sunchayn\Nimbus\Modules\Mcp\Exceptions\McpToolException;
 use Sunchayn\Nimbus\Modules\Routes\DataTransferObjects\ExtractedRoute;
-use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\RulesExtractionError;
 
 /** @final */
 class ListRoutesAction
@@ -19,8 +19,6 @@ class ListRoutesAction
     public function __construct(private readonly ExtractRoutesByApplicationAction $extractRoutesByApplicationAction) {}
 
     /**
-     * @return array{routes: array<int, array<string, mixed>>, total: int, truncated: bool}
-     *
      * @throws McpToolException
      */
     public function execute(
@@ -29,12 +27,10 @@ class ListRoutesAction
         ?string $prefix = null,
         int $limit = self::DEFAULT_LIMIT,
         ?string $application = null,
-    ): array {
+    ): RouteListResult {
         $limit = max(1, min($limit, self::MAX_LIMIT));
 
         $routesByApplication = $this->extractRoutesByApplicationAction->execute(application: $application);
-
-        $includeApplication = $routesByApplication->isMultiApplication;
 
         $matchingRoutes = $routesByApplication
             ->perMethod()
@@ -46,19 +42,12 @@ class ListRoutesAction
             ))
             ->values();
 
-        return [
-            'routes' => $matchingRoutes
-                ->take($limit)
-                ->toBase()
-                ->map(fn (ApplicationRoute $applicationRoute): array => $this->summarize(
-                    applicationRoute: $applicationRoute,
-                    includeApplication: $includeApplication,
-                ))
-                ->values()
-                ->all(),
-            'total' => $matchingRoutes->count(),
-            'truncated' => $matchingRoutes->count() > $limit,
-        ];
+        return new RouteListResult(
+            applicationRoutes: $matchingRoutes->take($limit)->values()->all(),
+            total: $matchingRoutes->count(),
+            truncated: $matchingRoutes->count() > $limit,
+            isMultiApplication: $routesByApplication->isMultiApplication,
+        );
     }
 
     private function matches(
@@ -82,35 +71,5 @@ class ListRoutesAction
         $keywords = implode(' ', $route->keywords);
 
         return str_contains(strtolower("{$route->id()} {$keywords}"), strtolower($search));
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function summarize(ApplicationRoute $applicationRoute, bool $includeApplication): array
-    {
-        $route = $applicationRoute->route;
-
-        return [
-            ...$this->listApplication(applicationRoute: $applicationRoute, includeApplication: $includeApplication),
-            'id' => $route->id(),
-            'method' => $route->method(),
-            'uri' => $route->uri->value,
-            'name' => $route->name(),
-            'required' => $route->schema->getRequiredProperties(),
-            'hasExtractionError' => $route->schema->extractionError instanceof RulesExtractionError,
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function listApplication(ApplicationRoute $applicationRoute, bool $includeApplication): array
-    {
-        if (! $includeApplication) {
-            return [];
-        }
-
-        return ['application' => $applicationRoute->application];
     }
 }

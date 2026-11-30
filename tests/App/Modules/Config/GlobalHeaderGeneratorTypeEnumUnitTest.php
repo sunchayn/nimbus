@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Sunchayn\Nimbus\Tests\App\Modules\Config;
 
 use Generator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 use Sunchayn\Nimbus\Modules\Config\GlobalHeaderGeneratorTypeEnum;
-use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(GlobalHeaderGeneratorTypeEnum::class)]
 class GlobalHeaderGeneratorTypeEnumUnitTest extends TestCase
@@ -16,7 +18,10 @@ class GlobalHeaderGeneratorTypeEnumUnitTest extends TestCase
     {
         // Act & Assert
 
-        $this->assertEquals($expected, GlobalHeaderGeneratorTypeEnum::tryFromAlias($input));
+        $this->assertEquals(
+            expected: $expected,
+            actual: GlobalHeaderGeneratorTypeEnum::tryFromAlias($input),
+        );
     }
 
     public static function generatorAliasProvider(): Generator

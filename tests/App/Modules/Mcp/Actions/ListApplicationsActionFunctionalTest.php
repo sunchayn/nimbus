@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Sunchayn\Nimbus\Tests\App\Modules\Mcp\Actions;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use Sunchayn\Nimbus\Modules\Config\Enums\RoutesProcessingStrategyEnum;
 use Sunchayn\Nimbus\Modules\Magic\Injectors\TymonJwtTokenInjector;
 use Sunchayn\Nimbus\Modules\Mcp\Actions\ListApplicationsAction;
+use Sunchayn\Nimbus\Modules\Mcp\DataTransferObjects\ApplicationDescription;
+use Sunchayn\Nimbus\Modules\Mcp\DataTransferObjects\ApplicationGlobalHeaders;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(ListApplicationsAction::class)]
@@ -30,41 +33,42 @@ class ListApplicationsActionFunctionalTest extends TestCase
 
         // Act
 
-        $applications = $action->execute()['applications'];
+        $applications = $action->execute();
 
         // Assert
 
-        $this->assertSame(
+        $this->assertEquals(
             [
-                'key' => 'main',
-                'name' => 'Main Application',
-                'routesPrefix' => 'api',
-                'versioned' => false,
-                'extractionStrategy' => 'Laravel Routes',
-                'authGuard' => 'web',
-                'specialAuthInjector' => null,
-                'globalHeaders' => [
-                    'fixed' => ['X-App' => '1.0'],
-                    'generated' => ['X-Request-Id' => '$uuid'],
-                ],
-                'default' => true,
+                new ApplicationDescription(
+                    key: 'main',
+                    name: 'Main Application',
+                    routesPrefix: 'api',
+                    versioned: false,
+                    extractionStrategy: RoutesProcessingStrategyEnum::AutoDetect,
+                    authGuard: 'web',
+                    specialAuthInjector: null,
+                    globalHeaders: new ApplicationGlobalHeaders(
+                        fixed: ['X-App' => '1.0'],
+                        generated: ['X-Request-Id' => '$uuid'],
+                    ),
+                    isDefault: true,
+                ),
+                new ApplicationDescription(
+                    key: 'other',
+                    name: 'Other Application',
+                    routesPrefix: 'other-api',
+                    versioned: true,
+                    extractionStrategy: RoutesProcessingStrategyEnum::AutoDetect,
+                    authGuard: 'api',
+                    specialAuthInjector: TymonJwtTokenInjector::class,
+                    globalHeaders: new ApplicationGlobalHeaders(
+                        fixed: [],
+                        generated: [],
+                    ),
+                    isDefault: false,
+                ),
             ],
-            $applications[0],
-        );
-
-        $this->assertSame(
-            [
-                'key' => 'other',
-                'name' => 'Other Application',
-                'routesPrefix' => 'other-api',
-                'versioned' => true,
-                'extractionStrategy' => 'Laravel Routes',
-                'authGuard' => 'api',
-                'specialAuthInjector' => TymonJwtTokenInjector::class,
-                'globalHeaders' => ['fixed' => [], 'generated' => []],
-                'default' => false,
-            ],
-            $applications[1],
+            $applications,
         );
     }
 }

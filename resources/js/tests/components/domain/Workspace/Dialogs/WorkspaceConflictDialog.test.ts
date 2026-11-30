@@ -11,7 +11,7 @@ const createWrapper = (isConflictOpen: boolean) => {
     const pinia = createTestingPinia({
         createSpy: vi.fn,
         stubActions: true,
-        initialState: { workspace: { isConflictOpen } },
+        initialState: { workspace: { isConflictOpen: isConflictOpen } },
     });
 
     mounted = mount(WorkspaceConflictDialog, {

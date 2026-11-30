@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Sunchayn\Nimbus\Tests\App\Modules\Magic\Injectors;
 
 use Illuminate\Container\Container;
@@ -8,11 +10,11 @@ use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Http\Client\PendingRequest;
 use Mockery;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 use Sunchayn\Nimbus\Modules\Config\ActiveApplicationResolver;
 use Sunchayn\Nimbus\Modules\Config\Exceptions\MisconfiguredValueException;
 use Sunchayn\Nimbus\Modules\Magic\Injectors\TymonJwtTokenInjector;
 use Sunchayn\Nimbus\Tests\App\Modules\Relay\Authorization\Injectors\MockInterface;
-use Sunchayn\Nimbus\Tests\TestCase;
 use Tymon\JWTAuth\JWTGuard;
 
 #[CoversClass(TymonJwtTokenInjector::class)]
@@ -57,10 +59,6 @@ class TymonJwtTokenInjectorUnitTest extends TestCase
 
         $authenticatable = Mockery::mock(Authenticatable::class);
 
-        $authenticatable
-            ->shouldReceive('getAuthIdentifier')
-            ->andReturn(123);
-
         $guardMock = Mockery::mock(Guard::class);
 
         $pendingRequestMock = Mockery::mock(PendingRequest::class);
@@ -69,20 +67,16 @@ class TymonJwtTokenInjectorUnitTest extends TestCase
 
         // Anticipate
 
+        $authenticatable
+            ->shouldReceive('getAuthIdentifier')
+            ->andReturn(123);
+
         $guardMock
             ->shouldReceive('login')
-            ->with($authenticatable)
-            ->once()
             ->andReturn('eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.test.token');
 
         $pendingRequestMock
             ->shouldReceive('withToken')
-            ->once()
-            ->withArgs(function (string $token) {
-                $this->assertEquals('eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.test.token', $token);
-
-                return true;
-            })
             ->andReturnSelf();
 
         // Act
@@ -91,7 +85,27 @@ class TymonJwtTokenInjectorUnitTest extends TestCase
 
         // Assert
 
-        $this->assertSame($pendingRequestMock, $result);
+        $guardMock
+            ->shouldHaveReceived('login')
+            ->once()
+            ->with($authenticatable);
+
+        $pendingRequestMock
+            ->shouldHaveReceived('withToken')
+            ->once()
+            ->withArgs(function (string $token) {
+                $this->assertEquals(
+                    expected: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.test.token',
+                    actual: $token,
+                );
+
+                return true;
+            });
+
+        $this->assertSame(
+            expected: $pendingRequestMock,
+            actual: $result,
+        );
     }
 
     /*
@@ -101,7 +115,7 @@ class TymonJwtTokenInjectorUnitTest extends TestCase
     private function instantiateInjector(
         Guard $guardMock
     ): Mockery\MockInterface&TymonJwtTokenInjector {
-        $mock = $this->mock(TymonJwtTokenInjector::class)->shouldAllowMockingProtectedMethods()->makePartial();
+        $mock = Mockery::mock(TymonJwtTokenInjector::class)->shouldAllowMockingProtectedMethods()->makePartial();
 
         $mock->shouldReceive('getGuard')->andReturn($guardMock);
 

@@ -32,13 +32,13 @@ export const useErrorStore = defineStore('errors', () => {
 
     return {
         // State
-        globalError,
+        globalError: globalError,
 
         // Actions
-        initializeGlobalErrors,
-        clearGlobalError,
+        initializeGlobalErrors: initializeGlobalErrors,
+        clearGlobalError: clearGlobalError,
 
         // Computed
-        hasGlobalError,
+        hasGlobalError: hasGlobalError,
     };
 });

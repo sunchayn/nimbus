@@ -9,7 +9,11 @@ describe('VariableSuggestionList', () => {
             { group: 'Dynamic' as const, name: 'uuid', token: '{$uuid}', sample: 'abc' },
         ];
         const wrapper = mount(VariableSuggestionList, {
-            props: { items, activeIndex: 0, position: { top: 0, left: 0, width: 100 } },
+            props: {
+                items: items,
+                activeIndex: 0,
+                position: { top: 0, left: 0, width: 100 },
+            },
             global: { stubs: { Teleport: true } },
         });
 

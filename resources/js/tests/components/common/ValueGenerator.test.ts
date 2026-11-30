@@ -28,10 +28,12 @@ vi.mock('@/stores/generators/useGeneratorCommandStore', () => ({
 
 const generateValue = vi.hoisted(() => vi.fn());
 
-vi.mock('@/utils/value-generator/generateValue', () => ({ generateValue }));
+vi.mock('@/utils/value-generator/generateValue', () => ({
+    generateValue: generateValue,
+}));
 
 vi.mock('@/composables/ui/useTabHorizontalScroll', () => ({
-    useTabHorizontalScroll: () => ({ restoreScrollPosition }),
+    useTabHorizontalScroll: () => ({ restoreScrollPosition: restoreScrollPosition }),
 }));
 
 vi.mock('@/components/common/ValueGenerator/ValueGeneratorGeneratorList.vue', () => ({

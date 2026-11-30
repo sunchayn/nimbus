@@ -20,7 +20,7 @@ export function useAppToast(): UseAppToastResult {
     const notify =
         (color: 'success' | 'warning' | 'error') =>
         (title: string, options: AppToastOptions = {}): void => {
-            toast.add({ title, color, ...options });
+            toast.add({ title: title, color: color, ...options });
         };
 
     return {

@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Sunchayn\Nimbus\Modules\Extractor\Actions;
 
 use Illuminate\Database\Eloquent\Model;
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\BooleanSchemaProperty;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\IntegerSchemaProperty;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\NumberSchemaProperty;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\StringSchemaProperty;
 
 /**
- * Infer a SchemaPropertyInterface of an Eloquent model's column via database schema lookup.
+ * Infer a SchemaPropertyContract of an Eloquent model's column via database schema lookup.
  *
  * @example execute('App\Models\User', 'email') // -> StringSchemaProperty
  * @example execute('App\Models\User', 'age')   // -> IntegerSchemaProperty
@@ -29,7 +29,7 @@ class InferSchemaPropertyFromDatabaseColumnAction
      *
      * @param  class-string  $modelClass
      */
-    public function execute(string $modelClass, string $column): ?SchemaPropertyInterface
+    public function execute(string $modelClass, string $column): ?SchemaPropertyContract
     {
         if (! class_exists($modelClass) || ! is_subclass_of($modelClass, Model::class)) {
             return null;
@@ -49,11 +49,11 @@ class InferSchemaPropertyFromDatabaseColumnAction
     }
 
     /**
-     * Maps database column info to a SchemaPropertyInterface instance.
+     * Maps database column info to a SchemaPropertyContract instance.
      *
      * @param  array<string, mixed>  $columnInfo
      */
-    private function mapColumnToProperty(string $name, array $columnInfo): SchemaPropertyInterface
+    private function mapColumnToProperty(string $name, array $columnInfo): SchemaPropertyContract
     {
         $dbTypeName = $columnInfo['type_name'] ?? $columnInfo['type'] ?? 'string';
 

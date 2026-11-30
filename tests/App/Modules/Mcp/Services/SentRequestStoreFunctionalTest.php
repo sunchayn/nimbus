@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Sunchayn\Nimbus\Modules\Mcp\Services\SentRequestStore;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryBasePath;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryBasePath;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(SentRequestStore::class)]
@@ -38,8 +38,8 @@ class SentRequestStoreFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['id' => $id, 'route' => 'POST api/users'],
-            $run,
+            expected: ['id' => $id, 'route' => 'POST api/users'],
+            actual: $run,
         );
     }
 
@@ -90,8 +90,8 @@ class SentRequestStoreFunctionalTest extends TestCase
         $files = glob(storage_path('nimbus/mcp-sent-requests/*.json'));
 
         $this->assertCount(
-            SentRequestStore::LIMIT,
-            $files,
+            expectedCount: SentRequestStore::LIMIT,
+            haystack: $files,
         );
     }
 
@@ -104,9 +104,7 @@ class SentRequestStoreFunctionalTest extends TestCase
         // A file where the folder should be makes the write fail.
         file_put_contents(storage_path('nimbus'), 'blocked');
 
-        Log::shouldReceive('warning')
-            ->once()
-            ->withArgs(fn (string $message): bool => str_contains($message, 'could not store'));
+        $logSpy = Log::spy();
 
         $store = resolve(SentRequestStore::class);
 
@@ -116,7 +114,22 @@ class SentRequestStoreFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertNotSame('', $id);
+        $logSpy
+            ->shouldHaveReceived('warning')
+            ->once()
+            ->withArgs(function (string $message): bool {
+                $this->assertStringContainsString(
+                    needle: 'could not store',
+                    haystack: $message,
+                );
+
+                return true;
+            });
+
+        $this->assertNotSame(
+            expected: '',
+            actual: $id,
+        );
 
         $this->assertNull($store->find($id));
     }

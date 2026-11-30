@@ -76,9 +76,9 @@ export const useConfirmationAction = (
     onScopeDispose(cancelAll);
 
     return {
-        isConfirming,
-        trigger,
-        cancel,
-        cancelAll,
+        isConfirming: isConfirming,
+        trigger: trigger,
+        cancel: cancel,
+        cancelAll: cancelAll,
     };
 };

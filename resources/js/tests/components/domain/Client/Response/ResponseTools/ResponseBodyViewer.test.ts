@@ -10,12 +10,12 @@ import {
 
 const logWith = (body: string, overrides = {}, timestamp = 100): RequestLog =>
     createMockRequestLog({
-        response: createMockResponse({ body, timestamp, ...overrides }),
+        response: createMockResponse({ body: body, timestamp: timestamp, ...overrides }),
     });
 
 const mountViewer = (log: RequestLog) =>
     mount(ResponseBodyViewer, {
-        props: { log },
+        props: { log: log },
         global: { stubs: { CodeEditor: true, AppScrollArea: false } },
     });
 

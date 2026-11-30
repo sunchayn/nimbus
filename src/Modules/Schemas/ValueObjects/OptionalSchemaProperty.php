@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Sunchayn\Nimbus\Modules\Schemas\ValueObjects;
 
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\Enums\SchemaPropertyType;
 
 /**
  * Wraps a property that may be missing from a payload, such as a resource key behind `when()`.
  */
-class OptionalSchemaProperty implements SchemaPropertyInterface
+class OptionalSchemaProperty implements SchemaPropertyContract
 {
     public function __construct(
-        private readonly SchemaPropertyInterface $schemaProperty,
+        private readonly SchemaPropertyContract $schemaProperty,
     ) {}
 
     public function getName(): string

@@ -11,6 +11,8 @@ use Sunchayn\Nimbus\Modules\Routes\Services\Snapshot\ManifestManager;
  * @example
  * Input:  "api/users|GET,POST"
  * Output: Redirects to clean URL after adding route to ignored list
+ *
+ * @final
  */
 class IgnoreRouteErrorAction
 {

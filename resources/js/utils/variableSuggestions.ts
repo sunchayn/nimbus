@@ -42,7 +42,7 @@ export const findOpenPlaceholder = (
         const query = before.slice(dynamicFrom + 2);
 
         return /^[A-Za-z0-9]*$/.test(query)
-            ? { kind: 'dynamic', from: dynamicFrom, query }
+            ? { kind: 'dynamic', from: dynamicFrom, query: query }
             : null;
     }
 
@@ -71,7 +71,7 @@ export const getVariableSuggestions = (
     if (kind === 'variable') {
         return variableNames.filter(matches).map(name => ({
             group: 'Variables',
-            name,
+            name: name,
             token: `{{${name}}}`,
         }));
     }

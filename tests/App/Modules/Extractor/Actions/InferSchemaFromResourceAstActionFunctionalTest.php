@@ -14,6 +14,9 @@ use Sunchayn\Nimbus\Modules\Extractor\DataTransferObjects\NestedResourceTarget;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\IntegerSchemaProperty;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\StringSchemaProperty;
 use Sunchayn\Nimbus\Tests\TestCase;
+use Workbench\App\Http\Controllers\Demo\DemoUserResource;
+use Workbench\App\Http\Controllers\Demo\ResponseDemoController;
+use Workbench\App\Http\Resources\DemoPostResource;
 
 #[CoversClass(InferSchemaFromResourceAstAction::class)]
 #[CoversClass(NestedResourceTarget::class)]
@@ -55,7 +58,7 @@ class InferSchemaFromResourceAstActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertEquals(
-            [
+            expected: [
                 '$schema' => 'https://json-schema.org/draft/2020-12/schema',
                 'type' => 'object',
                 'properties' => [
@@ -118,7 +121,7 @@ class InferSchemaFromResourceAstActionFunctionalTest extends TestCase
                 ],
                 'additionalProperties' => false,
             ],
-            $schema->toArray(),
+            actual: $schema->toArray(),
         );
     }
 
@@ -141,9 +144,21 @@ class InferSchemaFromResourceAstActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertFalse($schema->isEmpty());
-        $this->assertCount(1, $schema->properties);
-        $this->assertInstanceOf(StringSchemaProperty::class, $schema->properties[0]);
-        $this->assertEquals('circular', $schema->properties[0]->getName());
+
+        $this->assertCount(
+            expectedCount: 1,
+            haystack: $schema->properties,
+        );
+
+        $this->assertInstanceOf(
+            expected: StringSchemaProperty::class,
+            actual: $schema->properties[0],
+        );
+
+        $this->assertEquals(
+            expected: 'circular',
+            actual: $schema->properties[0]->getName(),
+        );
     }
 
     public function test_it_returns_empty_when_to_array_expression_is_not_array(): void
@@ -184,27 +199,30 @@ class InferSchemaFromResourceAstActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertEquals([
-            '$schema' => 'https://json-schema.org/draft/2020-12/schema',
-            'type' => 'object',
-            'properties' => [
-                'title' => [
-                    'type' => 'string',
+        $this->assertEquals(
+            expected: [
+                '$schema' => 'https://json-schema.org/draft/2020-12/schema',
+                'type' => 'object',
+                'properties' => [
+                    'title' => [
+                        'type' => 'string',
+                    ],
+                    'nonResourceObj' => [
+                        'type' => 'string',
+                    ],
+                    'nonResourceStatic' => [
+                        'type' => 'string',
+                    ],
                 ],
-                'nonResourceObj' => [
-                    'type' => 'string',
+                'required' => [
+                    'title',
+                    'nonResourceObj',
+                    'nonResourceStatic',
                 ],
-                'nonResourceStatic' => [
-                    'type' => 'string',
-                ],
+                'additionalProperties' => false,
             ],
-            'required' => [
-                'title',
-                'nonResourceObj',
-                'nonResourceStatic',
-            ],
-            'additionalProperties' => false,
-        ], $schema->toArray());
+            actual: $schema->toArray(),
+        );
     }
 
     public function test_it_returns_null_for_property_fetch_when_model_resolver_returns_null(): void
@@ -231,11 +249,69 @@ class InferSchemaFromResourceAstActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertCount(1, $schema->properties);
+        $this->assertCount(
+            expectedCount: 1,
+            haystack: $schema->properties,
+        );
 
-        $this->assertInstanceOf(StringSchemaProperty::class, $schema->properties[0]);
+        $this->assertInstanceOf(
+            expected: StringSchemaProperty::class,
+            actual: $schema->properties[0],
+        );
 
-        $this->assertEquals('age', $schema->properties[0]->getName());
+        $this->assertEquals(
+            expected: 'age',
+            actual: $schema->properties[0]->getName(),
+        );
+    }
+
+    public function test_it_reads_the_keys_of_a_demo_resource(): void
+    {
+        // Arrange
+
+        // The demo resource is declared in the controller file, so we load it.
+        class_exists(ResponseDemoController::class);
+
+        $action = resolve(InferSchemaFromResourceAstAction::class);
+
+        // Act
+
+        $shape = $action->execute(DemoUserResource::class)->toJsonSchema();
+
+        // Assert
+
+        $this->assertSame(
+            expected: ['id', 'name', 'email', 'is_active'],
+            actual: array_keys($shape['properties']),
+        );
+    }
+
+    public function test_it_marks_conditional_resource_keys_as_optional(): void
+    {
+        // Arrange
+
+        $action = resolve(InferSchemaFromResourceAstAction::class);
+
+        // Act
+
+        $shape = $action->execute(DemoPostResource::class)->toJsonSchema();
+
+        // Assert
+
+        $this->assertSame(
+            expected: ['id', 'title'],
+            actual: $shape['required'],
+        );
+
+        $this->assertSame(
+            expected: ['id', 'title', 'internal_note', 'views', 'category', 'body'],
+            actual: array_keys($shape['properties']),
+        );
+
+        $this->assertSame(
+            expected: 'integer',
+            actual: $shape['properties']['views']['type'],
+        );
     }
 }
 

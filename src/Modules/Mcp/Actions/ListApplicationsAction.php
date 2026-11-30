@@ -6,6 +6,7 @@ namespace Sunchayn\Nimbus\Modules\Mcp\Actions;
 
 use Illuminate\Contracts\Config\Repository;
 use Sunchayn\Nimbus\Modules\Config\ActiveApplicationResolver;
+use Sunchayn\Nimbus\Modules\Mcp\DataTransferObjects\ApplicationDescription;
 use Sunchayn\Nimbus\Modules\Mcp\DataTransferObjects\ApplicationGlobalHeaders;
 use Sunchayn\Nimbus\Modules\Mcp\Exceptions\McpToolException;
 use Sunchayn\Nimbus\Modules\Mcp\Services\ApplicationScope;
@@ -23,7 +24,7 @@ class ListApplicationsAction
     ) {}
 
     /**
-     * @return array{applications: list<array<string, mixed>>}
+     * @return list<ApplicationDescription>
      *
      * @throws McpToolException
      */
@@ -31,34 +32,30 @@ class ListApplicationsAction
     {
         $defaultApplication = (string) $this->repository->get('nimbus.default_application');
 
-        return [
-            'applications' => array_map(
-                fn (string $key): array => $this->describe(key: $key, isDefault: $key === $defaultApplication),
-                $this->applicationScope->listKeys(),
-            ),
-        ];
+        return array_map(
+            fn (string $key): ApplicationDescription => $this->describe(key: $key, isDefault: $key === $defaultApplication),
+            $this->applicationScope->listKeys(),
+        );
     }
 
     /**
-     * @return array<string, mixed>
-     *
      * @throws McpToolException
      */
-    private function describe(string $key, bool $isDefault): array
+    private function describe(string $key, bool $isDefault): ApplicationDescription
     {
         return $this->applicationScope->run(
             $key,
-            fn (ActiveApplicationResolver $resolver): array => [
-                'key' => $key,
-                'name' => (string) $this->repository->get("nimbus.applications.{$key}.name", $key),
-                'routesPrefix' => $resolver->getRoutesPrefix(),
-                'versioned' => $resolver->isVersioned(),
-                'extractionStrategy' => $resolver->getRouteExtractionStrategy()->value,
-                'authGuard' => $resolver->getAuthGuard(),
-                'specialAuthInjector' => $resolver->getSpecialAuthInjector(),
-                'globalHeaders' => ApplicationGlobalHeaders::fromResolver($resolver)->toArray(),
-                'default' => $isDefault,
-            ],
+            fn (ActiveApplicationResolver $resolver): ApplicationDescription => new ApplicationDescription(
+                key: $key,
+                name: (string) $this->repository->get("nimbus.applications.{$key}.name", $key),
+                routesPrefix: $resolver->getRoutesPrefix(),
+                versioned: $resolver->isVersioned(),
+                extractionStrategy: $resolver->getRouteExtractionStrategy(),
+                authGuard: $resolver->getAuthGuard(),
+                specialAuthInjector: $resolver->getSpecialAuthInjector(),
+                globalHeaders: ApplicationGlobalHeaders::fromResolver($resolver),
+                isDefault: $isDefault,
+            ),
         );
     }
 }

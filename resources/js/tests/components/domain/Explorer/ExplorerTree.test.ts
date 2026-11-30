@@ -150,7 +150,7 @@ describe('ExplorerTree', () => {
         const onSelect = vi.fn();
         const wrapper = createWrapper({
             renamable: true,
-            itemMenu: () => [[{ label: 'Delete', onSelect }]],
+            itemMenu: () => [[{ label: 'Delete', onSelect: onSelect }]],
         });
 
         await wrapper.find('[data-testid="tree-item"] > div').trigger('contextmenu');
@@ -203,16 +203,16 @@ describe('ExplorerTree', () => {
         };
         const [beta, alpha] = wrapper.findAll('[data-testid="tree-item"]');
 
-        await alpha.trigger('dragstart', { dataTransfer });
+        await alpha.trigger('dragstart', { dataTransfer: dataTransfer });
 
         expect(alpha.classes()).toContain('opacity-40');
         expect(alpha.attributes('data-id')).toBe('a');
 
-        await beta.trigger('dragover', { dataTransfer });
+        await beta.trigger('dragover', { dataTransfer: dataTransfer });
 
         expect(beta.attributes('data-reorder')).toBe('after');
 
-        await beta.trigger('drop', { dataTransfer });
+        await beta.trigger('drop', { dataTransfer: dataTransfer });
 
         expect(wrapper.emitted('reorderItem')).toEqual([['a', 'b', 'after']]);
     });
@@ -226,7 +226,7 @@ describe('ExplorerTree', () => {
 
         await wrapper
             .find('[data-testid="tree-folder-toggle"]')
-            .trigger('drop', { dataTransfer });
+            .trigger('drop', { dataTransfer: dataTransfer });
 
         expect(wrapper.emitted('moveItem')).toEqual([['a', 'users']]);
     });

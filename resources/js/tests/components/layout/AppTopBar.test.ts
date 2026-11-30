@@ -43,7 +43,7 @@ describe('AppTopBar', () => {
     it('opens the shortcuts dialog from the help button', async () => {
         // Arrange
 
-        const wrapper = mount(AppTopBar, { attachTo: document.body, global });
+        const wrapper = mount(AppTopBar, { attachTo: document.body, global: global });
 
         // Act
 
@@ -60,7 +60,7 @@ describe('AppTopBar', () => {
 
         const wrapper = mount(AppTopBar, {
             attachTo: document.body,
-            global,
+            global: global,
         });
 
         // Act

@@ -13,7 +13,7 @@ const token = shallowRef('');
 
 const { loading, result, error, run } = useToolRequest('token');
 
-const submit = (type: 'jwt' | 'sanctum') => run({ type, token: token.value });
+const submit = (type: 'jwt' | 'sanctum') => run({ type: type, token: token.value });
 </script>
 
 <template>

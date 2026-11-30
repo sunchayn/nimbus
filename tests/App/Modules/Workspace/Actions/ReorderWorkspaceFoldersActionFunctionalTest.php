@@ -7,7 +7,7 @@ namespace Sunchayn\Nimbus\Tests\App\Modules\Workspace\Actions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Sunchayn\Nimbus\Modules\Workspace\Actions\ReorderWorkspaceFoldersAction;
 use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\FolderPath;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryWorkspace;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryWorkspace;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(ReorderWorkspaceFoldersAction::class)]
@@ -48,13 +48,13 @@ class ReorderWorkspaceFoldersActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['three', 'one', 'two'],
-            $this->listFolders(),
+            expected: ['three', 'one', 'two'],
+            actual: $this->listFolders(),
         );
 
         $this->assertSame(
-            ['' => ['three', 'one', 'two']],
-            $this->readManifest()['folders'],
+            expected: ['' => ['three', 'one', 'two']],
+            actual: $this->readManifest()['folders'],
         );
     }
 
@@ -84,13 +84,13 @@ class ReorderWorkspaceFoldersActionFunctionalTest extends TestCase
         $manifest = $this->readManifest();
 
         $this->assertSame(
-            ['' => ['users'], 'users' => ['bravo', 'alpha']],
-            $manifest['folders'],
+            expected: ['' => ['users'], 'users' => ['bravo', 'alpha']],
+            actual: $manifest['folders'],
         );
 
         $this->assertSame(
-            ['users/alpha' => ['request-1234']],
-            $manifest['requests'],
+            expected: ['users/alpha' => ['request-1234']],
+            actual: $manifest['requests'],
         );
     }
 
@@ -114,10 +114,14 @@ class ReorderWorkspaceFoldersActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            [true],
-            $scanSpy->lockedAtScan,
+            expected: [true],
+            actual: $scanSpy->lockedAtScan,
         );
     }
+
+    /*
+     * Generators.
+     */
 
     /**
      * @param  list<string>  $folders

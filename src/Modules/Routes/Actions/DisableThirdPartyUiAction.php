@@ -6,6 +6,8 @@ use Barryvdh\Debugbar\Facades\Debugbar;
 
 /**
  * Disables third-party UI addons that interfere with Nimbus interface.
+ *
+ * @final
  */
 class DisableThirdPartyUiAction
 {

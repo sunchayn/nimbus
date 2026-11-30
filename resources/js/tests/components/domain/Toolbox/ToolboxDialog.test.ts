@@ -24,7 +24,7 @@ describe('ToolboxDialog', () => {
     it('lists every tool as a tab and shows the first one', async () => {
         const wrapper = mount(ToolboxDialog, {
             props: { open: true },
-            global: { stubs },
+            global: { stubs: stubs },
             attachTo: document.body,
         });
 
@@ -40,7 +40,7 @@ describe('ToolboxDialog', () => {
     it('shows the tool of the selected tab', async () => {
         const wrapper = mount(ToolboxDialog, {
             props: { open: true },
-            global: { stubs },
+            global: { stubs: stubs },
             attachTo: document.body,
         });
 
@@ -63,7 +63,7 @@ describe('ToolboxDialog', () => {
     it('keeps the tools mounted after the dialog closes', async () => {
         const wrapper = mount(ToolboxDialog, {
             props: { open: true },
-            global: { stubs },
+            global: { stubs: stubs },
             attachTo: document.body,
         });
 

@@ -12,13 +12,13 @@ const onSelect = vi.fn();
 const mountMenu = (props = {}) =>
     mount(
         {
-            components: { AppDropdownMenu },
+            components: { AppDropdownMenu: AppDropdownMenu },
             props: ['open'],
             setup: () => ({
                 items: [
                     [{ label: 'Group', type: 'label' }],
                     [
-                        { label: 'First', testId: 'first', onSelect },
+                        { label: 'First', testId: 'first', onSelect: onSelect },
                         { label: 'Second', disabled: true },
                     ],
                 ],
@@ -32,7 +32,7 @@ const mountMenu = (props = {}) =>
                 </AppDropdownMenu>
             `,
         },
-        { props, attachTo: document.body },
+        { props: props, attachTo: document.body },
     );
 
 describe('AppDropdownMenu', () => {

@@ -93,24 +93,23 @@ export const useRequestExecutorStore = defineStore('_requestExecutor', () => {
 
             return await Promise.race([
                 (async () =>
-                    sendRelayRequest(
-                        sign
-                            ? await signRequestUrl(request, {
-                                  apiUrl,
-                                  appBasePath,
-                                  resolve,
-                                  signal,
+                    sendRelayRequest({
+                        request: sign
+                            ? await signRequestUrl({
+                                  request: request,
+                                  apiUrl: apiUrl,
+                                  appBasePath: appBasePath,
+                                  resolve: resolve,
+                                  signal: signal,
                               })
                             : request,
-                        {
-                            apiUrl,
-                            environment: environmentVariablesStore.activeEnvironment.id,
-                            appBasePath,
-                            resolve,
-                            signal,
-                            resetLimiter,
-                        },
-                    ))(),
+                        apiUrl: apiUrl,
+                        appBasePath: appBasePath,
+                        environment: environmentVariablesStore.activeEnvironment.id,
+                        resetLimiter: resetLimiter,
+                        resolve: resolve,
+                        signal: signal,
+                    }))(),
                 timeoutPromise,
             ]);
         } finally {
@@ -204,14 +203,14 @@ export const useRequestExecutorStore = defineStore('_requestExecutor', () => {
 
     return {
         // State
-        isProcessing,
-        duration,
+        isProcessing: isProcessing,
+        duration: duration,
 
         // Computed
-        canExecute,
+        canExecute: canExecute,
 
         // Request Execution Actions
-        executeRequestWithTiming,
-        cancelCurrentRequest,
+        executeRequestWithTiming: executeRequestWithTiming,
+        cancelCurrentRequest: cancelCurrentRequest,
     };
 });

@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use Sunchayn\Nimbus\Modules\Mcp\DataTransferObjects\SaveRequestData;
 use Sunchayn\Nimbus\Modules\Mcp\Exceptions\McpToolException;
 use Sunchayn\Nimbus\Modules\Workspace\Actions\SaveWorkspaceRequestAction;
+use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\RequestFile;
 use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\SavedRequest;
 use Sunchayn\Nimbus\Modules\Workspace\Exceptions\WorkspaceException;
 use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\FolderPath;
@@ -24,12 +25,10 @@ class SaveRequestAction
     public function __construct(private readonly SaveWorkspaceRequestAction $saveWorkspaceRequestAction) {}
 
     /**
-     * @return array{id: string, file: string}
-     *
      * @throws McpToolException
      * @throws WorkspaceException
      */
-    public function execute(SaveRequestData $data): array
+    public function execute(SaveRequestData $data): RequestFile
     {
         $method = strtoupper($data->method);
 
@@ -48,16 +47,11 @@ class SaveRequestAction
             'body' => $this->buildBody(body: $data->body),
         ]);
 
-        $requestFile = $this->saveWorkspaceRequestAction->execute(
+        return $this->saveWorkspaceRequestAction->execute(
             savedRequest: $savedRequest,
             hash: null,
             folder: FolderPath::from($data->folder),
         );
-
-        return [
-            'id' => $requestFile->savedRequest->id,
-            'file' => $requestFile->relativeFilepath,
-        ];
     }
 
     /**

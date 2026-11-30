@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { makeException } from '../helpers';
 
 const render = (exception: InsightExceptionInfo) =>
-    mount(InsightException, { props: { exception } });
+    mount(InsightException, { props: { exception: exception } });
 
 const frame = {
     file: '/app/Foo.php',

@@ -49,5 +49,5 @@ export const pruneEmptyFolders = (node: WorkspaceFolderNode): WorkspaceFolderNod
         .map(pruneEmptyFolders)
         .filter(folder => folder.items.length > 0 || folder.folders.length > 0);
 
-    return { ...node, folders };
+    return { ...node, folders: folders };
 };

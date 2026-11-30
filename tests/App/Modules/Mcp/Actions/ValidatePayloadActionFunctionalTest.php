@@ -31,11 +31,16 @@ class ValidatePayloadActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertTrue($result['valid']);
+        $this->assertSame(
+            'POST api/users',
+            $result->route,
+        );
+
+        $this->assertTrue($result->isValid());
 
         $this->assertSame(
             [],
-            $result['errors'],
+            $result->errors,
         );
     }
 
@@ -56,16 +61,16 @@ class ValidatePayloadActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertFalse($result['valid']);
+        $this->assertFalse($result->isValid());
 
         $this->assertContains(
             'name',
-            array_column($result['errors'], 'path'),
+            array_column($result->errors, 'path'),
         );
 
         $this->assertContains(
             'email',
-            array_column($result['errors'], 'path'),
+            array_column($result->errors, 'path'),
         );
     }
 }

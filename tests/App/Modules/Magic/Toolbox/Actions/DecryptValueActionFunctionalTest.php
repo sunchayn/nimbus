@@ -110,6 +110,26 @@ class DecryptValueActionFunctionalTest extends TestCase
         $this->assertSame(['value' => 'abc', 'prefix_valid' => null], $result);
     }
 
+    public function test_it_returns_the_decrypted_string_as_it_is_without_cleaning(): void
+    {
+        // Arrange
+
+        $plain = str_repeat('a', 40).'|abc';
+
+        $action = resolve(DecryptValueAction::class);
+
+        // Act
+
+        $result = $action->execute(
+            value: Crypt::encryptString($plain),
+            clean: false,
+        );
+
+        // Assert
+
+        $this->assertSame(['value' => $plain, 'prefix_valid' => null], $result);
+    }
+
     public function test_it_breaks_when_the_value_cannot_be_decrypted(): void
     {
         // Arrange

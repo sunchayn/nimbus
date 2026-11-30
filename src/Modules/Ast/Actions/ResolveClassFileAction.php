@@ -10,6 +10,8 @@ use Sunchayn\Nimbus\Modules\Ast\Events\ClassFileResolved;
 
 /**
  * Finds the source file of a class and announces it.
+ *
+ * @final
  */
 class ResolveClassFileAction
 {

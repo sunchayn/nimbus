@@ -45,7 +45,7 @@ describe('StringDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -66,7 +66,7 @@ describe('StringDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -87,7 +87,7 @@ describe('StringDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -116,7 +116,7 @@ describe('StringDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -139,7 +139,7 @@ describe('StringDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -161,7 +161,7 @@ describe('StringDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -183,7 +183,7 @@ describe('StringDumpRenderer', () => {
             };
 
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act

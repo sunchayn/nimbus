@@ -634,7 +634,11 @@ describe('payloadGenerator', () => {
                 type: 'object',
                 required: ['when'],
                 properties: {
-                    when: { type: 'string', format, dateFormat } as JSONSchema7,
+                    when: {
+                        type: 'string',
+                        format: format,
+                        dateFormat: dateFormat,
+                    } as JSONSchema7,
                 },
             };
 

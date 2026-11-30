@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Sunchayn\Nimbus\Modules\Workspace\Actions\CreateWorkspaceFolderAction;
 use Sunchayn\Nimbus\Modules\Workspace\Exceptions\WorkspaceException;
 use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\FolderPath;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryWorkspace;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryWorkspace;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(CreateWorkspaceFolderAction::class)]
@@ -45,15 +45,15 @@ class CreateWorkspaceFolderActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'users/admin-area',
-            (string) $created,
+            expected: 'users/admin-area',
+            actual: (string) $created,
         );
 
         $this->assertDirectoryExists("{$this->workspacePath}/requests/users/admin-area");
 
         $this->assertSame(
-            ['users', 'users/admin-area'],
-            $this->listFolders(),
+            expected: ['users', 'users/admin-area'],
+            actual: $this->listFolders(),
         );
     }
 
@@ -76,8 +76,8 @@ class CreateWorkspaceFolderActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['b', 'c', 'a'],
-            $this->listFolders(),
+            expected: ['b', 'c', 'a'],
+            actual: $this->listFolders(),
         );
     }
 
@@ -96,8 +96,8 @@ class CreateWorkspaceFolderActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['' => ['users'], 'users' => ['admin']],
-            $this->readManifest()['folders'],
+            expected: ['' => ['users'], 'users' => ['admin']],
+            actual: $this->readManifest()['folders'],
         );
     }
 
@@ -118,18 +118,18 @@ class CreateWorkspaceFolderActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'users',
-            (string) $created,
+            expected: 'users',
+            actual: (string) $created,
         );
 
         $this->assertSame(
-            ['users'],
-            $this->listFolders(),
+            expected: ['users'],
+            actual: $this->listFolders(),
         );
 
         $this->assertSame(
-            ['' => ['users']],
-            $this->readManifest()['folders'],
+            expected: ['' => ['users']],
+            actual: $this->readManifest()['folders'],
         );
     }
 
@@ -148,8 +148,8 @@ class CreateWorkspaceFolderActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'escaped/up',
-            (string) $created,
+            expected: 'escaped/up',
+            actual: (string) $created,
         );
 
         $this->assertDirectoryExists("{$this->workspacePath}/requests/escaped/up");
@@ -191,8 +191,8 @@ class CreateWorkspaceFolderActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            [true],
-            $scanSpy->lockedAtScan,
+            expected: [true],
+            actual: $scanSpy->lockedAtScan,
         );
     }
 }

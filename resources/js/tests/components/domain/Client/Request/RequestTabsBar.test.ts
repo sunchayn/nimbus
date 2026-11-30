@@ -24,7 +24,7 @@ vi.mock('vuedraggable', () => ({
                     'ul',
                     {},
                     props.modelValue.map((element: unknown, index: number) =>
-                        slots.item({ element, index }),
+                        slots.item({ element: element, index: index }),
                     ) as unknown as VNode[],
                 );
         },

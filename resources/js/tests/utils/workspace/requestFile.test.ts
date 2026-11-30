@@ -116,7 +116,7 @@ describe('requestFile', () => {
             id: 'tab',
             title: 'users',
             method: 'POST',
-            request,
+            request: request,
             response: null,
             workspace: {
                 id: 'request-1234',

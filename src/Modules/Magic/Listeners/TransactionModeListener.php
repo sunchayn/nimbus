@@ -11,8 +11,6 @@ use Throwable;
 
 class TransactionModeListener
 {
-    public const SKIPPED_HEADER = 'X-Nimbus-Transaction-Skipped';
-
     public function handle(RouteMatched $routeMatched): void
     {
         if ($routeMatched->request->header(NimbusHeaderEnum::TransactionMode->value) !== '1') {
@@ -44,7 +42,7 @@ class TransactionModeListener
 
         app('events')->listen(RequestHandled::class, function (RequestHandled $requestHandled) use ($skipped): void {
             if ($skipped !== []) {
-                $requestHandled->response->headers->set(self::SKIPPED_HEADER, implode(', ', $skipped));
+                $requestHandled->response->headers->set(NimbusHeaderEnum::TransactionSkipped->value, implode(', ', $skipped));
             }
         });
 

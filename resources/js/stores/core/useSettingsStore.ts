@@ -102,15 +102,15 @@ export const useSettingsStore = defineStore('settings', () => {
 
     return {
         // State
-        preferences,
+        preferences: preferences,
 
         // Computed
-        hasChanges,
+        hasChanges: hasChanges,
 
         // Actions
-        loadPreferences,
-        savePreferences,
-        resetPreferences,
-        updatePreference,
+        loadPreferences: loadPreferences,
+        savePreferences: savePreferences,
+        resetPreferences: resetPreferences,
+        updatePreference: updatePreference,
     };
 });

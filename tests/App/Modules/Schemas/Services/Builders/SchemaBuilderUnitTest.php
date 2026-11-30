@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Sunchayn\Nimbus\Modules\Schemas\Collections\Ruleset;
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\Enums\StringFormat;
 use Sunchayn\Nimbus\Modules\Schemas\Services\BinaryContentInferrer;
 use Sunchayn\Nimbus\Modules\Schemas\Services\Builders\PropertyBuilder;
@@ -655,7 +655,7 @@ class SchemaBuilderUnitTest extends TestCase
      * Helpers.
      */
 
-    private function findPropertyByName(Schema $schema, string $name): ?SchemaPropertyInterface
+    private function findPropertyByName(Schema $schema, string $name): ?SchemaPropertyContract
     {
         return Arr::first(
             $schema->properties,

@@ -8,7 +8,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Sunchayn\Nimbus\Modules\Schemas\Collections\Ruleset;
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\Enums\RulesFieldType;
 use Sunchayn\Nimbus\Modules\Schemas\Services\BinaryContentInferrer;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\ArraySchemaProperty;
@@ -75,7 +75,7 @@ class SchemaBuilder
     }
 
     /**
-     * @return array<string, SchemaPropertyInterface>
+     * @return array<string, SchemaPropertyContract>
      */
     private function buildProperties(Ruleset $ruleset): array
     {
@@ -110,8 +110,8 @@ class SchemaBuilder
      * A confirmed rule makes the request carry a matching "{field}_confirmation" value.
      *
      * @param  NormalizedRulesShape  $rules
-     * @param  array<string, SchemaPropertyInterface>  $properties
-     * @return array<string, SchemaPropertyInterface>
+     * @param  array<string, SchemaPropertyContract>  $properties
+     * @return array<string, SchemaPropertyContract>
      */
     private function addConfirmationProperty(string $fieldName, array $rules, array $properties): array
     {
@@ -165,9 +165,9 @@ class SchemaBuilder
     /**
      * Adds a simple array property (e.g., "tags.*" => "string").
      *
-     * @param  array<string, SchemaPropertyInterface>  $properties
+     * @param  array<string, SchemaPropertyContract>  $properties
      * @param  NormalizedRulesShape  $rules
-     * @return array<string, SchemaPropertyInterface>
+     * @return array<string, SchemaPropertyContract>
      */
     private function addSimpleArrayProperty(FieldPath $fieldPath, array $rules, array $properties): array
     {
@@ -210,9 +210,9 @@ class SchemaBuilder
      * - "users.*.email" -> array of objects with email property
      * - "company.teams.*.members.*.name" -> deeply nested arrays
      *
-     * @param  array<string, SchemaPropertyInterface>  $properties
+     * @param  array<string, SchemaPropertyContract>  $properties
      * @param  NormalizedRulesShape  $rules
-     * @return array<string, SchemaPropertyInterface>
+     * @return array<string, SchemaPropertyContract>
      */
     private function addDotNotationStructure(FieldPath $fieldPath, array $rules, array $properties): array
     {
@@ -266,10 +266,10 @@ class SchemaBuilder
      * @param  PathSegment[]  $segments
      */
     private function buildNestedStructure(
-        SchemaPropertyInterface $schemaProperty,
+        SchemaPropertyContract $schemaProperty,
         array $segments,
         array $rules
-    ): SchemaPropertyInterface {
+    ): SchemaPropertyContract {
         if ($segments === []) {
             return $schemaProperty;
         }
@@ -290,10 +290,10 @@ class SchemaBuilder
      * @param  PathSegment[]  $segments
      */
     private function convertPropertyToArray(
-        SchemaPropertyInterface $schemaProperty,
+        SchemaPropertyContract $schemaProperty,
         array $segments,
         array $rules
-    ): SchemaPropertyInterface {
+    ): SchemaPropertyContract {
         // Get existing item schema if this is already an array, otherwise create new empty object
         $itemObject = ($schemaProperty instanceof ArraySchemaProperty)
             ? $schemaProperty->getItemsSchema() ?? $this->createEmptyObject(name: 'item')
@@ -321,11 +321,11 @@ class SchemaBuilder
      * @param  PathSegment[]  $remainingSegments
      */
     private function addPropertyToStructure(
-        SchemaPropertyInterface $schemaProperty,
+        SchemaPropertyContract $schemaProperty,
         PathSegment $pathSegment,
         array $remainingSegments,
         array $rules
-    ): SchemaPropertyInterface {
+    ): SchemaPropertyContract {
         $propertyName = $pathSegment->value;
 
         // Get existing schema from object property
@@ -333,7 +333,7 @@ class SchemaBuilder
             ? $schemaProperty->getPropertiesSchema() ?? new Schema([])
             : new Schema([]);
 
-        /** @var Collection<string, SchemaPropertyInterface> $properties */
+        /** @var Collection<string, SchemaPropertyContract> $properties */
         $properties = Collection::make($existingSchema->properties)->keyBy(fn ($p): string => $p->getName());
 
         // If this is a leaf, build the final property with rules.
@@ -359,12 +359,12 @@ class SchemaBuilder
     /**
      * Rebuilds a property with updated child properties.
      *
-     * @param  SchemaPropertyInterface[]  $properties
+     * @param  SchemaPropertyContract[]  $properties
      */
     private function rebuildObjectPropertyWithNewSchema(
-        SchemaPropertyInterface $schemaProperty,
+        SchemaPropertyContract $schemaProperty,
         array $properties
-    ): SchemaPropertyInterface {
+    ): SchemaPropertyContract {
         return new ObjectSchemaProperty(
             name: $schemaProperty->getName(),
             required: $schemaProperty->isRequired(),
@@ -377,7 +377,7 @@ class SchemaBuilder
     /**
      * Creates an empty object property.
      */
-    private function createEmptyObject(string $name): SchemaPropertyInterface
+    private function createEmptyObject(string $name): SchemaPropertyContract
     {
         return new ObjectSchemaProperty(
             name: $name,

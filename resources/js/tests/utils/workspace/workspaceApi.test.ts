@@ -9,8 +9,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const failure = (status: number, data: unknown) =>
     new AxiosError('Request failed', 'ERR_BAD_REQUEST', undefined, undefined, {
-        status,
-        data,
+        status: status,
+        data: data,
         statusText: '',
         headers: {},
         config: { headers: new axios.AxiosHeaders() },
@@ -47,7 +47,7 @@ describe('workspace folder and item calls', () => {
     it('saves the order of the requests of a folder', async () => {
         const put = vi.spyOn(axios, 'put').mockResolvedValue({ data: null });
 
-        await reorderWorkspaceRequests('users', ['b', 'a']);
+        await reorderWorkspaceRequests({ folder: 'users', requests: ['b', 'a'] });
 
         expect(put).toHaveBeenCalledWith(
             expect.stringContaining('/api/workspace/requests/order'),
@@ -63,7 +63,7 @@ describe('workspace folder and item calls', () => {
             .spyOn(axios, 'patch')
             .mockResolvedValue({ data: { folder: 'people' } });
 
-        const path = await renameWorkspaceFolder('users', 'People');
+        const path = await renameWorkspaceFolder({ folder: 'users', name: 'People' });
 
         expect(path).toBe('people');
         expect(patch).toHaveBeenCalledWith(
@@ -80,7 +80,11 @@ describe('workspace folder and item calls', () => {
             .spyOn(axios, 'put')
             .mockResolvedValue({ data: { id: 'request-1234' } });
 
-        await moveWorkspaceRequest('request-1234', { folder: 'users' }, 'a1b2');
+        await moveWorkspaceRequest({
+            id: 'request-1234',
+            changes: { folder: 'users' },
+            hash: 'a1b2',
+        });
 
         expect(put).toHaveBeenCalledWith(
             expect.stringContaining('/api/workspace/requests/request-1234/location'),

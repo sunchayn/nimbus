@@ -35,7 +35,7 @@ const store = useGeneratorCommandStore();
 const filterState = reactive({ search: '' });
 const command = useTemplateRef<{ focusInput: () => void }>('command');
 
-store.restoreCommandState({ filterState });
+store.restoreCommandState({ filterState: filterState });
 
 watch(
     () => filterState.search,
@@ -50,12 +50,12 @@ watch(
 
 const focusInput = (): void => command.value?.focusInput();
 
-defineExpose({ focusInput });
+defineExpose({ focusInput: focusInput });
 
 const toItem = (generator: ValueGenerator) => ({
     label: generator.name,
     icon: generator.icon ?? 'i-hugeicons-sparkles',
-    generator,
+    generator: generator,
     onSelect: () => {
         filterState.search = '';
         emits('generator-selected', generator.id);

@@ -48,7 +48,7 @@ describe('useTabVerticalScrollUnitTest', () => {
         });
         const wrapper = mount(TestComponent);
 
-        return { result, wrapper };
+        return { result: result, wrapper: wrapper };
     };
 
     it('initializes with default values', () => {

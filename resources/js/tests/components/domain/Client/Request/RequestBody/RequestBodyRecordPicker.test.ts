@@ -27,7 +27,7 @@ const schema = {
 const createWrapper = (props = {}) =>
     mount(RequestBodyRecordPicker, {
         props: {
-            schema,
+            schema: schema,
             payloadType: RequestBodyTypeEnum.JSON,
             payload: '{}',
             ...props,

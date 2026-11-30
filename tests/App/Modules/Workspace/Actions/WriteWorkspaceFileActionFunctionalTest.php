@@ -12,7 +12,7 @@ use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\ManifestFile;
 use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\SavedRequest;
 use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\WriteWorkspaceFileData;
 use Sunchayn\Nimbus\Modules\Workspace\Exceptions\WorkspaceException;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryWorkspace;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryWorkspace;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(WriteWorkspaceFileAction::class)]
@@ -57,18 +57,18 @@ class WriteWorkspaceFileActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            (string) $manifest,
-            file_get_contents($filepath),
+            expected: (string) $manifest,
+            actual: file_get_contents($filepath),
         );
 
         $this->assertSame(
-            hash('xxh3', (string) $manifest),
-            $hash,
+            expected: hash('xxh3', (string) $manifest),
+            actual: $hash,
         );
 
         $this->assertSame(
-            hash_file('xxh3', $filepath),
-            $hash,
+            expected: hash_file('xxh3', $filepath),
+            actual: $hash,
         );
     }
 
@@ -120,8 +120,8 @@ class WriteWorkspaceFileActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            (string) $manifest,
-            file_get_contents($filepath),
+            expected: (string) $manifest,
+            actual: file_get_contents($filepath),
         );
     }
 
@@ -145,8 +145,8 @@ class WriteWorkspaceFileActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['nimbus.json'],
-            array_map(
+            expected: ['nimbus.json'],
+            actual: array_map(
                 basename(...),
                 File::files(
                     $this->workspacePath,
@@ -187,8 +187,8 @@ class WriteWorkspaceFileActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            413,
-            $exception->status,
+            expected: 413,
+            actual: $exception->status,
         );
 
         $this->assertFileDoesNotExist($filepath);
@@ -219,13 +219,13 @@ class WriteWorkspaceFileActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            500,
-            $exception->status,
+            expected: 500,
+            actual: $exception->status,
         );
 
         $this->assertSame(
-            [],
-            File::files(
+            expected: [],
+            actual: File::files(
                 $this->workspacePath,
                 hidden: true,
             ),

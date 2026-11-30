@@ -57,7 +57,7 @@ const focusInput = (): void => {
     root?.querySelector('input')?.focus();
 };
 
-defineExpose({ focusInput });
+defineExpose({ focusInput: focusInput });
 
 const passthroughSlots = computed(() =>
     Object.keys(slots).filter(name => name !== 'header' && name !== 'footer'),

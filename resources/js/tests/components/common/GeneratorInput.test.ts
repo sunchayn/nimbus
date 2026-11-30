@@ -13,7 +13,7 @@ const openCommand = vi.fn();
 
 vi.mock('@/stores/generators/useGeneratorCommandStore', () => ({
     useGeneratorCommandStore: () => ({
-        openCommand,
+        openCommand: openCommand,
     }),
 }));
 

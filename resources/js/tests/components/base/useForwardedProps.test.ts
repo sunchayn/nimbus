@@ -28,7 +28,7 @@ const Probe = defineComponent({
 });
 
 const forwardedOf = (props: Record<string, unknown>): Record<string, unknown> =>
-    JSON.parse(mount(Probe, { props }).get('[data-testid="probe"]').text());
+    JSON.parse(mount(Probe, { props: props }).get('[data-testid="probe"]').text());
 
 describe('useForwardedProps', () => {
     it('forwards only the props the parent passed', () => {

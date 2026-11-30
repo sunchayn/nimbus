@@ -18,8 +18,7 @@ use RuntimeException;
 use Sunchayn\Nimbus\Modules\Config\ActiveApplicationResolver;
 use Sunchayn\Nimbus\Modules\Config\Enums\EnvironmentIdEnum;
 use Sunchayn\Nimbus\Modules\Magic\Actions\PullInsightAction;
-use Sunchayn\Nimbus\Modules\Magic\Listeners\ResetRateLimiterListener;
-use Sunchayn\Nimbus\Modules\Magic\Listeners\SandboxModeListener;
+use Sunchayn\Nimbus\Modules\Magic\Enums\NimbusHeaderEnum;
 use Sunchayn\Nimbus\Modules\Relay\DataTransferObjects\DownloadResponseBodyData;
 use Sunchayn\Nimbus\Modules\Relay\DataTransferObjects\PrintableResponseBodyData;
 use Sunchayn\Nimbus\Modules\Relay\DataTransferObjects\RedirectHopData;
@@ -33,6 +32,7 @@ use Sunchayn\Nimbus\Modules\Relay\Services\Authorization\Handlers\RevokesAfterRe
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Throwable;
 
+/** @final */
 class RequestRelayAction
 {
     public const DEFAULT_CONTENT_TYPE = 'application/json';
@@ -190,11 +190,11 @@ class RequestRelayAction
         }
 
         if ($requestRelayData->resetLimiter) {
-            $headers[strtolower(ResetRateLimiterListener::HEADER)] = '1';
+            $headers[strtolower(NimbusHeaderEnum::ResetRateLimiter->value)] = '1';
         }
 
         if ($requestRelayData->sandbox !== '') {
-            $headers[strtolower(SandboxModeListener::HEADER)] = $requestRelayData->sandbox;
+            $headers[strtolower(NimbusHeaderEnum::Sandbox->value)] = $requestRelayData->sandbox;
         }
 
         if ($insightId !== null) {

@@ -48,9 +48,9 @@ export const useRequestStore = defineStore('request', () => {
         isProcessing: computed(() => executorStore.isProcessing),
 
         // Computed
-        hasActiveRequest,
-        pendingRequestData,
-        canExecute,
+        hasActiveRequest: hasActiveRequest,
+        pendingRequestData: pendingRequestData,
+        canExecute: canExecute,
 
         // Request Building Actions (delegated to tabs store)
         updateRequestMethod: tabsStore.updateRequestMethod,
@@ -82,6 +82,6 @@ export const useRequestStore = defineStore('request', () => {
         cancelCurrentRequest: executorStore.cancelCurrentRequest,
 
         // Combined actions
-        initializeRequest,
+        initializeRequest: initializeRequest,
     };
 });

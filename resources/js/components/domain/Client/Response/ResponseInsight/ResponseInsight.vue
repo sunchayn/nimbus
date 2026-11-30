@@ -42,7 +42,9 @@ const kindTab = (
     list: unknown[],
     dropped: number,
 ): InsightTab[] =>
-    list.length || dropped ? [{ label, value, slot: value, count: list.length }] : [];
+    list.length || dropped
+        ? [{ label: label, value: value, slot: value, count: list.length }]
+        : [];
 
 // The tab shows for every effect that was sandboxed, even when nothing was captured.
 const sandboxed = computed(() => Object.values(props.insight.sandbox));
@@ -122,7 +124,7 @@ const select = ({ kind, index }: Pick<TimelineRow, 'kind' | 'index'>) => {
     }
 
     tab.value = 'queries';
-    focus.value = { index, nonce: ++picks };
+    focus.value = { index: index, nonce: ++picks };
 };
 </script>
 

@@ -37,17 +37,26 @@ class DescribeRouteActionFunctionalTest extends TestCase
 
         // Assert
 
+        $extractedRoute = $description->applicationRoute->route;
+
         $this->assertSame(
             'POST api/users',
-            $description['id'],
+            $extractedRoute->id(),
         );
 
         $this->assertSame(
             ['email', 'name'],
-            $description['schema']['required'],
+            $extractedRoute->schema->toJsonSchema()['required'],
         );
 
-        $this->assertNull($description['extractionError']);
+        $this->assertNull($extractedRoute->schema->extractionError);
+
+        $this->assertSame(
+            'main',
+            $description->applicationRoute->application,
+        );
+
+        $this->assertFalse($description->isMultiApplication);
     }
 
     public function test_it_lists_the_generated_headers_of_the_application(): void
@@ -71,7 +80,7 @@ class DescribeRouteActionFunctionalTest extends TestCase
 
         $this->assertSame(
             ['X-Request-Id' => '$uuid'],
-            $description['generatedHeaders'],
+            $description->generatedHeaders,
         );
     }
 
@@ -134,8 +143,10 @@ class DescribeRouteActionFunctionalTest extends TestCase
 
         $this->assertSame(
             'other',
-            $description['application'],
+            $description->applicationRoute->application,
         );
+
+        $this->assertTrue($description->isMultiApplication);
     }
 
     public function test_it_fails_for_an_unknown_application(): void
@@ -156,14 +167,16 @@ class DescribeRouteActionFunctionalTest extends TestCase
         $action->execute('users.store', application: 'nope');
     }
 
-    public function test_it_reports_a_rules_extraction_error_as_plain_text(): void
+    public function test_it_keeps_the_rules_extraction_error_of_the_route(): void
     {
         // Arrange
+
+        $rulesExtractionError = new RulesExtractionError(new RuntimeException('Rules could not be read'));
 
         $route = new ExtractedRoute(
             new Endpoint('v1', 'broken', '/api/broken'),
             ['POST'],
-            new Schema([], new RulesExtractionError(new RuntimeException('Rules could not be read'))),
+            new Schema([], $rulesExtractionError),
         );
 
         config()->set('nimbus.applications', ['main' => config('nimbus.applications.main')]);
@@ -180,14 +193,9 @@ class DescribeRouteActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertStringContainsString(
-            'Rules could not be read',
-            $description['extractionError'],
-        );
-
-        $this->assertStringNotContainsString(
-            '<b>',
-            $description['extractionError'],
+        $this->assertSame(
+            $rulesExtractionError,
+            $description->applicationRoute->route->schema->extractionError,
         );
     }
 }

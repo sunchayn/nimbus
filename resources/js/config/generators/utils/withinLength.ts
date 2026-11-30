@@ -37,6 +37,6 @@ export function withinLength(
     const max = Number.isFinite(maxLength) ? maxLength : Math.max(minLength, 1);
 
     return faker.string.alpha({
-        length: { min: Math.min(Math.max(minLength, 1), max), max },
+        length: { min: Math.min(Math.max(minLength, 1), max), max: max },
     });
 }

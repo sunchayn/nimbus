@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Sunchayn\Nimbus\Modules\Mcp\Actions\SaveRequestAction;
 use Sunchayn\Nimbus\Modules\Mcp\DataTransferObjects\SaveRequestData;
 use Sunchayn\Nimbus\Modules\Mcp\Exceptions\McpToolException;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryWorkspace;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryWorkspace;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(SaveRequestAction::class)]
@@ -52,15 +52,15 @@ class SaveRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'requests/users/create-user.request.json',
-            $result['file'],
+            expected: 'requests/users/create-user.request.json',
+            actual: $result->relativeFilepath,
         );
 
         $this->assertFileExists("{$this->workspacePath}/requests/users/create-user.request.json");
 
         $this->assertSame(
-            [$result['id']],
-            $this->listRequestIds(),
+            expected: [$result->savedRequest->id],
+            actual: $this->listRequestIds(),
         );
     }
 
@@ -83,8 +83,8 @@ class SaveRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'POST',
-            $this->findRequest($result['id'])->savedRequest->method,
+            expected: 'POST',
+            actual: $this->findRequest($result->savedRequest->id)->savedRequest->method,
         );
     }
 
@@ -108,16 +108,16 @@ class SaveRequestActionFunctionalTest extends TestCase
 
         // Assert
 
-        $savedRequest = $this->findRequest($result['id'])->savedRequest;
+        $savedRequest = $this->findRequest($result->savedRequest->id)->savedRequest;
 
         $this->assertSame(
-            [['key' => 'Accept', 'value' => 'application/json', 'enabled' => true]],
-            $savedRequest->headers,
+            expected: [['key' => 'Accept', 'value' => 'application/json', 'enabled' => true]],
+            actual: $savedRequest->headers,
         );
 
         $this->assertSame(
-            [['key' => 'page', 'value' => '2', 'enabled' => true]],
-            $savedRequest->query,
+            expected: [['key' => 'page', 'value' => '2', 'enabled' => true]],
+            actual: $savedRequest->query,
         );
     }
 
@@ -140,16 +140,16 @@ class SaveRequestActionFunctionalTest extends TestCase
 
         // Assert
 
-        $savedRequest = $this->findRequest($result['id'])->savedRequest;
+        $savedRequest = $this->findRequest($result->savedRequest->id)->savedRequest;
 
         $this->assertSame(
-            'json',
-            $savedRequest->bodyType,
+            expected: 'json',
+            actual: $savedRequest->bodyType,
         );
 
         $this->assertSame(
-            ['name' => '{{name}}'],
-            json_decode($savedRequest->bodyContent, true),
+            expected: ['name' => '{{name}}'],
+            actual: json_decode($savedRequest->bodyContent, true),
         );
     }
 
@@ -172,16 +172,16 @@ class SaveRequestActionFunctionalTest extends TestCase
 
         // Assert
 
-        $savedRequest = $this->findRequest($result['id'])->savedRequest;
+        $savedRequest = $this->findRequest($result->savedRequest->id)->savedRequest;
 
         $this->assertSame(
-            'plain-text',
-            $savedRequest->bodyType,
+            expected: 'plain-text',
+            actual: $savedRequest->bodyType,
         );
 
         $this->assertSame(
-            'hello',
-            $savedRequest->bodyContent,
+            expected: 'hello',
+            actual: $savedRequest->bodyContent,
         );
     }
 
@@ -204,8 +204,8 @@ class SaveRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'empty',
-            $this->findRequest($result['id'])->savedRequest->bodyType,
+            expected: 'empty',
+            actual: $this->findRequest($result->savedRequest->id)->savedRequest->bodyType,
         );
     }
 
@@ -239,19 +239,19 @@ class SaveRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertInstanceOf(
-            McpToolException::class,
-            $exception,
+            expected: McpToolException::class,
+            actual: $exception,
         );
 
         $this->assertSame(
-            McpToolException::INVALID_INPUT,
-            $exception->errorCode,
-            "The `{$field}` must be rejected.",
+            expected: McpToolException::INVALID_INPUT,
+            actual: $exception->errorCode,
+            message: "The `{$field}` must be rejected.",
         );
 
         $this->assertSame(
-            [],
-            $this->listRequestIds(),
+            expected: [],
+            actual: $this->listRequestIds(),
         );
     }
 

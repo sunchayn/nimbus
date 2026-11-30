@@ -6,7 +6,7 @@ namespace Sunchayn\Nimbus\Modules\Schemas\ValueObjects;
 
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Arr;
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 
 /**
  * @phpstan-type SchemaShape array{
@@ -21,11 +21,11 @@ use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
  */
 class Schema implements Arrayable
 {
-    /** @var SchemaPropertyInterface[] */
+    /** @var SchemaPropertyContract[] */
     public readonly array $properties;
 
     /**
-     * @param  SchemaPropertyInterface[]  $properties
+     * @param  SchemaPropertyContract[]  $properties
      * @param  string[]  $hints  Notes about the whole schema, shown as its description.
      */
     public function __construct(
@@ -44,14 +44,14 @@ class Schema implements Arrayable
     }
 
     /**
-     * @param  array<string, SchemaPropertyInterface|Schema>  $map
+     * @param  array<string, SchemaPropertyContract|Schema>  $map
      */
     public static function fromArrayMap(array $map): self
     {
         $properties = [];
 
         foreach ($map as $key => $item) {
-            if ($item instanceof SchemaPropertyInterface) {
+            if ($item instanceof SchemaPropertyContract) {
                 $properties[] = $item;
             } elseif ($item instanceof Schema) {
                 $properties[] = new ObjectSchemaProperty(
@@ -76,8 +76,8 @@ class Schema implements Arrayable
     public function getRequiredProperties(): array
     {
         return collect($this->properties)
-            ->filter(fn (SchemaPropertyInterface $schemaProperty): bool => $schemaProperty->isRequired())
-            ->map(fn (SchemaPropertyInterface $schemaProperty): string => $schemaProperty->getName())
+            ->filter(fn (SchemaPropertyContract $schemaProperty): bool => $schemaProperty->isRequired())
+            ->map(fn (SchemaPropertyContract $schemaProperty): string => $schemaProperty->getName())
             ->values()
             ->all();
     }
@@ -94,7 +94,7 @@ class Schema implements Arrayable
     {
         return Arr::mapWithKeys(
             $this->properties,
-            fn (SchemaPropertyInterface $schemaProperty): array => [
+            fn (SchemaPropertyContract $schemaProperty): array => [
                 $schemaProperty->getName() => $schemaProperty->toJsonSchema(),
             ]
         );

@@ -69,7 +69,7 @@ describe('useRequestsHistoryStore', () => {
                 store.addLog({
                     durationInMs: i,
                     isProcessing: false,
-                    request: { big } as unknown as Request,
+                    request: { big: big } as unknown as Request,
                 });
             }
 
@@ -87,7 +87,7 @@ describe('useRequestsHistoryStore', () => {
 
             const store = useRequestsHistoryStore();
             const make = (durationInMs: number): RequestLog => ({
-                durationInMs,
+                durationInMs: durationInMs,
                 isProcessing: false,
                 request: {} as unknown as Request,
             });

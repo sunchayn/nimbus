@@ -49,7 +49,7 @@ describe('useActors', () => {
         const body = (id: string) => ({
             ok: true,
             json: async () => ({
-                actors: [{ id, label: id, model: 'User' }],
+                actors: [{ id: id, label: id, model: 'User' }],
             }),
         });
 

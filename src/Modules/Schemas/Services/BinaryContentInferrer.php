@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Sunchayn\Nimbus\Modules\Schemas\Services;
 
 use Illuminate\Support\Str;
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\StringSchemaProperty;
 
 /**
@@ -21,8 +21,8 @@ class BinaryContentInferrer
     private const FILE_COMPANION_NAMES = ['mime_type', 'content_type', 'media_type', 'filename', 'file_name'];
 
     /**
-     * @param  SchemaPropertyInterface[]  $properties  The direct properties of one object.
-     * @return SchemaPropertyInterface[]
+     * @param  SchemaPropertyContract[]  $properties  The direct properties of one object.
+     * @return SchemaPropertyContract[]
      */
     public function infer(array $properties): array
     {
@@ -31,7 +31,7 @@ class BinaryContentInferrer
         }
 
         return array_map(
-            fn (SchemaPropertyInterface $property): SchemaPropertyInterface => $this->isContentProperty($property)
+            fn (SchemaPropertyContract $property): SchemaPropertyContract => $this->isContentProperty($property)
                 ? $property->withContentEncoding(StringSchemaProperty::CONTENT_ENCODING_BASE64)
                 : $property,
             $properties,
@@ -41,7 +41,7 @@ class BinaryContentInferrer
     /**
      * @phpstan-assert-if-true StringSchemaProperty $property
      */
-    private function isContentProperty(SchemaPropertyInterface $property): bool
+    private function isContentProperty(SchemaPropertyContract $property): bool
     {
         return $property instanceof StringSchemaProperty
             && $property->isUnconstrainedText()
@@ -49,7 +49,7 @@ class BinaryContentInferrer
     }
 
     /**
-     * @param  SchemaPropertyInterface[]  $properties
+     * @param  SchemaPropertyContract[]  $properties
      */
     private function hasFileCompanion(array $properties): bool
     {

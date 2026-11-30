@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
 const render = (entries: InsightJobEntry[], dropped?: number) =>
-    mount(InsightJobs, { props: { entries, dropped } });
+    mount(InsightJobs, { props: { entries: entries, dropped: dropped } });
 
 const destinationOf = (entry: InsightJobEntry) =>
     render([entry]).find('[data-testid="insight-job-destination"]');

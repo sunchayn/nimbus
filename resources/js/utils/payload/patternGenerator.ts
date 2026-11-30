@@ -197,7 +197,7 @@ class PatternParser {
 
         return {
             pick: () =>
-                Array.from({ length: faker.number.int({ min, max }) }, () =>
+                Array.from({ length: faker.number.int({ min: min, max: max }) }, () =>
                     atom.pick(),
                 ).join(''),
         };

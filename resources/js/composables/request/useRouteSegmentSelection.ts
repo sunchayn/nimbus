@@ -132,8 +132,8 @@ export const useRouteSegmentSelection = (
 
     return {
         // Actions
-        handleClick,
-        identifyVariableSegments,
+        handleClick: handleClick,
+        identifyVariableSegments: identifyVariableSegments,
 
         // State
         variableSegmentIndices: readonly(variableSegmentIndices),

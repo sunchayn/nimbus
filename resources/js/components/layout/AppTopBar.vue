@@ -112,10 +112,10 @@ const links = [
 ];
 
 const pageAction = (label: string, icon: string, name: string, active: boolean) => ({
-    label,
-    icon,
-    active,
-    onClick: () => router.push({ name }),
+    label: label,
+    icon: icon,
+    active: active,
+    onClick: () => router.push({ name: name }),
 });
 
 const pages = computed(() => [
