@@ -20,7 +20,9 @@ const usersQueries = (count: number) =>
     );
 
 const render = (queries: InsightQuery[]) =>
-    mount(InsightQueryRuns, { props: { group: groupQueries(queries)[0], queries } });
+    mount(InsightQueryRuns, {
+        props: { group: groupQueries(queries)[0], queries: queries },
+    });
 
 const open = async (wrapper: ReturnType<typeof render>) => {
     await wrapper.find('[data-testid="insight-query-runs-trigger"]').trigger('click');

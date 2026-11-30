@@ -11,7 +11,7 @@ const makeLog = (overrides: Partial<InsightLog> = {}): InsightLog => ({
 });
 
 const render = (logs: InsightLog[], dropped?: number) =>
-    mount(InsightLogs, { props: { logs, dropped } });
+    mount(InsightLogs, { props: { logs: logs, dropped: dropped } });
 
 describe('InsightLogs', () => {
     it('lists each log with its level and message', () => {
@@ -56,7 +56,7 @@ describe('InsightLogs', () => {
     it.each([['emergency'], ['alert'], ['critical'], ['error']])(
         'puts an error dot on the %s level',
         level => {
-            const wrapper = render([makeLog({ level })]);
+            const wrapper = render([makeLog({ level: level })]);
 
             expect(
                 wrapper.find('[data-testid="insight-flag-dot"]').attributes('data-tone'),
@@ -67,7 +67,7 @@ describe('InsightLogs', () => {
     it.each([['debug'], ['info'], ['notice'], ['warning']])(
         'puts no dot on the %s level',
         level => {
-            const wrapper = render([makeLog({ level })]);
+            const wrapper = render([makeLog({ level: level })]);
 
             expect(wrapper.find('[data-testid="insight-flag-dot"]').exists()).toBe(false);
         },

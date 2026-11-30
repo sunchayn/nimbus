@@ -39,14 +39,14 @@ vi.mock('@/components/base/tooltip', () => ({
 
 vi.mock('@/composables/ui/useKeyValueParameters', () => ({
     useKeyValueParameters: () => ({
-        parameters,
-        deletingAll,
+        parameters: parameters,
+        deletingAll: deletingAll,
         areAllParametersDisabled: computed(() => areAllDisabledRef.value),
-        addNewEmptyParameter,
-        toggleAllParametersEnabledState,
-        triggerParameterDeletion,
-        deleteAllParameters,
-        isParameterMarkedForDeletion,
+        addNewEmptyParameter: addNewEmptyParameter,
+        toggleAllParametersEnabledState: toggleAllParametersEnabledState,
+        triggerParameterDeletion: triggerParameterDeletion,
+        deleteAllParameters: deleteAllParameters,
+        isParameterMarkedForDeletion: isParameterMarkedForDeletion,
     }),
 }));
 
@@ -104,8 +104,8 @@ vi.mock('@/stores/core/useEnvironmentVariablesStore', () => ({
 
 vi.mock('@/stores/generators/useGeneratorCommandStore', () => ({
     useGeneratorCommandStore: () => ({
-        openCommand,
-        closeCommand,
+        openCommand: openCommand,
+        closeCommand: closeCommand,
     }),
 }));
 
@@ -302,7 +302,7 @@ describe('KeyValueParameters', () => {
             const relatedTarget = document.createElement('div');
             relatedTarget.setAttribute('data-ValueGenerator-focus-hook', '');
 
-            await valueInput.trigger('blur', { relatedTarget });
+            await valueInput.trigger('blur', { relatedTarget: relatedTarget });
 
             // Assert
 
@@ -395,7 +395,7 @@ describe('KeyValueParameters', () => {
 
             expect(parameters.value[0]).toMatchObject({
                 value: 'me.png',
-                file,
+                file: file,
             });
         });
     });

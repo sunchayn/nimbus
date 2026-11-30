@@ -12,7 +12,7 @@ vi.mock('@vueuse/core', async importOriginal => {
 
     return {
         ...(await importOriginal<Record<string, unknown>>()),
-        useElementSize: () => ({ width, height: ref(0) }),
+        useElementSize: () => ({ width: width, height: ref(0) }),
     };
 });
 
@@ -27,7 +27,7 @@ const ticks = [
 ];
 
 const render = (props: Record<string, unknown> = {}) =>
-    mount(InsightTimelineAxis, { props: { ticks, ...props } });
+    mount(InsightTimelineAxis, { props: { ticks: ticks, ...props } });
 
 describe('InsightTimelineAxis', () => {
     beforeEach(() => {

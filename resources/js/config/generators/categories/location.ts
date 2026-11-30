@@ -81,7 +81,9 @@ export const location = defineCategory({
             generate: context => {
                 const abbreviated = (context?.maxLength ?? Infinity) <= 2;
 
-                return withinLength(context, () => faker.location.state({ abbreviated }));
+                return withinLength(context, () =>
+                    faker.location.state({ abbreviated: abbreviated }),
+                );
             },
             nameRules: [{ pattern: /^(state)$/i }],
         },

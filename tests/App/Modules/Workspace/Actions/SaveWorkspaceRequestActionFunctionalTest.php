@@ -9,7 +9,7 @@ use Sunchayn\Nimbus\Modules\Workspace\Actions\SaveWorkspaceRequestAction;
 use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\SavedRequest;
 use Sunchayn\Nimbus\Modules\Workspace\Exceptions\WorkspaceException;
 use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\FolderPath;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryWorkspace;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryWorkspace;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(SaveWorkspaceRequestAction::class)]
@@ -52,13 +52,13 @@ class SaveWorkspaceRequestActionFunctionalTest extends TestCase
         $this->assertFileExists("{$this->workspacePath}/requests/create-user.request.json");
 
         $this->assertSame(
-            ['folders' => [], 'requests' => ['' => ['request-1234']]],
-            $this->readManifest(),
+            expected: ['folders' => [], 'requests' => ['' => ['request-1234']]],
+            actual: $this->readManifest(),
         );
 
         $this->assertSame(
-            'request-1234',
-            $requestFile->savedRequest->id,
+            expected: 'request-1234',
+            actual: $requestFile->savedRequest->id,
         );
     }
 
@@ -82,18 +82,18 @@ class SaveWorkspaceRequestActionFunctionalTest extends TestCase
         $contents = (string) file_get_contents("{$this->workspacePath}/requests/create-user.request.json");
 
         $this->assertStringContainsString(
-            "\n  \"id\": \"request-1234\",\n",
-            $contents,
+            needle: "\n  \"id\": \"request-1234\",\n",
+            haystack: $contents,
         );
 
         $this->assertStringContainsString(
-            "\n    {\n      \"key\": \"Accept\",",
-            $contents,
+            needle: "\n    {\n      \"key\": \"Accept\",",
+            haystack: $contents,
         );
 
         $this->assertStringEndsWith(
-            "}\n",
-            $contents,
+            suffix: "}\n",
+            string: $contents,
         );
     }
 
@@ -120,15 +120,15 @@ class SaveWorkspaceRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertNotSame(
-            $saved->hash,
-            $updated->hash,
+            expected: $saved->hash,
+            actual: $updated->hash,
         );
 
         $this->assertFileExists("{$this->workspacePath}/requests/create-user.request.json");
 
         $this->assertSame(
-            'Register user',
-            $this->findRequest('request-1234')->savedRequest->name,
+            expected: 'Register user',
+            actual: $this->findRequest('request-1234')->savedRequest->name,
         );
     }
 
@@ -178,18 +178,18 @@ class SaveWorkspaceRequestActionFunctionalTest extends TestCase
         $this->assertFileExists("{$this->workspacePath}/requests/users/create-user.request.json");
 
         $this->assertSame(
-            'users',
-            (string) $requestFile->folder,
+            expected: 'users',
+            actual: (string) $requestFile->folder,
         );
 
         $this->assertSame(
-            'requests/users/create-user.request.json',
-            $requestFile->relativeFilepath,
+            expected: 'requests/users/create-user.request.json',
+            actual: $requestFile->relativeFilepath,
         );
 
         $this->assertNotSame(
-            '',
-            $requestFile->hash,
+            expected: '',
+            actual: $requestFile->hash,
         );
     }
 
@@ -250,13 +250,13 @@ class SaveWorkspaceRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['b', 'a'],
-            $this->listRequestIds(),
+            expected: ['b', 'a'],
+            actual: $this->listRequestIds(),
         );
 
         $this->assertSame(
-            ['' => ['b', 'a']],
-            $this->readManifest()['requests'],
+            expected: ['' => ['b', 'a']],
+            actual: $this->readManifest()['requests'],
         );
     }
 
@@ -289,13 +289,13 @@ class SaveWorkspaceRequestActionFunctionalTest extends TestCase
         );
 
         $this->assertSame(
-            'request-1234',
-            $requestFile->savedRequest->id,
+            expected: 'request-1234',
+            actual: $requestFile->savedRequest->id,
         );
 
         $this->assertSame(
-            'request-1234',
-            $this->findRequest('request-1234')->savedRequest->id,
+            expected: 'request-1234',
+            actual: $this->findRequest('request-1234')->savedRequest->id,
         );
 
         $this->closeLockProcess($process);
@@ -397,8 +397,8 @@ class SaveWorkspaceRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            413,
-            $exception->status,
+            expected: 413,
+            actual: $exception->status,
         );
 
         $this->assertFileDoesNotExist("{$this->workspacePath}/requests/create-user.request.json");
@@ -424,10 +424,14 @@ class SaveWorkspaceRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            [true],
-            $scanSpy->lockedAtScan,
+            expected: [true],
+            actual: $scanSpy->lockedAtScan,
         );
     }
+
+    /*
+     * Generators.
+     */
 
     private function saveArguments(SavedRequest $savedRequest, ?string $hash, ?string $folder = null): array
     {

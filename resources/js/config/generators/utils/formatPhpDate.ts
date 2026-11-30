@@ -47,7 +47,7 @@ function isoWeek(date: Date): { week: number; year: number } {
         ((thursday.getTime() - Date.UTC(year, 0, 1)) / 86400000 + 1) / 7,
     );
 
-    return { week, year };
+    return { week: week, year: year };
 }
 
 function ordinalSuffix(day: number): string {

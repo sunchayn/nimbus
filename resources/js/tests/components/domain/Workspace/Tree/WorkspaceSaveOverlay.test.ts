@@ -15,14 +15,14 @@ const request = {
 
 describe('WorkspaceSaveOverlay', () => {
     it('shows the unsaved dot and the save button', () => {
-        const wrapper = mount(WorkspaceSaveOverlay, { props: { request } });
+        const wrapper = mount(WorkspaceSaveOverlay, { props: { request: request } });
 
         expect(wrapper.find('[data-testid="workspace-item-dirty"]').exists()).toBe(true);
         expect(wrapper.find('[data-testid="workspace-save"]').exists()).toBe(true);
     });
 
     it('emits save when the save button is clicked', async () => {
-        const wrapper = mount(WorkspaceSaveOverlay, { props: { request } });
+        const wrapper = mount(WorkspaceSaveOverlay, { props: { request: request } });
 
         await wrapper.find('[data-testid="workspace-save"]').trigger('click');
 

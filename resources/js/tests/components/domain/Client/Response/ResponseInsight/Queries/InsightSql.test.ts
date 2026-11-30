@@ -7,11 +7,11 @@ const copy = vi.fn();
 
 vi.mock('@vueuse/core', async importOriginal => ({
     ...(await importOriginal<Record<string, unknown>>()),
-    useClipboard: () => ({ copy, copied: ref(false) }),
+    useClipboard: () => ({ copy: copy, copied: ref(false) }),
 }));
 
 const tokensOf = (sql: string) =>
-    mount(InsightSql, { props: { sql } }).findAll(
+    mount(InsightSql, { props: { sql: sql } }).findAll(
         '[data-testid="insight-sql"] [data-token]',
     );
 

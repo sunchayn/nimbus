@@ -15,12 +15,12 @@ const previous = {
 };
 
 const globalException: GlobalException = {
-    exception: { message: 'Simulated global error.', previous },
+    exception: { message: 'Simulated global error.', previous: previous },
     suggestedSolution: 'This is a simulated suggestion.',
 };
 
 const routeException: RouteExtractorException = {
-    exception: { message: 'Simulated route extraction error.', previous },
+    exception: { message: 'Simulated route extraction error.', previous: previous },
     routeContext: {
         uri: 'api/users/{user}',
         methods: ['GET', 'HEAD'],

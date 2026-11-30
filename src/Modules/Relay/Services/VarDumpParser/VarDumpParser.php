@@ -2,12 +2,12 @@
 
 namespace Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser;
 
-use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ObjectPropertyDto;
-use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParsedArrayResultDto;
-use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParsedClosureResultDto;
-use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParsedObjectResultDto;
-use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParsedValueDto;
-use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParseResultDto;
+use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ObjectProperty;
+use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParsedArrayResult;
+use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParsedClosureResult;
+use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParsedObjectResult;
+use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParsedValue;
+use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParseResult;
 use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\Enums\DumpValueTypeEnum;
 
 class VarDumpParser
@@ -17,13 +17,13 @@ class VarDumpParser
     /**
      * Parse raw HTML output containing one or more Symfony dumps
      */
-    public function parse(string $html): ParseResultDto
+    public function parse(string $html): ParseResult
     {
         $html = $this->cleanHtml($html);
         $dumpSections = $this->extractDumpSections($html);
 
         if ($dumpSections === []) {
-            return ParseResultDto::empty();
+            return ParseResult::empty();
         }
 
         $dumps = [];
@@ -32,7 +32,7 @@ class VarDumpParser
             $dumps[] = $this->parseValue(trim($cleanHtml));
         }
 
-        return new ParseResultDto(
+        return new ParseResult(
             source: $this->extractComment($dumpSections[0]),
             dumps: $dumps,
         );
@@ -148,7 +148,7 @@ class VarDumpParser
     /**
      * Parse a value based on its detected type
      */
-    private function parseValue(string $html): ParsedValueDto
+    private function parseValue(string $html): ParsedValue
     {
         $dumpValueTypeEnum = $this->detectRootType($html);
 
@@ -163,13 +163,13 @@ class VarDumpParser
             DumpValueTypeEnum::Unknown => null,
         };
 
-        return new ParsedValueDto(type: $dumpValueTypeEnum, value: $value);
+        return new ParsedValue(type: $dumpValueTypeEnum, value: $value);
     }
 
     /**
      * Parse object structure and properties
      */
-    private function parseObject(string $html): ParsedObjectResultDto
+    private function parseObject(string $html): ParsedObjectResult
     {
         $className = $this->extractObjectClassName($html);
 
@@ -177,7 +177,7 @@ class VarDumpParser
         if (! preg_match('/\{<a class=sf-dump-ref[^>]*>[^<]+<\/a><samp[^>]+>(.+)<\/samp>}\n?$/s', $html, $match)) {
             // Sometimes items are not listed when a certain depth is reached.
             // e.g. Symfony\Component\Routing\CompiledRoute {#369 …8}
-            return new ParsedObjectResultDto(className: $className, properties: []);
+            return new ParsedObjectResult(className: $className, properties: []);
         }
 
         $content = trim($match[1], "\n");
@@ -197,29 +197,29 @@ class VarDumpParser
             $propertyName = trim($match[2]);
             $propertyValueHtml = trim($match[3]);
 
-            $properties[$propertyName] = new ObjectPropertyDto(
+            $properties[$propertyName] = new ObjectProperty(
                 visibility: $visibility,
                 value: $this->parseValue($propertyValueHtml),
             );
         }
 
-        return new ParsedObjectResultDto(className: $className, properties: $properties);
+        return new ParsedObjectResult(className: $className, properties: $properties);
     }
 
     /**
      * Parse array structure and items
      */
-    private function parseArray(string $html): ParsedArrayResultDto
+    private function parseArray(string $html): ParsedArrayResult
     {
         if ($html === '[]') {
-            return new ParsedArrayResultDto(items: [], numericallyIndexed: true);
+            return new ParsedArrayResult(items: [], numericallyIndexed: true);
         }
 
         // Extract content within <samp> tags
         if (! preg_match('/^<span\b[^>]*class=sf-dump-note[^>]*>\s*array:\d+\s*<\/span>\s*\[\s*<samp\b[^>]*>(.*?)<\/samp>]$/s', $html, $match)) {
             // Sometimes items are not listed when a certain depth is reached.
             // e.g. +methods: array:2 [ …2]
-            return new ParsedArrayResultDto(items: [], numericallyIndexed: true);
+            return new ParsedArrayResult(items: [], numericallyIndexed: true);
         }
 
         $content = trim($match[1], "\n");
@@ -248,7 +248,7 @@ class VarDumpParser
             $items[$key] = $this->parseValue($valueHtml);
         }
 
-        return new ParsedArrayResultDto(items: $items, numericallyIndexed: $isNumerical);
+        return new ParsedArrayResult(items: $items, numericallyIndexed: $isNumerical);
     }
 
     /**
@@ -300,7 +300,7 @@ class VarDumpParser
     /**
      * Parse closure information
      */
-    private function parseClosure(string $html): ParsedClosureResultDto
+    private function parseClosure(string $html): ParsedClosureResult
     {
         $signature = 'CLosure()';
         $className = null;
@@ -325,7 +325,7 @@ class VarDumpParser
             $thisReference = trim($match[1]);
         }
 
-        return new ParsedClosureResultDto(
+        return new ParsedClosureResult(
             signature: $signature,
             className: $className,
             thisReference: $thisReference,

@@ -62,7 +62,11 @@ const tools = [
     },
 ];
 
-const tabs = tools.map(({ value, label, icon }) => ({ value, label, icon }));
+const tabs = tools.map(({ value, label, icon }) => ({
+    value: value,
+    label: label,
+    icon: icon,
+}));
 
 /*
  * State.

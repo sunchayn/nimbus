@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Sunchayn\Nimbus\Modules\Config\ActiveApplicationResolver;
 use Sunchayn\Nimbus\Modules\Routes\Actions\ExtractOpenApiRoutesAction;
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\Enums\StringFormat;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\ArraySchemaProperty;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\BooleanSchemaProperty;
@@ -251,7 +251,7 @@ YAML;
 
         $nestedProperties = $nestedSchema->properties;
 
-        $tagsProp = collect($nestedProperties)->first(fn (SchemaPropertyInterface $property) => $property->getName() === 'tags');
+        $tagsProp = collect($nestedProperties)->first(fn (SchemaPropertyContract $property) => $property->getName() === 'tags');
         $this->assertInstanceOf(ArraySchemaProperty::class, $tagsProp);
         $this->assertEquals('array', $tagsProp->toJsonSchema()['type']);
     }

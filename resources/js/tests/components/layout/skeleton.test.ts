@@ -33,7 +33,10 @@ describe('Loading skeleton', () => {
             (workspaceEnabled, count) => {
                 // Arrange
 
-                window.Nimbus = { ...window.Nimbus, workspaceEnabled } as never;
+                window.Nimbus = {
+                    ...window.Nimbus,
+                    workspaceEnabled: workspaceEnabled,
+                } as never;
                 setActivePinia(createPinia());
 
                 // Act

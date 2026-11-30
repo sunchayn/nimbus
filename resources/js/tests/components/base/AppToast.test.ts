@@ -32,7 +32,7 @@ describe('useAppToast', () => {
 
                 expect(addMock).toHaveBeenCalledWith({
                     title: 'Title',
-                    color,
+                    color: color,
                     description: 'Body',
                     duration: 1000,
                 });

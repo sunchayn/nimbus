@@ -215,8 +215,8 @@ export const createMockBasicAuth = (
 } => ({
     type: AuthorizationType.Basic,
     value: {
-        username,
-        password,
+        username: username,
+        password: password,
     },
 });
 

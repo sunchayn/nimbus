@@ -91,7 +91,7 @@ export const useExplorerDropZone = (
         }
 
         return {
-            path,
+            path: path,
             position: event.clientY < header.top + header.height / 2 ? 'before' : 'after',
         } as const;
     };
@@ -188,5 +188,10 @@ export const useExplorerDropZone = (
         drag.dropFolder.value = null;
     };
 
-    return { onDragOver, onDragLeave, onDrop, onDragEnd };
+    return {
+        onDragOver: onDragOver,
+        onDragLeave: onDragLeave,
+        onDrop: onDrop,
+        onDragEnd: onDragEnd,
+    };
 };

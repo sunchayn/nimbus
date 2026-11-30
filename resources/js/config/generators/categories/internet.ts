@@ -49,7 +49,7 @@ export const internet = defineCategory({
                 );
 
                 return faker.internet.password({
-                    length: faker.number.int({ min, max: context.maxLength }),
+                    length: faker.number.int({ min: min, max: context.maxLength }),
                 });
             },
             nameRules: [{ pattern: /^(password|pass|pwd)$/i }],

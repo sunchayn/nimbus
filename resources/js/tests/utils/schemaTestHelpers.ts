@@ -55,7 +55,7 @@ export function createObjectSchema(
 ): JSONSchema7 {
     return {
         type: 'object',
-        properties,
+        properties: properties,
         required: requiredFields,
     };
 }
@@ -66,6 +66,6 @@ export function createObjectSchema(
 export function createArraySchema(items: JSONSchema7): JSONSchema7 {
     return {
         type: 'array',
-        items,
+        items: items,
     };
 }

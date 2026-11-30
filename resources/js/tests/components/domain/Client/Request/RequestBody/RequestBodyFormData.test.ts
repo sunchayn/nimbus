@@ -37,7 +37,7 @@ const mountHost = (initial: FormData | null) => {
                 : null,
     });
 
-    return { wrapper: mount(Host), model, visible };
+    return { wrapper: mount(Host), model: model, visible: visible };
 };
 
 const flush = async () => {
@@ -139,7 +139,7 @@ describe('RequestBodyFormData', () => {
                     key: 'avatar',
                     value: file.name,
                     enabled: true,
-                    file,
+                    file: file,
                 },
             ]);
         await flush();

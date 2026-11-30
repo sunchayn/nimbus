@@ -14,7 +14,7 @@ import { nextTick } from 'vue';
 const createProperty = (
     visibility: 'public' | 'protected' | 'private',
 ): ObjectDumpProperty => ({
-    visibility,
+    visibility: visibility,
     value: {
         type: DumpValueType.String,
         value: 'test',
@@ -52,7 +52,7 @@ describe('ObjectDumpValuePropertyKey', () => {
             const property = createProperty('public');
 
             const wrapper = createWrapper({
-                props: { property, keyName: 'publicProp' },
+                props: { property: property, keyName: 'publicProp' },
             });
 
             // Act
@@ -74,7 +74,7 @@ describe('ObjectDumpValuePropertyKey', () => {
             const property = createProperty('protected');
 
             const wrapper = createWrapper({
-                props: { property, keyName: 'protectedProp' },
+                props: { property: property, keyName: 'protectedProp' },
             });
 
             // Act
@@ -96,7 +96,7 @@ describe('ObjectDumpValuePropertyKey', () => {
             const property = createProperty('private');
 
             const wrapper = createWrapper({
-                props: { property, keyName: 'privateProp' },
+                props: { property: property, keyName: 'privateProp' },
             });
 
             // Act
@@ -118,7 +118,7 @@ describe('ObjectDumpValuePropertyKey', () => {
             const property = createProperty('public');
 
             const wrapper = createWrapper({
-                props: { property, keyName: 'myProperty' },
+                props: { property: property, keyName: 'myProperty' },
             });
 
             // Act
@@ -137,7 +137,7 @@ describe('ObjectDumpValuePropertyKey', () => {
             const property = createProperty('public');
 
             const wrapper = createWrapper({
-                props: { property, keyName: 'prop' },
+                props: { property: property, keyName: 'prop' },
             });
 
             // Act
@@ -156,7 +156,7 @@ describe('ObjectDumpValuePropertyKey', () => {
             const property = createProperty('protected');
 
             const wrapper = createWrapper({
-                props: { property, keyName: 'prop' },
+                props: { property: property, keyName: 'prop' },
             });
 
             // Act
@@ -175,7 +175,7 @@ describe('ObjectDumpValuePropertyKey', () => {
             const property = createProperty('private');
 
             const wrapper = createWrapper({
-                props: { property, keyName: 'prop' },
+                props: { property: property, keyName: 'prop' },
             });
 
             // Act
@@ -200,7 +200,7 @@ describe('ObjectDumpValuePropertyKey', () => {
             const property = createProperty('public');
 
             const wrapper = createWrapper({
-                props: { property, keyName: '' },
+                props: { property: property, keyName: '' },
             });
 
             // Act
@@ -219,7 +219,7 @@ describe('ObjectDumpValuePropertyKey', () => {
             const property = createProperty('public');
 
             const wrapper = createWrapper({
-                props: { property, keyName: 'prop_with_underscore' },
+                props: { property: property, keyName: 'prop_with_underscore' },
             });
 
             // Act

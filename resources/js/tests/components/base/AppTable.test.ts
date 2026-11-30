@@ -17,7 +17,7 @@ const data = [
 ];
 
 const createWrapper = (props = {}, slots = {}) =>
-    mount(AppTable, { props: { data, columns, ...props }, slots });
+    mount(AppTable, { props: { data: data, columns: columns, ...props }, slots: slots });
 
 describe('AppTable', () => {
     describe('Rendering', () => {

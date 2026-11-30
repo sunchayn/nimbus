@@ -31,7 +31,7 @@ use Sunchayn\Nimbus\Modules\Routes\DataTransferObjects\ExtractedRoute;
 use Sunchayn\Nimbus\Modules\Routes\ValueObjects\Endpoint;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\Schema;
 use Sunchayn\Nimbus\Tests\App\Modules\Mcp\Concerns\FakesExtractedRoutes;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryBasePath;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryBasePath;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(SendRequestAction::class)]
@@ -97,8 +97,16 @@ class SendRequestActionFunctionalTest extends TestCase
             ->once()
             ->withArgs(function (ExecutionRequestData $sent): bool {
                 $this->assertTrue($sent->transactionMode);
-                $this->assertSame('POST', $sent->method);
-                $this->assertSame('/api/users', $sent->path);
+
+                $this->assertSame(
+                    expected: 'POST',
+                    actual: $sent->method,
+                );
+
+                $this->assertSame(
+                    expected: '/api/users',
+                    actual: $sent->path,
+                );
 
                 return true;
             });
@@ -133,13 +141,13 @@ class SendRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['mysql', 'pgsql'],
-            $result['uncoveredConnections'],
+            expected: ['mysql', 'pgsql'],
+            actual: $result['uncoveredConnections'],
         );
 
         $this->assertArrayNotHasKey(
-            'x-nimbus-transaction-skipped',
-            $result['headers'],
+            key: 'x-nimbus-transaction-skipped',
+            array: $result['headers'],
         );
     }
 
@@ -172,7 +180,10 @@ class SendRequestActionFunctionalTest extends TestCase
             ->shouldHaveReceived('execute')
             ->once()
             ->withArgs(function (ExecutionRequestData $sent): bool {
-                $this->assertSame(['Accept' => 'application/json'], $sent->headers);
+                $this->assertSame(
+                    expected: ['Accept' => 'application/json'],
+                    actual: $sent->headers,
+                );
 
                 return true;
             });
@@ -195,18 +206,18 @@ class SendRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['ok' => true, 'api_token' => 'abc'],
-            $result['body'],
+            expected: ['ok' => true, 'api_token' => 'abc'],
+            actual: $result['body'],
         );
 
         $this->assertSame(
-            ['content-type' => 'application/json', 'set-cookie' => 'a=b'],
-            $result['headers'],
+            expected: ['content-type' => 'application/json', 'set-cookie' => 'a=b'],
+            actual: $result['headers'],
         );
 
         $this->assertSame(
-            ['date', 'server'],
-            $result['omittedHeaders'],
+            expected: ['date', 'server'],
+            actual: $result['omittedHeaders'],
         );
     }
 
@@ -273,7 +284,10 @@ class SendRequestActionFunctionalTest extends TestCase
             ->shouldHaveReceived('execute')
             ->once()
             ->withArgs(function (ExecutionRequestData $sent): bool {
-                $this->assertSame('/api/posts/7', $sent->path);
+                $this->assertSame(
+                    expected: '/api/posts/7',
+                    actual: $sent->path,
+                );
 
                 return true;
             });
@@ -308,8 +322,8 @@ class SendRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            str_repeat('a', 10),
-            $result['body'],
+            expected: str_repeat('a', 10),
+            actual: $result['body'],
         );
 
         $this->assertTrue($result['bodyTruncated']);
@@ -352,8 +366,8 @@ class SendRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            McpToolException::INVALID_INPUT,
-            $exception->errorCode,
+            expected: McpToolException::INVALID_INPUT,
+            actual: $exception->errorCode,
         );
 
         $this->executorMock->shouldNotHaveReceived('execute');
@@ -378,8 +392,8 @@ class SendRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            McpToolException::ENVIRONMENT_NOT_ALLOWED,
-            $exception->errorCode,
+            expected: McpToolException::ENVIRONMENT_NOT_ALLOWED,
+            actual: $exception->errorCode,
         );
 
         $this->executorMock->shouldNotHaveReceived('execute');
@@ -445,13 +459,13 @@ class SendRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            McpToolException::INVALID_INPUT,
-            $exception->errorCode,
+            expected: McpToolException::INVALID_INPUT,
+            actual: $exception->errorCode,
         );
 
         $this->assertStringContainsString(
-            'Give a `route`, or a `method` and a `uri`.',
-            $exception->getMessage(),
+            needle: 'Give a `route`, or a `method` and a `uri`.',
+            haystack: $exception->getMessage(),
         );
     }
 
@@ -468,8 +482,8 @@ class SendRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertStringContainsString(
-            'Unknown method `FETCH`.',
-            $exception->getMessage(),
+            needle: 'Unknown method `FETCH`.',
+            haystack: $exception->getMessage(),
         );
 
         $this->executorMock->shouldNotHaveReceived('execute');
@@ -488,8 +502,8 @@ class SendRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            McpToolException::INVALID_INPUT,
-            $exception->errorCode,
+            expected: McpToolException::INVALID_INPUT,
+            actual: $exception->errorCode,
         );
 
         $this->executorMock->shouldNotHaveReceived('execute');
@@ -510,7 +524,10 @@ class SendRequestActionFunctionalTest extends TestCase
         $this->executorMock
             ->shouldHaveReceived('execute')
             ->withArgs(function (ExecutionRequestData $sent): bool {
-                $this->assertSame('/', $sent->path);
+                $this->assertSame(
+                    expected: '/',
+                    actual: $sent->path,
+                );
 
                 return true;
             });
@@ -531,7 +548,10 @@ class SendRequestActionFunctionalTest extends TestCase
         $this->executorMock
             ->shouldHaveReceived('execute')
             ->withArgs(function (ExecutionRequestData $sent): bool {
-                $this->assertSame('current', $sent->environment);
+                $this->assertSame(
+                    expected: 'current',
+                    actual: $sent->environment,
+                );
 
                 return true;
             });
@@ -545,18 +565,23 @@ class SendRequestActionFunctionalTest extends TestCase
 
         $httpExecutorMock = $this->mock(HttpRequestExecutor::class);
 
+        $action = resolve(SendRequestAction::class);
+
+        // Anticipate
+
         $httpExecutorMock
             ->shouldReceive('execute')
-            ->once()
             ->andReturn(new ExecutionResultData(status: 200, headers: [], body: '{}', durationMs: 1.0));
-
-        $action = resolve(SendRequestAction::class);
 
         // Act
 
         $action->execute(new SendRequestData(method: 'GET', uri: '/x', environment: 'staging'));
 
         // Assert
+
+        $httpExecutorMock
+            ->shouldHaveReceived('execute')
+            ->once();
 
         $httpExecutorMock->shouldHaveReceived('execute')->once();
 
@@ -588,13 +613,13 @@ class SendRequestActionFunctionalTest extends TestCase
             ->shouldHaveReceived('execute')
             ->withArgs(function (ExecutionRequestData $sent): bool {
                 $this->assertSame(
-                    [
+                    expected: [
                         'page' => '2',
                         'active' => '1',
                         'ids' => ['1', '2'],
                         'nested' => ['{"a":1}'],
                     ],
-                    $sent->query,
+                    actual: $sent->query,
                 );
 
                 return true;
@@ -651,9 +676,11 @@ class SendRequestActionFunctionalTest extends TestCase
             public function setUser(Authenticatable $user): void {}
         };
 
-        Auth::shouldReceive('guard')->andReturn($guardMock);
-
         $action = resolve(SendRequestAction::class);
+
+        // Anticipate
+
+        Auth::shouldReceive('guard')->andReturn($guardMock);
 
         // Act
 
@@ -664,7 +691,10 @@ class SendRequestActionFunctionalTest extends TestCase
         $this->executorMock
             ->shouldHaveReceived('execute')
             ->withArgs(function (ExecutionRequestData $sent): bool {
-                $this->assertArrayHasKey(NimbusHeaderEnum::Actor->value, $sent->headers);
+                $this->assertArrayHasKey(
+                    key: NimbusHeaderEnum::Actor->value,
+                    array: $sent->headers,
+                );
 
                 return true;
             });
@@ -682,11 +712,15 @@ class SendRequestActionFunctionalTest extends TestCase
 
         config()->set('nimbus.applications', ['main' => config('nimbus.applications.main')]);
 
-        $this->mock(ExtractRoutesAction::class)
-            ->shouldReceive('execute')
-            ->andReturn(new ExtractedRoutesCollection([$route]));
+        $extractRoutesActionMock = $this->mock(ExtractRoutesAction::class);
 
         $action = resolve(SendRequestAction::class);
+
+        // Anticipate
+
+        $extractRoutesActionMock
+            ->shouldReceive('execute')
+            ->andReturn(new ExtractedRoutesCollection([$route]));
 
         // Act
 
@@ -697,7 +731,10 @@ class SendRequestActionFunctionalTest extends TestCase
         $this->executorMock
             ->shouldHaveReceived('execute')
             ->withArgs(function (ExecutionRequestData $sent): bool {
-                $this->assertSame('/', $sent->path);
+                $this->assertSame(
+                    expected: '/',
+                    actual: $sent->path,
+                );
 
                 return true;
             });
@@ -731,8 +768,8 @@ class SendRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['exception' => null, 'deniedChecks' => 0, 'queryCount' => 0],
-            $result['insight'],
+            expected: ['exception' => null, 'deniedChecks' => 0, 'queryCount' => 0],
+            actual: $result['insight'],
         );
     }
 
@@ -760,8 +797,8 @@ class SendRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            McpToolException::RATE_LIMITED,
-            $exception->errorCode,
+            expected: McpToolException::RATE_LIMITED,
+            actual: $exception->errorCode,
         );
     }
 
@@ -793,7 +830,10 @@ class SendRequestActionFunctionalTest extends TestCase
             ->shouldHaveReceived('execute')
             ->once()
             ->withArgs(function (ExecutionRequestData $sent): bool {
-                $this->assertSame(['X-App' => 'agent'], $sent->headers);
+                $this->assertSame(
+                    expected: ['X-App' => 'agent'],
+                    actual: $sent->headers,
+                );
 
                 return true;
             });
@@ -824,8 +864,8 @@ class SendRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['The header `X-Request-Id` needs a generated value of type `$uuid`. It was not sent. Pass it in `headers`.'],
-            $result['warnings'],
+            expected: ['The header `X-Request-Id` needs a generated value of type `$uuid`. It was not sent. Pass it in `headers`.'],
+            actual: $result['warnings'],
         );
 
         $this->executorMock
@@ -858,22 +898,25 @@ class SendRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'other',
-            $result['application'],
+            expected: 'other',
+            actual: $result['application'],
         );
 
         $this->executorMock
             ->shouldHaveReceived('execute')
             ->once()
             ->withArgs(function (ExecutionRequestData $sent): bool {
-                $this->assertSame(['X-App' => 'other'], $sent->headers);
+                $this->assertSame(
+                    expected: ['X-App' => 'other'],
+                    actual: $sent->headers,
+                );
 
                 return true;
             });
 
         $this->assertSame(
-            'main',
-            resolve(ActiveApplicationResolver::class)->getActiveApplicationKey(),
+            expected: 'main',
+            actual: resolve(ActiveApplicationResolver::class)->getActiveApplicationKey(),
         );
     }
 
@@ -899,8 +942,8 @@ class SendRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            McpToolException::ROUTE_AMBIGUOUS,
-            $exception->errorCode,
+            expected: McpToolException::ROUTE_AMBIGUOUS,
+            actual: $exception->errorCode,
         );
 
         $this->executorMock->shouldNotHaveReceived('execute');

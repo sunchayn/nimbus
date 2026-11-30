@@ -40,7 +40,7 @@ describe('AppBadge', () => {
                 // Arrange & Act
 
                 const wrapper = mount(AppBadge, {
-                    props: { variant, color: 'neutral' },
+                    props: { variant: variant, color: 'neutral' },
                     slots: { default: 'Tag' },
                 });
 

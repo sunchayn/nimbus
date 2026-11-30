@@ -12,7 +12,7 @@ use Sunchayn\Nimbus\Modules\Extractor\Services\Request\Contracts\RequestSchemaSt
 use Sunchayn\Nimbus\Modules\Extractor\Services\Request\Strategies\FormRequestStrategy;
 use Sunchayn\Nimbus\Modules\Extractor\Services\Request\Strategies\InlineRequestValidatorStrategy;
 use Sunchayn\Nimbus\Modules\Extractor\Services\Request\Strategies\SpatieDataObjectStrategy;
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\Schema;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\StringSchemaProperty;
 
@@ -73,7 +73,7 @@ class RequestSchemaExtractor
         }
 
         /** @var class-string $controllerClass */
-        $known = array_map(fn (SchemaPropertyInterface $property): string => $property->getName(), $schema->properties);
+        $known = array_map(fn (SchemaPropertyContract $property): string => $property->getName(), $schema->properties);
 
         $extra = array_map(
             fn (string $key): StringSchemaProperty => new StringSchemaProperty(name: $key),

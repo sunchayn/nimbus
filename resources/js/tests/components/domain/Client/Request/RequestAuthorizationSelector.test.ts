@@ -43,14 +43,18 @@ describe('RequestAuthorizationSelector', () => {
 
     it('enables special types on the current host', () => {
         environment.isCurrentHost = true;
-        const items = itemsOf(mount(RequestAuthorizationSelector, { props: { types } }));
+        const items = itemsOf(
+            mount(RequestAuthorizationSelector, { props: { types: types } }),
+        );
 
         expect(items.some(item => item.disabled)).toBe(false);
     });
 
     it('disables only host-only types elsewhere', () => {
         environment.isCurrentHost = false;
-        const items = itemsOf(mount(RequestAuthorizationSelector, { props: { types } }));
+        const items = itemsOf(
+            mount(RequestAuthorizationSelector, { props: { types: types } }),
+        );
 
         expect(items.filter(item => item.disabled).map(item => item.value)).toEqual([
             AuthorizationType.CurrentUser,

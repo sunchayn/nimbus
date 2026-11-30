@@ -7,7 +7,6 @@ use Sunchayn\Nimbus\Http\Api\Actors\Requests\ListActorsRequest;
 use Sunchayn\Nimbus\Modules\Config\ActiveApplicationResolver;
 use Sunchayn\Nimbus\Modules\Magic\Actions\ListActorsAction;
 use Sunchayn\Nimbus\Modules\Magic\DataTransferObjects\ActorData;
-use Sunchayn\Nimbus\Modules\Magic\DataTransferObjects\ListActorsData;
 
 class ListActorsController
 {
@@ -16,7 +15,7 @@ class ListActorsController
         ListActorsAction $listActorsAction,
         ActiveApplicationResolver $resolver,
     ): JsonResponse {
-        $listActorsData = ListActorsData::fromRequest($request, $resolver);
+        $listActorsData = $request->toListActorsData($resolver);
 
         return response()->json([
             'guard' => $listActorsData->guard,

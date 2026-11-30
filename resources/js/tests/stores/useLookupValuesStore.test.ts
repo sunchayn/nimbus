@@ -7,8 +7,8 @@ vi.mock('axios');
 
 const request = (method = 'POST') =>
     ({
-        method,
-        routeDefinition: { method, endpoint: 'api/posts' },
+        method: method,
+        routeDefinition: { method: method, endpoint: 'api/posts' },
         schema: {
             shape: {
                 type: 'object',

@@ -40,7 +40,7 @@ const viewport = computed(
 // UScrollArea only emits its own scroll state, so the native event is forwarded here.
 useEventListener(viewport, 'scroll', event => emit('scroll', event));
 
-defineExpose({ viewport });
+defineExpose({ viewport: viewport });
 </script>
 
 <template>

@@ -38,7 +38,7 @@ export const normalizeHeaders = (
         // An empty array should not happen, but the guard keeps the result defined.
         if (values.length === 0) {
             return {
-                key,
+                key: key,
                 value: null,
             };
         }
@@ -46,8 +46,8 @@ export const normalizeHeaders = (
         // Map each value to a separate header object
         // This handles multiple values for same header (e.g., set-cookie)
         return values.map((value: string) => ({
-            key,
-            value,
+            key: key,
+            value: value,
         }));
     });
 };

@@ -48,9 +48,9 @@ vi.mock(
 const createLog = (endpoint: string, timestamp: number): RequestLog =>
     createMockRequestLog({
         request: {
-            endpoint,
+            endpoint: endpoint,
         } as Request,
-        response: { timestamp } as unknown as Response,
+        response: { timestamp: timestamp } as unknown as Response,
     });
 
 /**
@@ -135,8 +135,11 @@ describe('RequestHistory', () => {
     describe('Pinning and status filters', () => {
         const logWithStatus = (endpoint: string, timestamp: number, statusCode: number) =>
             createMockRequestLog({
-                request: { endpoint } as Request,
-                response: { timestamp, statusCode } as unknown as Response,
+                request: { endpoint: endpoint } as Request,
+                response: {
+                    timestamp: timestamp,
+                    statusCode: statusCode,
+                } as unknown as Response,
             });
 
         it('filters by status class', async () => {

@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 describe('deniedFirst', () => {
     it('puts denied checks first and keeps the rest in order', () => {
         const check = (ability: string, result: boolean | null): InsightGate => ({
-            ability,
-            result,
+            ability: ability,
+            result: result,
             arguments: [],
             user: null,
         });

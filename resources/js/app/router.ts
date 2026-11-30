@@ -34,5 +34,5 @@ const routes = [
  */
 export default createRouter({
     history: createWebHistory(`${window.Nimbus?.basePath ?? ''}`),
-    routes,
+    routes: routes,
 });

@@ -21,5 +21,5 @@ export const useRoutesOpenFolders = (): {
             : [...open.value, path];
     };
 
-    return { isOpen, toggle };
+    return { isOpen: isOpen, toggle: toggle };
 };

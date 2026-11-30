@@ -42,5 +42,5 @@ export const useToolRequest = <T = Record<string, unknown>>(
         }
     };
 
-    return { loading, result, error, run };
+    return { loading: loading, result: result, error: error, run: run };
 };

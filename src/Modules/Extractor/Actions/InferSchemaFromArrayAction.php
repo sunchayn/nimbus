@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sunchayn\Nimbus\Modules\Extractor\Actions;
 
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\ArraySchemaProperty;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\BooleanSchemaProperty;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\IntegerSchemaProperty;
@@ -38,7 +38,7 @@ class InferSchemaFromArrayAction
         return Schema::fromArrayMap($map);
     }
 
-    private function inferProperty(string $name, mixed $value): SchemaPropertyInterface
+    private function inferProperty(string $name, mixed $value): SchemaPropertyContract
     {
         if ($value === null) {
             return new StringSchemaProperty($name, required: true, nullable: true);

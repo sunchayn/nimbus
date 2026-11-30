@@ -99,7 +99,7 @@ describe('AppEditable', () => {
 
             const onSubmit = vi.fn();
             const wrapper = mount(AppEditable, {
-                props: { modelValue: 'Staging', onSubmit },
+                props: { modelValue: 'Staging', onSubmit: onSubmit },
                 attachTo: document.body,
             });
 

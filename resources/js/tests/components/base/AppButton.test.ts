@@ -74,7 +74,7 @@ describe('AppButton', () => {
             // Arrange & Act
 
             const wrapper = mount(AppButton, {
-                props: { variant, color },
+                props: { variant: variant, color: color },
                 slots: { default: 'Label' },
             });
 

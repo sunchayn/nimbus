@@ -10,7 +10,7 @@ import { nextTick } from 'vue';
 const mountPopover = (props = {}, withAnchor = false) =>
     mount(
         {
-            components: { AppPopover },
+            components: { AppPopover: AppPopover },
             props: ['open'],
             template: withAnchor
                 ? `<AppPopover :open="open">
@@ -22,7 +22,7 @@ const mountPopover = (props = {}, withAnchor = false) =>
                     <template #content><p>Popover body</p></template>
                 </AppPopover>`,
         },
-        { props, attachTo: document.body },
+        { props: props, attachTo: document.body },
     );
 
 describe('AppPopover', () => {

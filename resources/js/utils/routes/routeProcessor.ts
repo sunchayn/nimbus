@@ -115,9 +115,9 @@ export function searchRoutes(
                     folder.path.toLowerCase().includes(searchTerm)
                 ) {
                     results.push({
-                        version,
+                        version: version,
                         resource: folder.path,
-                        route,
+                        route: route,
                     });
                 }
             });
@@ -141,7 +141,7 @@ export function listRoutes(
         .flatMap(versionRoutes => flattenFolders(versionRoutes))
         .flatMap(folder =>
             folder.routes.map(route => ({
-                route,
+                route: route,
                 siblings: folder.routes.filter(
                     sibling => sibling.endpoint === route.endpoint,
                 ),

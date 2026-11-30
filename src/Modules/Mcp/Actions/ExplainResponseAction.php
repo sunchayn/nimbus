@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sunchayn\Nimbus\Modules\Mcp\Actions;
 
 use Sunchayn\Nimbus\Modules\Mcp\DataTransferObjects\ResponseExplanation;
+use Sunchayn\Nimbus\Modules\Mcp\DataTransferObjects\ResponseExplanationResult;
 use Sunchayn\Nimbus\Modules\Mcp\Exceptions\McpToolException;
 use Sunchayn\Nimbus\Modules\Mcp\Services\SentRequestStore;
 
@@ -18,11 +19,9 @@ class ExplainResponseAction
     public function __construct(private readonly SentRequestStore $sentRequestStore) {}
 
     /**
-     * @return array<string, mixed>
-     *
      * @throws McpToolException
      */
-    public function execute(string $sentRequestId): array
+    public function execute(string $sentRequestId): ResponseExplanationResult
     {
         $sentRequest = $this->sentRequestStore->find($sentRequestId) ?? throw McpToolException::becauseSentRequestIsNotFound(sentRequestId: $sentRequestId);
 
@@ -39,18 +38,15 @@ class ExplainResponseAction
             insight: $insight,
         );
 
-        return [
-            'sentRequestId' => $sentRequestId,
-            'route' => $sentRequest['route'] ?? null,
-            'status' => $status,
-            'likelyCause' => $explanation->cause,
-            'evidence' => [
-                ...$explanation->evidence,
-                ...$this->listMissingInsightNote(insight: $insight),
-                ...$this->listLogs(insight: $insight),
-                ...$this->listQueries(insight: $insight),
-            ],
-        ];
+        /** @var string|null $route */
+        $route = $sentRequest['route'] ?? null;
+
+        return new ResponseExplanationResult(
+            sentRequestId: $sentRequestId,
+            route: $route,
+            status: $status,
+            explanation: $this->addInsightEvidence(explanation: $explanation, insight: $insight),
+        );
     }
 
     /**
@@ -185,6 +181,22 @@ class ExplainResponseAction
         return new ResponseExplanation(
             cause: "Validation failed on {$fields}.",
             evidence: $evidence,
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $insight
+     */
+    private function addInsightEvidence(ResponseExplanation $explanation, ?array $insight): ResponseExplanation
+    {
+        return new ResponseExplanation(
+            cause: $explanation->cause,
+            evidence: [
+                ...$explanation->evidence,
+                ...$this->listMissingInsightNote(insight: $insight),
+                ...$this->listLogs(insight: $insight),
+                ...$this->listQueries(insight: $insight),
+            ],
         );
     }
 

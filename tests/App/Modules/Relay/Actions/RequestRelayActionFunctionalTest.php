@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Sunchayn\Nimbus\Tests\App\Modules\Relay\Actions;
 
 use Carbon\CarbonImmutable;
@@ -33,7 +35,7 @@ use Sunchayn\Nimbus\Modules\Relay\Services\Authorization\Enums\AuthorizationType
 use Sunchayn\Nimbus\Modules\Relay\Services\Authorization\Handlers\AuthorizationHandler;
 use Sunchayn\Nimbus\Modules\Relay\Services\Authorization\Handlers\AuthorizationHandlerFactory;
 use Sunchayn\Nimbus\Modules\Relay\Services\Authorization\Handlers\RevokesAfterResponse;
-use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParseResultDto;
+use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\DataTransferObjects\ParseResult;
 use Sunchayn\Nimbus\Modules\Relay\Services\VarDumpParser\VarDumpParser;
 use Sunchayn\Nimbus\Tests\TestCase;
 use Symfony\Component\HttpFoundation\ParameterBag;
@@ -89,6 +91,12 @@ class RequestRelayActionFunctionalTest extends TestCase
             ],
         ];
 
+        $authorizationHandlerMock = $this->mock(AuthorizationHandler::class);
+
+        $authorizationHandlerFactoryMock = $this->mock(AuthorizationHandlerFactory::class);
+
+        $requestRelayAction = resolve(RequestRelayAction::class);
+
         // Anticipate
 
         Http::fake(function (Request $request) use ($stubStatusCode, $stubBody, $stubHeaders) {
@@ -103,22 +111,15 @@ class RequestRelayActionFunctionalTest extends TestCase
             );
         });
 
-        $dummyAuthorizationHandler = $this->mock(
-            AuthorizationHandler::class,
-            fn (MockInterface $mock) => $mock->shouldReceive('authorize')
-                ->with(Mockery::type(PendingRequest::class))
-                ->andReturnArg(index: 0),
-        );
+        $authorizationHandlerMock
+            ->shouldReceive('authorize')
+            ->with(Mockery::type(PendingRequest::class))
+            ->andReturnArg(index: 0);
 
-        $this->mock(
-            AuthorizationHandlerFactory::class,
-            fn (MockInterface $mock) => $mock
-                ->shouldReceive('create')
-                ->with($authorizationCredentials, true)
-                ->andReturn($dummyAuthorizationHandler),
-        );
-
-        $requestRelayAction = resolve(RequestRelayAction::class);
+        $authorizationHandlerFactoryMock
+            ->shouldReceive('create')
+            ->with($authorizationCredentials, true)
+            ->andReturn($authorizationHandlerMock);
 
         // Act
 
@@ -126,31 +127,37 @@ class RequestRelayActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertEquals($stubStatusCode, $response->statusCode);
-
-        $this->assertEquals($expectedStatusText, $response->statusText);
+        $this->assertEquals(
+            expected: $stubStatusCode,
+            actual: $response->statusCode,
+        );
 
         $this->assertEquals(
-            $stubBody,
-            Arr::except(
+            expected: $expectedStatusText,
+            actual: $response->statusText,
+        );
+
+        $this->assertEquals(
+            expected: $stubBody,
+            actual: Arr::except(
                 $response->body->body,
                 'requestHeaders',
             ),
         );
 
         $this->assertEquals(
-            $customHeaderValue,
-            $response->body->body['requestHeaders']['X-Custom-Header'][0] ?? -1,
+            expected: $customHeaderValue,
+            actual: $response->body->body['requestHeaders']['X-Custom-Header'][0] ?? -1,
         );
 
         $this->assertEquals(
-            csrf_token(),
-            $response->body->body['requestHeaders']['X-CSRF-TOKEN'][0] ?? null,
+            expected: csrf_token(),
+            actual: $response->body->body['requestHeaders']['X-CSRF-TOKEN'][0] ?? null,
         );
 
         $this->assertEquals(
-            CarbonImmutable::now()->timestamp,
-            $response->timestamp,
+            expected: CarbonImmutable::now()->timestamp,
+            actual: $response->timestamp,
         );
 
         $this->assertRelayResponseCookies(
@@ -170,17 +177,17 @@ class RequestRelayActionFunctionalTest extends TestCase
         );
 
         $this->assertEquals(
-            [
+            expected: [
                 'Content-Type' => ['application/json'],
                 ...$stubHeaders,
             ],
-            $response->headers,
+            actual: $response->headers,
         );
 
         $this->assertEqualsWithDelta(
-            5,
-            $response->durationMs,
-            delta: 50, // <- Sweet spot for fluctuation.
+            expected: 5,
+            actual: $response->durationMs,
+            delta: 50,
         );
     }
 
@@ -204,6 +211,10 @@ class RequestRelayActionFunctionalTest extends TestCase
             queryParameters: $queryParameters,
         );
 
+        $this->mockAuthorizationHandler();
+
+        $requestRelayAction = resolve(RequestRelayAction::class);
+
         // Anticipate
 
         Http::fake(function (Request $request) use ($bodyData, $queryParameters) {
@@ -226,23 +237,22 @@ class RequestRelayActionFunctionalTest extends TestCase
             ]);
         });
 
-        $this->mockAuthorizationHandler();
-
-        $requestRelayAction = resolve(RequestRelayAction::class);
-
         // Act
 
         $response = $requestRelayAction->execute($requestData);
 
         // Assert
 
-        $this->assertEquals(200, $response->statusCode);
+        $this->assertEquals(
+            expected: 200,
+            actual: $response->statusCode,
+        );
 
         $this->assertEquals(
-            [
+            expected: [
                 'success' => true,
             ],
-            $response->body->body,
+            actual: $response->body->body,
         );
     }
 
@@ -266,6 +276,10 @@ class RequestRelayActionFunctionalTest extends TestCase
             queryParameters: $queryParameters,
         );
 
+        $this->mockAuthorizationHandler();
+
+        $requestRelayAction = resolve(RequestRelayAction::class);
+
         // Anticipate
 
         Http::fake(function (Request $request) use ($queryParameters) {
@@ -286,17 +300,16 @@ class RequestRelayActionFunctionalTest extends TestCase
             ]);
         });
 
-        $this->mockAuthorizationHandler();
-
-        $requestRelayAction = resolve(RequestRelayAction::class);
-
         // Act
 
         $response = $requestRelayAction->execute($requestData);
 
         // Assert
 
-        $this->assertEquals(200, $response->statusCode);
+        $this->assertEquals(
+            expected: 200,
+            actual: $response->statusCode,
+        );
     }
 
     public function test_it_sends_json_body_by_default(): void
@@ -314,6 +327,10 @@ class RequestRelayActionFunctionalTest extends TestCase
             cookies: new ParameterBag,
         );
 
+        $this->mockAuthorizationHandler();
+
+        $requestRelayAction = resolve(RequestRelayAction::class);
+
         // Anticipate
 
         Http::fake(function (Request $request) use ($bodyData) {
@@ -325,19 +342,21 @@ class RequestRelayActionFunctionalTest extends TestCase
             ], 200);
         });
 
-        $this->mockAuthorizationHandler();
-
-        $requestRelayAction = resolve(RequestRelayAction::class);
-
         // Act
 
         $response = $requestRelayAction->execute($requestData);
 
         // Assert
 
-        $this->assertTrue($response->body->body['bodyMatches'], 'POST body should be sent as JSON');
+        $this->assertTrue(
+            condition: $response->body->body['bodyMatches'],
+            message: 'POST body should be sent as JSON',
+        );
 
-        $this->assertEquals($bodyData, $response->body->body['receivedBody']);
+        $this->assertEquals(
+            expected: $bodyData,
+            actual: $response->body->body['receivedBody'],
+        );
     }
 
     public function test_it_sends_a_single_content_type_header_with_a_json_body(): void
@@ -353,13 +372,13 @@ class RequestRelayActionFunctionalTest extends TestCase
             cookies: new ParameterBag,
         );
 
-        // Anticipate
-
-        Http::fake();
-
         $this->mockAuthorizationHandler();
 
         $requestRelayAction = resolve(RequestRelayAction::class);
+
+        // Anticipate
+
+        Http::fake();
 
         // Act
 
@@ -368,7 +387,10 @@ class RequestRelayActionFunctionalTest extends TestCase
         // Assert
 
         Http::assertSent(function (Request $request): bool {
-            $this->assertSame(['application/vnd.api+json'], $request->header('Content-Type'));
+            $this->assertSame(
+                expected: ['application/vnd.api+json'],
+                actual: $request->header('Content-Type'),
+            );
 
             return true;
         });
@@ -394,13 +416,13 @@ class RequestRelayActionFunctionalTest extends TestCase
             cookies: new ParameterBag,
         );
 
-        // Anticipate
-
-        Http::fake();
-
         $this->mockAuthorizationHandler();
 
         $requestRelayAction = resolve(RequestRelayAction::class);
+
+        // Anticipate
+
+        Http::fake();
 
         // Act
 
@@ -409,7 +431,10 @@ class RequestRelayActionFunctionalTest extends TestCase
         // Assert
 
         Http::assertSent(function (Request $request): bool {
-            $this->assertStringStartsWith('multipart/form-data; boundary=', $request->header('Content-Type')[0]);
+            $this->assertStringStartsWith(
+                prefix: 'multipart/form-data; boundary=',
+                string: $request->header('Content-Type')[0],
+            );
 
             $body = $request->body();
 
@@ -435,13 +460,13 @@ class RequestRelayActionFunctionalTest extends TestCase
             cookies: new ParameterBag,
         );
 
-        // Anticipate
-
-        Http::fake();
-
         $this->mockAuthorizationHandler();
 
         $requestRelayAction = resolve(RequestRelayAction::class);
+
+        // Anticipate
+
+        Http::fake();
 
         // Act
 
@@ -450,7 +475,10 @@ class RequestRelayActionFunctionalTest extends TestCase
         // Assert
 
         Http::assertSent(function (Request $request): bool {
-            $this->assertStringStartsWith('multipart/form-data; boundary=', $request->header('Content-Type')[0]);
+            $this->assertStringStartsWith(
+                prefix: 'multipart/form-data; boundary=',
+                string: $request->header('Content-Type')[0],
+            );
 
             $body = $request->body();
 
@@ -477,6 +505,10 @@ class RequestRelayActionFunctionalTest extends TestCase
             cookies: new ParameterBag,
         );
 
+        $this->mockAuthorizationHandler();
+
+        $requestRelayAction = resolve(RequestRelayAction::class);
+
         // Anticipate
 
         Http::fake(function (Request $request) use ($bodyData) {
@@ -486,19 +518,21 @@ class RequestRelayActionFunctionalTest extends TestCase
             ], 200);
         });
 
-        $this->mockAuthorizationHandler();
-
-        $requestRelayAction = resolve(RequestRelayAction::class);
-
         // Act
 
         $response = $requestRelayAction->execute($requestData);
 
         // Assert
 
-        $this->assertTrue($response->body->body['bodyMatches'], 'POST body should be sent as plain text');
+        $this->assertTrue(
+            condition: $response->body->body['bodyMatches'],
+            message: 'POST body should be sent as plain text',
+        );
 
-        $this->assertEquals($bodyData, $response->body->body['receivedBody']);
+        $this->assertEquals(
+            expected: $bodyData,
+            actual: $response->body->body['receivedBody'],
+        );
     }
 
     public function test_it_url_decodes_cookie_values(): void
@@ -522,13 +556,13 @@ class RequestRelayActionFunctionalTest extends TestCase
             ],
         ];
 
-        // Anticipate
-
-        Http::fake(fn () => Http::response(['success' => true], 200, $stubHeaders));
-
         $this->mockAuthorizationHandler();
 
         $requestRelayAction = resolve(RequestRelayAction::class);
+
+        // Anticipate
+
+        Http::fake(fn () => Http::response(['success' => true], 200, $stubHeaders));
 
         // Act
 
@@ -536,9 +570,15 @@ class RequestRelayActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertCount(1, $response->cookies);
+        $this->assertCount(
+            expectedCount: 1,
+            haystack: $response->cookies,
+        );
 
-        $this->assertEquals('test value with spaces', $response->cookies[0]->toArray()['value']['raw']);
+        $this->assertEquals(
+            expected: 'test value with spaces',
+            actual: $response->cookies[0]->toArray()['value']['raw'],
+        );
     }
 
     public function test_it_parses_dump_and_die_responses(): void
@@ -561,15 +601,18 @@ class RequestRelayActionFunctionalTest extends TestCase
 
         $uuid = fake()->uuid;
         $stubSource = fake()->filePath();
+
         $stubDumps = [
             'type' => fake()->word(),
             'value' => fake()->word(),
         ];
 
-        $parseResultDtoMock = Mockery::mock(ParseResultDto::class);
+        $parseResultMock = Mockery::mock(ParseResult::class);
         $varDumpParserMock = $this->mock(VarDumpParser::class);
 
         $dumpHtml = '<script> Sfdump = window.Sfdump;</script><span>Hello World!</span>';
+
+        $requestRelayAction = resolve(RequestRelayAction::class);
 
         // Anticipate
 
@@ -581,32 +624,45 @@ class RequestRelayActionFunctionalTest extends TestCase
             headers: [],
         ));
 
-        $parseResultDtoMock
+        $parseResultMock
             ->shouldReceive('toArray')
             ->andReturn([
                 'source' => $stubSource,
                 'dumps' => $stubDumps,
-            ])
-            ->once();
+            ]);
 
-        $varDumpParserMock->shouldReceive('parse')->with($dumpHtml)->andReturn($parseResultDtoMock)->once();
+        $varDumpParserMock
+            ->shouldReceive('parse')
+            ->andReturn($parseResultMock);
 
         // Act
 
-        $response = resolve(RequestRelayAction::class)->execute($requestData);
+        $response = $requestRelayAction->execute($requestData);
 
         // Assert
 
-        $this->assertEquals(DumpAndDieResponse::DUMP_AND_DIE_STATUS_CODE, $response->statusCode);
+        $parseResultMock
+            ->shouldHaveReceived('toArray')
+            ->once();
+
+        $varDumpParserMock
+            ->shouldHaveReceived('parse')
+            ->once()
+            ->with($dumpHtml);
 
         $this->assertEquals(
-            [
+            expected: DumpAndDieResponse::DUMP_AND_DIE_STATUS_CODE,
+            actual: $response->statusCode,
+        );
+
+        $this->assertEquals(
+            expected: [
                 'id' => $uuid,
                 'timestamp' => now()->format('Y-m-d H:i:s'),
                 'source' => $stubSource,
                 'dumps' => $stubDumps,
             ],
-            $response->body->body,
+            actual: $response->body->body,
         );
     }
 
@@ -623,12 +679,12 @@ class RequestRelayActionFunctionalTest extends TestCase
             cookies: new ParameterBag,
         );
 
-        // Anticipate
-
         $dumpHtml = sprintf(
             '<script> Sfdump = window.Sfdump;</script><pre class=sf-dump><span class=sf-dump-num>42</span><span style="color: #A0A0A0;"> // %s</span></pre>',
             base_path('app/Services/PaymentService.php:100'),
         );
+
+        // Anticipate
 
         Http::fake(fn () => Http::response(body: $dumpHtml, status: 500));
 
@@ -640,7 +696,10 @@ class RequestRelayActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertEquals('app/Services/PaymentService.php:100', $response->body->body['source']);
+        $this->assertEquals(
+            expected: 'app/Services/PaymentService.php:100',
+            actual: $response->body->body['source'],
+        );
     }
 
     public function test_it_relays_transaction_mode_header(): void
@@ -659,6 +718,10 @@ class RequestRelayActionFunctionalTest extends TestCase
             transactionMode: true,
         );
 
+        $this->mockAuthorizationHandler();
+
+        $requestRelayAction = resolve(RequestRelayAction::class);
+
         // Anticipate
 
         Http::fake(function (Request $request) {
@@ -667,28 +730,27 @@ class RequestRelayActionFunctionalTest extends TestCase
             ], 200);
         });
 
-        $this->mockAuthorizationHandler();
-
-        $requestRelayAction = resolve(RequestRelayAction::class);
-
         // Act
 
         $response = $requestRelayAction->execute($requestData);
 
         // Assert
 
-        $this->assertEquals(200, $response->statusCode);
+        $this->assertEquals(
+            expected: 200,
+            actual: $response->statusCode,
+        );
 
         $this->assertArrayHasKey(
-            'x-nimbus-transaction-mode',
-            $response->body->body['receivedHeaders'],
-            'The transaction mode header should be present in the relayed request.',
+            key: 'x-nimbus-transaction-mode',
+            array: $response->body->body['receivedHeaders'],
+            message: 'The transaction mode header should be present in the relayed request.',
         );
 
         $this->assertEquals(
-            '1',
-            $response->body->body['receivedHeaders']['x-nimbus-transaction-mode'][0],
-            'The transaction mode header should have the value "1".',
+            expected: '1',
+            actual: $response->body->body['receivedHeaders']['x-nimbus-transaction-mode'][0],
+            message: 'The transaction mode header should have the value "1".',
         );
     }
 
@@ -708,6 +770,10 @@ class RequestRelayActionFunctionalTest extends TestCase
             timeTravel: '+31 days',
         );
 
+        $this->mockAuthorizationHandler();
+
+        $requestRelayAction = resolve(RequestRelayAction::class);
+
         // Anticipate
 
         Http::fake(function (Request $request) {
@@ -716,28 +782,27 @@ class RequestRelayActionFunctionalTest extends TestCase
             ], 200);
         });
 
-        $this->mockAuthorizationHandler();
-
-        $requestRelayAction = resolve(RequestRelayAction::class);
-
         // Act
 
         $response = $requestRelayAction->execute($requestData);
 
         // Assert
 
-        $this->assertEquals(200, $response->statusCode);
+        $this->assertEquals(
+            expected: 200,
+            actual: $response->statusCode,
+        );
 
         $this->assertArrayHasKey(
-            'x-nimbus-time-travel',
-            $response->body->body['receivedHeaders'],
-            'The time travel header should be present in the relayed request.',
+            key: 'x-nimbus-time-travel',
+            array: $response->body->body['receivedHeaders'],
+            message: 'The time travel header should be present in the relayed request.',
         );
 
         $this->assertEquals(
-            '+31 days',
-            $response->body->body['receivedHeaders']['x-nimbus-time-travel'][0],
-            'The time travel header should keep its value.',
+            expected: '+31 days',
+            actual: $response->body->body['receivedHeaders']['x-nimbus-time-travel'][0],
+            message: 'The time travel header should keep its value.',
         );
     }
 
@@ -745,16 +810,9 @@ class RequestRelayActionFunctionalTest extends TestCase
     {
         // Arrange
 
-        $handler = Mockery::mock(AuthorizationHandler::class, RevokesAfterResponse::class);
-        $handler->shouldReceive('authorize')->andReturnArg(0);
-        $handler->shouldReceive('revoke')->once();
+        $authorizationHandlerMock = Mockery::mock(AuthorizationHandler::class, RevokesAfterResponse::class);
 
-        $this->mock(
-            AuthorizationHandlerFactory::class,
-            fn (MockInterface $mock) => $mock->shouldReceive('create')->andReturn($handler),
-        );
-
-        Http::fake(fn () => throw new ConnectionException('Connection refused.'));
+        $authorizationHandlerFactoryMock = $this->mock(AuthorizationHandlerFactory::class);
 
         $requestData = new RequestRelayData(
             method: 'GET',
@@ -765,13 +823,32 @@ class RequestRelayActionFunctionalTest extends TestCase
             cookies: new ParameterBag,
         );
 
+        $requestRelayAction = resolve(RequestRelayAction::class);
+
         // Anticipate
 
-        $this->expectException(ConnectionException::class);
+        Http::fake(fn () => throw new ConnectionException('Connection refused.'));
 
-        // Act
+        $authorizationHandlerMock
+            ->shouldReceive('authorize')
+            ->andReturnArg(0);
 
-        resolve(RequestRelayAction::class)->execute($requestData);
+        $authorizationHandlerMock->shouldReceive('revoke');
+
+        $authorizationHandlerFactoryMock
+            ->shouldReceive('create')
+            ->andReturn($authorizationHandlerMock);
+
+        // Act & Assert
+
+        $this->assertThrows(
+            test: fn () => $requestRelayAction->execute($requestData),
+            expectedClass: ConnectionException::class,
+        );
+
+        $authorizationHandlerMock
+            ->shouldHaveReceived('revoke')
+            ->once();
     }
 
     public function test_it_forwards_the_reset_limiter_header(): void
@@ -800,7 +877,10 @@ class RequestRelayActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertSame('1', $response->body->body['receivedHeaders']['x-nimbus-reset-limiter'][0]);
+        $this->assertSame(
+            expected: '1',
+            actual: $response->body->body['receivedHeaders']['x-nimbus-reset-limiter'][0],
+        );
     }
 
     public function test_it_auto_injects_csrf_token_header_when_missing(): void
@@ -834,16 +914,19 @@ class RequestRelayActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertEquals(200, $response->statusCode);
+        $this->assertEquals(
+            expected: 200,
+            actual: $response->statusCode,
+        );
 
         $this->assertArrayHasKey(
-            'X-CSRF-TOKEN',
-            $response->body->body['receivedHeaders'],
+            key: 'X-CSRF-TOKEN',
+            array: $response->body->body['receivedHeaders'],
         );
 
         $this->assertEquals(
-            csrf_token(),
-            $response->body->body['receivedHeaders']['X-CSRF-TOKEN'][0],
+            expected: csrf_token(),
+            actual: $response->body->body['receivedHeaders']['X-CSRF-TOKEN'][0],
         );
     }
 
@@ -878,11 +961,14 @@ class RequestRelayActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertEquals(200, $response->statusCode);
+        $this->assertEquals(
+            expected: 200,
+            actual: $response->statusCode,
+        );
 
         $this->assertEquals(
-            $customCsrfToken,
-            $response->body->body['receivedHeaders']['X-CSRF-TOKEN'][0],
+            expected: $customCsrfToken,
+            actual: $response->body->body['receivedHeaders']['X-CSRF-TOKEN'][0],
         );
     }
 
@@ -917,7 +1003,10 @@ class RequestRelayActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertEquals(200, $response->statusCode);
+        $this->assertEquals(
+            expected: 200,
+            actual: $response->statusCode,
+        );
     }
 
     public function test_it_forwards_download_responses(): void
@@ -950,12 +1039,35 @@ class RequestRelayActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertSame(200, $response->statusCode);
-        $this->assertSame('', $response->body->body);
-        $this->assertSame('archive.zip', $response->download?->filename);
-        $this->assertSame('application/zip', $response->download?->mimeType);
-        $this->assertSame(strlen($binary), $response->download?->sizeInBytes);
-        $this->assertSame(base64_encode($binary), $response->download?->content);
+        $this->assertSame(
+            expected: 200,
+            actual: $response->statusCode,
+        );
+
+        $this->assertSame(
+            expected: '',
+            actual: $response->body->body,
+        );
+
+        $this->assertSame(
+            expected: 'archive.zip',
+            actual: $response->download?->filename,
+        );
+
+        $this->assertSame(
+            expected: 'application/zip',
+            actual: $response->download?->mimeType,
+        );
+
+        $this->assertSame(
+            expected: strlen($binary),
+            actual: $response->download?->sizeInBytes,
+        );
+
+        $this->assertSame(
+            expected: base64_encode($binary),
+            actual: $response->download?->content,
+        );
     }
 
     public function test_it_asks_the_current_host_for_insight_and_returns_it(): void
@@ -965,9 +1077,6 @@ class RequestRelayActionFunctionalTest extends TestCase
         $insight = new InsightData(peakMemory: 123);
 
         $pullInsightActionSpy = $this->spy(PullInsightAction::class);
-        $pullInsightActionSpy->shouldReceive('execute')->andReturn($insight);
-
-        $this->mockAuthorizationHandler();
 
         $sentId = null;
 
@@ -977,7 +1086,13 @@ class RequestRelayActionFunctionalTest extends TestCase
             return Http::response(['ok' => true], 200);
         });
 
+        $this->mockAuthorizationHandler();
+
         $action = resolve(RequestRelayAction::class);
+
+        // Anticipate
+
+        $pullInsightActionSpy->shouldReceive('execute')->andReturn($insight);
 
         // Act
 
@@ -986,13 +1101,20 @@ class RequestRelayActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertTrue(InsightStore::isValidId($sentId));
-        $this->assertSame($insight, $response->insight);
+
+        $this->assertSame(
+            expected: $insight,
+            actual: $response->insight,
+        );
 
         $pullInsightActionSpy
             ->shouldHaveReceived('execute')
             ->once()
             ->withArgs(function (string $id) use ($sentId): bool {
-                $this->assertSame($sentId, $id);
+                $this->assertSame(
+                    expected: $sentId,
+                    actual: $id,
+                );
 
                 return true;
             });
@@ -1003,13 +1125,16 @@ class RequestRelayActionFunctionalTest extends TestCase
         // Arrange
 
         $pullInsightActionSpy = $this->spy(PullInsightAction::class);
-        $pullInsightActionSpy->shouldReceive('execute')->andReturn(null);
-
-        $this->mockAuthorizationHandler();
 
         Http::fake(['*' => Http::response(['ok' => true], 200)]);
 
+        $this->mockAuthorizationHandler();
+
         $action = resolve(RequestRelayAction::class);
+
+        // Anticipate
+
+        $pullInsightActionSpy->shouldReceive('execute')->andReturn(null);
 
         // Act
 
@@ -1026,8 +1151,6 @@ class RequestRelayActionFunctionalTest extends TestCase
 
         $pullInsightActionSpy = $this->spy(PullInsightAction::class);
 
-        $this->mockAuthorizationHandler();
-
         $headerSent = true;
 
         Http::fake(function (Request $request) use (&$headerSent) {
@@ -1035,6 +1158,8 @@ class RequestRelayActionFunctionalTest extends TestCase
 
             return Http::response(['ok' => true], 200);
         });
+
+        $this->mockAuthorizationHandler();
 
         $action = resolve(RequestRelayAction::class);
 
@@ -1048,19 +1173,6 @@ class RequestRelayActionFunctionalTest extends TestCase
         $this->assertNull($response->insight);
 
         $pullInsightActionSpy->shouldNotHaveReceived('execute');
-    }
-
-    private function relayData(bool $isCurrentHost): RequestRelayData
-    {
-        return new RequestRelayData(
-            method: 'GET',
-            endpoint: self::ENDPOINT,
-            authorization: AuthorizationCredentials::none(),
-            headers: [],
-            body: [],
-            cookies: new ParameterBag,
-            isCurrentHost: $isCurrentHost,
-        );
     }
 
     public function test_it_relays_sandbox_header(): void
@@ -1079,6 +1191,10 @@ class RequestRelayActionFunctionalTest extends TestCase
             sandbox: 'mail,queue',
         );
 
+        $this->mockAuthorizationHandler();
+
+        $requestRelayAction = resolve(RequestRelayAction::class);
+
         // Anticipate
 
         Http::fake(function (Request $request) {
@@ -1087,107 +1203,28 @@ class RequestRelayActionFunctionalTest extends TestCase
             ], 200);
         });
 
-        $this->mockAuthorizationHandler();
-
-        $requestRelayAction = resolve(RequestRelayAction::class);
-
         // Act
 
         $response = $requestRelayAction->execute($requestData);
 
         // Assert
 
-        $this->assertEquals(200, $response->statusCode);
+        $this->assertEquals(
+            expected: 200,
+            actual: $response->statusCode,
+        );
 
         $this->assertArrayHasKey(
-            'x-nimbus-sandbox',
-            $response->body->body['receivedHeaders'],
-            'The sandbox header should be present in the relayed request.',
+            key: 'x-nimbus-sandbox',
+            array: $response->body->body['receivedHeaders'],
+            message: 'The sandbox header should be present in the relayed request.',
         );
 
         $this->assertEquals(
-            'mail,queue',
-            $response->body->body['receivedHeaders']['x-nimbus-sandbox'][0],
-            'The sandbox header should carry the chosen options.',
+            expected: 'mail,queue',
+            actual: $response->body->body['receivedHeaders']['x-nimbus-sandbox'][0],
+            message: 'The sandbox header should carry the chosen options.',
         );
-    }
-
-    /*
-     * Helpers.
-     */
-
-    private function assertMultipartPart(string $body, string $disposition, string $contents): void
-    {
-        $this->assertMatchesRegularExpression(
-            '/'.preg_quote($disposition, '/').'\r\n(?:[A-Za-z-]+: [^\r]*\r\n)*\r\n'.preg_quote($contents, '/').'\r\n/',
-            $body,
-        );
-    }
-
-    private function getRandomAuthorizationCredentials(): AuthorizationCredentials
-    {
-        return Arr::random([
-            AuthorizationCredentials::none(),
-            new AuthorizationCredentials(AuthorizationTypeEnum::Basic, ['username' => 'user', 'password' => 'pass']),
-            new AuthorizationCredentials(AuthorizationTypeEnum::Bearer, 'foobar'),
-            new AuthorizationCredentials(AuthorizationTypeEnum::Impersonate, '14'),
-            new AuthorizationCredentials(AuthorizationTypeEnum::CurrentUser, value: null),
-        ]);
-    }
-
-    private function getEncryptedCookieValue(string $cookieName, string $rawValue): string
-    {
-        return app('encrypter')
-            ->encrypt(
-                value: CookieValuePrefix::create($cookieName, app('encrypter')->getKey()).$rawValue,
-                serialize: false,
-            );
-    }
-
-    private function mockAuthorizationHandler(): void
-    {
-        $dummyAuthorizationHandler = $this->mock(
-            AuthorizationHandler::class,
-            fn (MockInterface $mock) => $mock->shouldReceive('authorize')
-                ->andReturnArg(0),
-        );
-
-        $this->mock(
-            AuthorizationHandlerFactory::class,
-            fn (MockInterface $mock) => $mock
-                ->shouldReceive('create')
-                ->andReturn($dummyAuthorizationHandler),
-        );
-    }
-
-    /*
-     * Asserts.
-     */
-
-    private function assertRelayResponseCookies(array $expectedCookies, array $actualCookies): void
-    {
-        $this->assertCount(
-            count($expectedCookies),
-            $actualCookies,
-        );
-
-        $this->assertContainsOnlyInstancesOf(
-            ResponseCookieData::class,
-            $actualCookies,
-        );
-
-        foreach ($expectedCookies as $index => $expectedCookie) {
-            $this->assertEquals(
-                [
-                    'key' => $expectedCookie['name'],
-                    'value' => [
-                        'raw' => $expectedCookie['raw'],
-                        'decrypted' => $expectedCookie['decrypted'],
-                    ],
-                ],
-                $actualCookies[$index]->toArray(),
-            );
-        }
     }
 
     public function test_it_skips_host_credentials_and_cookie_decryption_for_other_environments(): void
@@ -1209,6 +1246,8 @@ class RequestRelayActionFunctionalTest extends TestCase
 
         $encryptedCookieValue = $this->getEncryptedCookieValue('sessionIdEncrypted', 'secret');
 
+        $requestRelayAction = resolve(RequestRelayAction::class);
+
         // Anticipate
 
         Http::fake(fn (Request $request) => Http::response(
@@ -1216,15 +1255,16 @@ class RequestRelayActionFunctionalTest extends TestCase
             headers: ['Set-Cookie' => ["sessionIdEncrypted={$encryptedCookieValue}; Path=/"]],
         ));
 
-        $requestRelayAction = resolve(RequestRelayAction::class);
-
         // Act
 
         $response = $requestRelayAction->execute($requestData);
 
         // Assert
 
-        $this->assertArrayNotHasKey('X-CSRF-TOKEN', $response->body->body['requestHeaders']);
+        $this->assertArrayNotHasKey(
+            key: 'X-CSRF-TOKEN',
+            array: $response->body->body['requestHeaders'],
+        );
 
         $this->assertRelayResponseCookies(
             expectedCookies: [
@@ -1254,6 +1294,8 @@ class RequestRelayActionFunctionalTest extends TestCase
 
         $capturedVerify = null;
 
+        $requestRelayAction = resolve(RequestRelayAction::class);
+
         // Anticipate
 
         Http::fake(function (Request $request, array $options) use (&$capturedVerify) {
@@ -1262,15 +1304,16 @@ class RequestRelayActionFunctionalTest extends TestCase
             return Http::response([]);
         });
 
-        $requestRelayAction = resolve(RequestRelayAction::class);
-
         // Act
 
         $requestRelayAction->execute($requestData);
 
         // Assert
 
-        $this->assertSame($expectedVerify, $capturedVerify);
+        $this->assertSame(
+            expected: $expectedVerify,
+            actual: $capturedVerify,
+        );
     }
 
     public function test_it_verifies_ssl_for_current_host_detected_as_production(): void
@@ -1280,6 +1323,7 @@ class RequestRelayActionFunctionalTest extends TestCase
         config()->set('nimbus.environments', [
             'production' => ['name' => 'Production', 'base_url' => 'https://prod.test', 'enabled' => true],
         ]);
+
         config()->set('app.url', 'https://prod.test');
 
         $requestData = new RequestRelayData(
@@ -1345,7 +1389,12 @@ class RequestRelayActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertFalse($capturedOptions['allow_redirects']);
-        $this->assertSame(7, $capturedOptions['timeout']);
+
+        $this->assertSame(
+            expected: 7,
+            actual: $capturedOptions['timeout'],
+        );
+
         $this->assertTrue($capturedOptions['verify']);
     }
 
@@ -1375,7 +1424,10 @@ class RequestRelayActionFunctionalTest extends TestCase
         // Assert
 
         Http::assertSent(function (Request $request): bool {
-            $this->assertStringStartsWith('multipart/form-data; boundary=', $request->header('Content-Type')[0]);
+            $this->assertStringStartsWith(
+                prefix: 'multipart/form-data; boundary=',
+                string: $request->header('Content-Type')[0],
+            );
 
             return true;
         });
@@ -1409,11 +1461,27 @@ class RequestRelayActionFunctionalTest extends TestCase
 
         $sent = $result->sent;
 
-        $this->assertSame('POST', $sent->method);
-        $this->assertSame(self::ENDPOINT.'?page=2', $sent->url);
-        $this->assertSame('{"name":"Ada"}', $sent->body);
+        $this->assertSame(
+            expected: 'POST',
+            actual: $sent->method,
+        );
+
+        $this->assertSame(
+            expected: self::ENDPOINT.'?page=2',
+            actual: $sent->url,
+        );
+
+        $this->assertSame(
+            expected: '{"name":"Ada"}',
+            actual: $sent->body,
+        );
+
         $this->assertFalse($sent->bodyTruncated);
-        $this->assertContains(['key' => 'x-custom', 'value' => 'yes'], $sent->headers);
+
+        $this->assertContains(
+            needle: ['key' => 'x-custom', 'value' => 'yes'],
+            haystack: $sent->headers,
+        );
     }
 
     public function test_it_returns_the_redirect_hops_before_the_final_response(): void
@@ -1453,16 +1521,37 @@ class RequestRelayActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertCount(1, $result->redirects);
+        $this->assertCount(
+            expectedCount: 1,
+            haystack: $result->redirects,
+        );
 
         $hop = $result->redirects[0];
 
-        $this->assertSame('https://localhost/api/start', $hop->request->url);
-        $this->assertSame(302, $hop->statusCode);
-        $this->assertSame('Found', $hop->statusText);
-        $this->assertSame(['https://localhost/api/test-endpoint'], $hop->headers['Location']);
+        $this->assertSame(
+            expected: 'https://localhost/api/start',
+            actual: $hop->request->url,
+        );
 
-        $this->assertSame(self::ENDPOINT, $result->sent->url);
+        $this->assertSame(
+            expected: 302,
+            actual: $hop->statusCode,
+        );
+
+        $this->assertSame(
+            expected: 'Found',
+            actual: $hop->statusText,
+        );
+
+        $this->assertSame(
+            expected: ['https://localhost/api/test-endpoint'],
+            actual: $hop->headers['Location'],
+        );
+
+        $this->assertSame(
+            expected: self::ENDPOINT,
+            actual: $result->sent->url,
+        );
     }
 
     public function test_it_returns_no_redirect_hops_for_a_direct_response(): void
@@ -1490,7 +1579,10 @@ class RequestRelayActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertSame([], $result->redirects);
+        $this->assertSame(
+            expected: [],
+            actual: $result->redirects,
+        );
     }
 
     public function test_it_truncates_a_large_sent_body(): void
@@ -1518,8 +1610,50 @@ class RequestRelayActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertSame(SentRequestData::MAX_BODY_BYTES, strlen($sent->body));
+        $this->assertSame(
+            expected: SentRequestData::MAX_BODY_BYTES,
+            actual: strlen($sent->body),
+        );
+
         $this->assertTrue($sent->bodyTruncated);
+    }
+
+    public function test_it_sends_the_query_parameters_as_given(): void
+    {
+        // Arrange
+
+        $requestData = new RequestRelayData(
+            method: 'get',
+            endpoint: self::ENDPOINT,
+            authorization: AuthorizationCredentials::none(),
+            headers: [],
+            body: [],
+            cookies: new ParameterBag,
+            queryParameters: ['flag' => '', 'filter' => 'a=b', 'ids' => ['1', '2']],
+        );
+
+        // Anticipate
+
+        Http::fake();
+
+        $this->mockAuthorizationHandler();
+
+        // Act
+
+        resolve(RequestRelayAction::class)->execute($requestData);
+
+        // Assert
+
+        Http::assertSent(function (Request $request): bool {
+            parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
+
+            $this->assertSame(
+                expected: ['flag' => '', 'filter' => 'a=b', 'ids' => ['1', '2']],
+                actual: $query,
+            );
+
+            return true;
+        });
     }
 
     public function test_it_builds_urlencoded_bodies_with_http_build_query(): void
@@ -1548,10 +1682,116 @@ class RequestRelayActionFunctionalTest extends TestCase
         // Assert
 
         Http::assertSent(function (Request $request): bool {
-            $this->assertSame('application/x-www-form-urlencoded', $request->header('Content-Type')[0]);
-            $this->assertSame(http_build_query(['name' => 'Ada Lovelace', 'tags' => ['a', 'b']]), $request->body());
+            $this->assertSame(
+                expected: 'application/x-www-form-urlencoded',
+                actual: $request->header('Content-Type')[0],
+            );
+
+            $this->assertSame(
+                expected: http_build_query(['name' => 'Ada Lovelace', 'tags' => ['a', 'b']]),
+                actual: $request->body(),
+            );
 
             return true;
         });
+    }
+
+    /*
+     * Generators.
+     */
+
+    private function relayData(bool $isCurrentHost): RequestRelayData
+    {
+        return new RequestRelayData(
+            method: 'GET',
+            endpoint: self::ENDPOINT,
+            authorization: AuthorizationCredentials::none(),
+            headers: [],
+            body: [],
+            cookies: new ParameterBag,
+            isCurrentHost: $isCurrentHost,
+        );
+    }
+
+    /*
+     * Mocks.
+     */
+
+    private function mockAuthorizationHandler(): void
+    {
+        $authorizationHandlerMock = $this->mock(
+            AuthorizationHandler::class,
+            fn (MockInterface $mock) => $mock->shouldReceive('authorize')
+                ->andReturnArg(0),
+        );
+
+        $this->mock(
+            AuthorizationHandlerFactory::class,
+            fn (MockInterface $mock) => $mock
+                ->shouldReceive('create')
+                ->andReturn($authorizationHandlerMock),
+        );
+    }
+
+    /*
+     * Asserts.
+     */
+
+    private function assertMultipartPart(string $body, string $disposition, string $contents): void
+    {
+        $this->assertMatchesRegularExpression(
+            pattern: '/'.preg_quote($disposition, '/').'\r\n(?:[A-Za-z-]+: [^\r]*\r\n)*\r\n'.preg_quote($contents, '/').'\r\n/',
+            string: $body,
+        );
+    }
+
+    private function assertRelayResponseCookies(array $expectedCookies, array $actualCookies): void
+    {
+        $this->assertCount(
+            expectedCount: count($expectedCookies),
+            haystack: $actualCookies,
+        );
+
+        $this->assertContainsOnlyInstancesOf(
+            className: ResponseCookieData::class,
+            haystack: $actualCookies,
+        );
+
+        foreach ($expectedCookies as $index => $expectedCookie) {
+            $this->assertEquals(
+                expected: [
+                    'key' => $expectedCookie['name'],
+                    'value' => [
+                        'raw' => $expectedCookie['raw'],
+                        'decrypted' => $expectedCookie['decrypted'],
+                    ],
+                ],
+                actual: $actualCookies[$index]->toArray(),
+            );
+        }
+    }
+
+    /*
+     * Helpers.
+     */
+
+    private function getRandomAuthorizationCredentials(): AuthorizationCredentials
+    {
+        return Arr::random([
+            AuthorizationCredentials::none(),
+            new AuthorizationCredentials(AuthorizationTypeEnum::Basic, ['username' => 'user', 'password' => 'pass']),
+            new AuthorizationCredentials(AuthorizationTypeEnum::Bearer, 'foobar'),
+            new AuthorizationCredentials(AuthorizationTypeEnum::Impersonate, '14'),
+            new AuthorizationCredentials(AuthorizationTypeEnum::CurrentUser, value: null),
+        ]);
+    }
+
+    private function getEncryptedCookieValue(string $cookieName, string $rawValue): string
+    {
+        return app('encrypter')
+            ->encrypt(
+                value: CookieValuePrefix::create($cookieName, app('encrypter')->getKey()).$rawValue,
+                serialize: false,
+            );
     }
 }

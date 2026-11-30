@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sunchayn\Nimbus\Tests\App\Modules\Extractor\Actions;
 
 use Generator;
+use Mockery;
 use Mockery\MockInterface;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\MethodCall;
@@ -12,6 +13,7 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 use Spatie\LaravelData\Data;
 use Sunchayn\Nimbus\Modules\Ast\ValueObjects\ObjectAstContextValue;
 use Sunchayn\Nimbus\Modules\Ast\ValueObjects\VariablesContext;
@@ -19,7 +21,6 @@ use Sunchayn\Nimbus\Modules\Extractor\Actions\InferSchemaFromSpatieDataObjectAct
 use Sunchayn\Nimbus\Modules\Extractor\Actions\InferSchemaFromSpatieDataObjectAstAction;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\Schema;
 use Sunchayn\Nimbus\Tests\App\Modules\Extractor\Services\Request\Strategies\Stubs\SpatieDataObjectStub;
-use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(InferSchemaFromSpatieDataObjectAstAction::class)]
 class InferSchemaFromSpatieDataObjectAstActionUnitTest extends TestCase
@@ -32,7 +33,7 @@ class InferSchemaFromSpatieDataObjectAstActionUnitTest extends TestCase
     {
         parent::setUp();
 
-        $this->inferSchemaFromSpatieDataObjectActionMock = $this->mock(InferSchemaFromSpatieDataObjectAction::class);
+        $this->inferSchemaFromSpatieDataObjectActionMock = Mockery::mock(InferSchemaFromSpatieDataObjectAction::class);
 
         $this->action = new InferSchemaFromSpatieDataObjectAstAction($this->inferSchemaFromSpatieDataObjectActionMock);
     }
@@ -102,8 +103,6 @@ class InferSchemaFromSpatieDataObjectAstActionUnitTest extends TestCase
 
         $this->inferSchemaFromSpatieDataObjectActionMock
             ->shouldReceive('execute')
-            ->once()
-            ->with($stubClass)
             ->andReturn($expectedSchema);
 
         // Act
@@ -117,6 +116,14 @@ class InferSchemaFromSpatieDataObjectAstActionUnitTest extends TestCase
 
         // Assert
 
-        $this->assertSame($expectedSchema, $result);
+        $this->inferSchemaFromSpatieDataObjectActionMock
+            ->shouldHaveReceived('execute')
+            ->once()
+            ->with($stubClass);
+
+        $this->assertSame(
+            expected: $expectedSchema,
+            actual: $result,
+        );
     }
 }

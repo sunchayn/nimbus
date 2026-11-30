@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
 const render = (entries: InsightCacheEntry[], dropped?: number) =>
-    mount(InsightCache, { props: { entries, dropped } });
+    mount(InsightCache, { props: { entries: entries, dropped: dropped } });
 
 describe('InsightCache', () => {
     it('lists each operation with its key', () => {
@@ -28,7 +28,7 @@ describe('InsightCache', () => {
         ['write', 'bg-primary'],
         ['forget', 'bg-error'],
     ] as const)('draws the %s operation with a %s dot', (operation, dotClass) => {
-        const wrapper = render([{ operation, key: 'k' }]);
+        const wrapper = render([{ operation: operation, key: 'k' }]);
 
         const dot = wrapper.find('[data-testid="insight-flag-dot"]');
 

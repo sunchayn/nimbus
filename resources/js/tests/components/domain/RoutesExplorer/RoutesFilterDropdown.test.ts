@@ -10,9 +10,12 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 const createRoute = (method: string, middleware: string[] = []): RouteDefinition =>
     ({
-        method,
+        method: method,
         endpoint: `api/${method}/${middleware.join('-')}`,
-        metadata: { middleware, auth: middleware.includes('auth') ? 'required' : 'none' },
+        metadata: {
+            middleware: middleware,
+            auth: middleware.includes('auth') ? 'required' : 'none',
+        },
     }) as unknown as RouteDefinition;
 
 const routes = [
@@ -24,8 +27,8 @@ const routes = [
 const createWrapper = (modelValue: RouteFilters = emptyRouteFilters()) =>
     mount(RoutesFilterDropdown, {
         props: {
-            modelValue,
-            routes,
+            modelValue: modelValue,
+            routes: routes,
             methods: ['GET', 'POST'],
             middleware: ['auth', 'throttle:60,1'],
         },

@@ -85,7 +85,7 @@ export const useWorkspaceStore = defineStore(
 
         const open = async (id: string) => {
             try {
-                tabsStore.openSavedRequest(await fetchWorkspaceRequest(id));
+                tabsStore.openSavedRequest(await fetchWorkspaceRequest({ id: id }));
             } catch (failure) {
                 toast.error('The request could not be opened', {
                     description: workspaceErrorMessage(failure),
@@ -131,15 +131,15 @@ export const useWorkspaceStore = defineStore(
                 const payload = toRequestFile(tab.request, finalName);
                 const id = link?.id ?? uuidv4();
 
-                const stored = await saveWorkspaceRequest(
-                    id,
-                    payload,
-                    link?.hash || null,
-                    folder,
-                );
+                const stored = await saveWorkspaceRequest({
+                    id: id,
+                    payload: payload,
+                    hash: link?.hash || null,
+                    folder: folder,
+                });
 
                 tab.workspace = {
-                    id,
+                    id: id,
                     name: finalName,
                     hash: stored.hash,
                     saved: serializeRequestFile(payload),
@@ -190,7 +190,7 @@ export const useWorkspaceStore = defineStore(
             let stored;
 
             try {
-                stored = await fetchWorkspaceRequest(id);
+                stored = await fetchWorkspaceRequest({ id: id });
             } catch {
                 // The file is gone, so a reload has nothing to load and an overwrite writes it again.
                 stored = null;
@@ -253,11 +253,15 @@ export const useWorkspaceStore = defineStore(
                     try {
                         const payload = toRequestFile(tab.request, name);
                         const id = uuidv4();
-                        const stored = await saveWorkspaceRequest(id, payload, null);
+                        const stored = await saveWorkspaceRequest({
+                            id: id,
+                            payload: payload,
+                            hash: null,
+                        });
 
                         tab.workspace = {
-                            id,
-                            name,
+                            id: id,
+                            name: name,
                             hash: stored.hash,
                             saved: serializeRequestFile(payload),
                         };
@@ -341,7 +345,7 @@ export const useWorkspaceStore = defineStore(
                         requests: current.requests.filter(request => request.id !== id),
                     }),
                     async () => {
-                        await deleteWorkspaceRequest(id);
+                        await deleteWorkspaceRequest({ id: id });
 
                         // A tab of the deleted file stays open, but it is no longer saved.
                         for (const tab of tabsStore.tabs) {
@@ -374,7 +378,7 @@ export const useWorkspaceStore = defineStore(
                         ...current,
                         folders: [...new Set([...current.folders, ...paths])],
                     }),
-                    () => createWorkspaceFolder(folder),
+                    () => createWorkspaceFolder({ folder: folder }),
                 );
             } catch (failure) {
                 toast.error('The folder was not created', {
@@ -400,7 +404,7 @@ export const useWorkspaceStore = defineStore(
                             ...current.folders.filter(folder => !paths.includes(folder)),
                         ],
                     }),
-                    () => reorderWorkspaceFolders(paths),
+                    () => reorderWorkspaceFolders({ folders: paths }),
                 );
             } catch (failure) {
                 toast.error('The folders were not reordered', {
@@ -434,7 +438,7 @@ export const useWorkspaceStore = defineStore(
                             ],
                         };
                     },
-                    () => reorderWorkspaceRequests(folder, ids),
+                    () => reorderWorkspaceRequests({ folder: folder, requests: ids }),
                 );
             } catch (failure) {
                 toast.error('The requests were not reordered', {
@@ -469,7 +473,7 @@ export const useWorkspaceStore = defineStore(
                             ),
                         })),
                     }),
-                    () => renameWorkspaceFolder(path, name),
+                    () => renameWorkspaceFolder({ folder: path, name: name }),
                 );
             } catch (failure) {
                 toast.error('The folder was not renamed', {
@@ -506,7 +510,7 @@ export const useWorkspaceStore = defineStore(
                         ),
                     }),
                     async () => {
-                        await deleteWorkspaceFolder(path);
+                        await deleteWorkspaceFolder({ folder: path });
 
                         // Tabs of the deleted files stay open, but they are no longer saved.
                         for (const tab of tabsStore.tabs) {
@@ -556,7 +560,7 @@ export const useWorkspaceStore = defineStore(
                         const updated = {
                             ...summary,
                             name: changes.name ?? summary.name,
-                            folder,
+                            folder: folder,
                         };
 
                         // The server puts a request that changes folder at the end of the new folder.
@@ -576,11 +580,11 @@ export const useWorkspaceStore = defineStore(
                         };
                     },
                     async () => {
-                        const stored = await moveWorkspaceRequest(
-                            id,
-                            changes,
-                            summary.hash,
-                        );
+                        const stored = await moveWorkspaceRequest({
+                            id: id,
+                            changes: changes,
+                            hash: summary.hash,
+                        });
 
                         // A tab of the moved file stays linked, and a rename must not make it look changed.
                         for (const tab of tabsStore.tabs) {
@@ -654,7 +658,7 @@ export const useWorkspaceStore = defineStore(
             await optimistic(
                 current => current,
                 async () => {
-                    if (!(await move(id, { folder }))) {
+                    if (!(await move(id, { folder: folder }))) {
                         return;
                     }
 
@@ -673,33 +677,33 @@ export const useWorkspaceStore = defineStore(
         };
 
         return {
-            listing,
-            isLoading,
-            isSaving,
-            error,
-            isSaveDialogOpen,
-            saveAsNew,
-            isConflictOpen,
-            isMigrating,
-            isEnabled,
-            load,
-            open,
-            openSaveDialog,
-            save,
-            resolveConflict,
-            dismissConflict,
-            migrateTabs,
-            remove,
-            createFolder,
-            removeFolder,
-            renameFolder,
-            reorderFolders,
-            reorderRequests,
-            moveBeside,
-            move,
-            collapsedFolders,
-            isFolderOpen,
-            toggleFolder,
+            listing: listing,
+            isLoading: isLoading,
+            isSaving: isSaving,
+            error: error,
+            isSaveDialogOpen: isSaveDialogOpen,
+            saveAsNew: saveAsNew,
+            isConflictOpen: isConflictOpen,
+            isMigrating: isMigrating,
+            isEnabled: isEnabled,
+            load: load,
+            open: open,
+            openSaveDialog: openSaveDialog,
+            save: save,
+            resolveConflict: resolveConflict,
+            dismissConflict: dismissConflict,
+            migrateTabs: migrateTabs,
+            remove: remove,
+            createFolder: createFolder,
+            removeFolder: removeFolder,
+            renameFolder: renameFolder,
+            reorderFolders: reorderFolders,
+            reorderRequests: reorderRequests,
+            moveBeside: moveBeside,
+            move: move,
+            collapsedFolders: collapsedFolders,
+            isFolderOpen: isFolderOpen,
+            toggleFolder: toggleFolder,
         };
     },
     { persist: { pick: ['collapsedFolders'] } },

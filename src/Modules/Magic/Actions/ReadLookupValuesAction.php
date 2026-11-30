@@ -36,13 +36,13 @@ class ReadLookupValuesAction
                 continue;
             }
 
-            $values[self::key($pair['table'], $pair['column'])] = $this->read($pair['table'], $pair['column']);
+            $values[$this->key($pair['table'], $pair['column'])] = $this->read($pair['table'], $pair['column']);
         }
 
         return $values;
     }
 
-    public static function key(string $table, string $column): string
+    private function key(string $table, string $column): string
     {
         return $table.'.'.$column;
     }

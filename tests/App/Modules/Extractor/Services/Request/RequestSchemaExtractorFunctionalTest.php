@@ -34,72 +34,93 @@ class RequestSchemaExtractorFunctionalTest extends TestCase
         $this->spatieDataObjectStrategyMock = $this->mock(SpatieDataObjectStrategy::class);
         $this->inlineRequestValidatorStrategyMock = $this->mock(InlineRequestValidatorStrategy::class);
 
-        $this->extractor = $this->app->make(RequestSchemaExtractor::class);
+        $this->extractor = resolve(RequestSchemaExtractor::class);
     }
 
     public function test_it_delegates_to_strategies(): void
     {
         // Arrange
 
-        $route = $this->mock(Route::class);
-        $route->shouldReceive('methods')->andReturn(['POST']);
+        $routeMock = $this->mock(Route::class);
 
         $schema = new Schema([new StringSchemaProperty('name')]);
 
         // Anticipate
 
+        $routeMock->shouldReceive('methods')->andReturn(['POST']);
+
         $this->formRequestStrategyMock
             ->shouldReceive('attempt')
-            ->with($route)
-            ->once()
             ->andReturn(null);
 
         $this->spatieDataObjectStrategyMock
             ->shouldReceive('attempt')
-            ->with($route)
-            ->once()
             ->andReturn($schema);
 
         // Act
 
-        $actual = $this->extractor->extract($route);
+        $actual = $this->extractor->extract($routeMock);
 
         // Assert
 
-        $this->assertSame($schema, $actual);
+        $this->formRequestStrategyMock
+            ->shouldHaveReceived('attempt')
+            ->once()
+            ->with($routeMock);
+
+        $this->spatieDataObjectStrategyMock
+            ->shouldHaveReceived('attempt')
+            ->once()
+            ->with($routeMock);
+
+        $this->assertSame(
+            expected: $schema,
+            actual: $actual,
+        );
     }
 
     public function test_it_returns_empty_schema_when_no_strategy_matches(): void
     {
         // Arrange
 
-        $route = $this->mock(Route::class);
-        $route->shouldReceive('methods')->andReturn(['POST']);
+        $routeMock = $this->mock(Route::class);
 
         // Anticipate
 
-        $this->formRequestStrategyMock->shouldReceive('attempt')
-            ->with($route)
-            ->once()
+        $routeMock->shouldReceive('methods')->andReturn(['POST']);
+
+        $this->formRequestStrategyMock
+            ->shouldReceive('attempt')
             ->andReturn(null);
 
         $this->spatieDataObjectStrategyMock
             ->shouldReceive('attempt')
-            ->with($route)
-            ->once()
             ->andReturn(null);
 
         $this->inlineRequestValidatorStrategyMock
             ->shouldReceive('attempt')
-            ->with($route)
-            ->once()
             ->andReturn(null);
 
         // Act
 
-        $actual = $this->extractor->extract($route);
+        $actual = $this->extractor->extract($routeMock);
 
         // Assert
+
+        $this->formRequestStrategyMock
+            ->shouldHaveReceived('attempt')
+            ->once()
+            ->with($routeMock);
+
+        $this->spatieDataObjectStrategyMock
+            ->shouldHaveReceived('attempt')
+            ->once()
+            ->with($routeMock);
+
+        $this->inlineRequestValidatorStrategyMock
+            ->shouldHaveReceived('attempt')
+            ->once()
+            ->with($routeMock);
 
         $this->assertTrue($actual->isEmpty());
     }

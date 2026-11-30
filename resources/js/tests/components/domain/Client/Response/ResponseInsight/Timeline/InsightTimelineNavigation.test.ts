@@ -96,7 +96,7 @@ describe('timeline navigation', () => {
             makeQuery('select 4'),
         ];
 
-        const wrapper = render(makeInsight({ queries }));
+        const wrapper = render(makeInsight({ queries: queries }));
 
         // The fourth group starts closed.
         expect(wrapper.findAll('[data-testid="insight-sql"]')).toHaveLength(3);

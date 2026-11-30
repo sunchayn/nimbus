@@ -16,7 +16,9 @@ describe('useRouteSegmentSelection', () => {
             // Arrange
 
             const endpoint = ref('api/users/{id}');
-            const { identifyVariableSegments } = useRouteSegmentSelection({ endpoint });
+            const { identifyVariableSegments } = useRouteSegmentSelection({
+                endpoint: endpoint,
+            });
 
             // Act
 
@@ -31,7 +33,9 @@ describe('useRouteSegmentSelection', () => {
             // Arrange
 
             const endpoint = ref('api/users/{userId}/posts/{postId}');
-            const { identifyVariableSegments } = useRouteSegmentSelection({ endpoint });
+            const { identifyVariableSegments } = useRouteSegmentSelection({
+                endpoint: endpoint,
+            });
 
             // Act
 
@@ -46,7 +50,9 @@ describe('useRouteSegmentSelection', () => {
             // Arrange
 
             const endpoint = ref('api/users/{{userId}}/posts/{postId}');
-            const { identifyVariableSegments } = useRouteSegmentSelection({ endpoint });
+            const { identifyVariableSegments } = useRouteSegmentSelection({
+                endpoint: endpoint,
+            });
 
             // Act
 
@@ -95,7 +101,7 @@ describe('useRouteSegmentSelection', () => {
             // Arrange
 
             const endpoint = ref('api/users/{id}');
-            const { handleClick } = useRouteSegmentSelection({ endpoint });
+            const { handleClick } = useRouteSegmentSelection({ endpoint: endpoint });
             mockInput.value = 'api/users/{id}';
 
             // Act
@@ -112,7 +118,7 @@ describe('useRouteSegmentSelection', () => {
             // Arrange
 
             const endpoint = ref('api/users/{{id}}');
-            const { handleClick } = useRouteSegmentSelection({ endpoint });
+            const { handleClick } = useRouteSegmentSelection({ endpoint: endpoint });
             mockInput.value = 'api/users/{{id}}';
 
             // Act
@@ -130,7 +136,7 @@ describe('useRouteSegmentSelection', () => {
 
             const endpoint = ref('api/users/{id}');
             const { handleClick, variableSegmentIndices } = useRouteSegmentSelection({
-                endpoint,
+                endpoint: endpoint,
             });
 
             // Initialize variable segments

@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Sunchayn\Nimbus\Modules\Workspace\Actions\RenameWorkspaceFolderAction;
 use Sunchayn\Nimbus\Modules\Workspace\Exceptions\WorkspaceException;
 use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\FolderPath;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryWorkspace;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryWorkspace;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(RenameWorkspaceFolderAction::class)]
@@ -59,25 +59,25 @@ class RenameWorkspaceFolderActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'people',
-            (string) $renamed,
+            expected: 'people',
+            actual: (string) $renamed,
         );
 
         $this->assertSame(
-            ['first', 'people', 'people/admin', 'last'],
-            $this->listFolders(),
+            expected: ['first', 'people', 'people/admin', 'last'],
+            actual: $this->listFolders(),
         );
 
         $this->assertDirectoryDoesNotExist("{$this->workspacePath}/requests/users");
 
         $this->assertSame(
-            'people/admin',
-            (string) $this->findRequest('request-1234')->folder,
+            expected: 'people/admin',
+            actual: (string) $this->findRequest('request-1234')->folder,
         );
 
         $this->assertSame(
-            $saved->hash,
-            $this->findRequest('request-1234')->hash,
+            expected: $saved->hash,
+            actual: $this->findRequest('request-1234')->hash,
         );
     }
 
@@ -111,13 +111,13 @@ class RenameWorkspaceFolderActionFunctionalTest extends TestCase
         $manifest = $this->readManifest();
 
         $this->assertSame(
-            ['' => ['first', 'people', 'last'], 'people' => ['admin']],
-            $manifest['folders'],
+            expected: ['' => ['first', 'people', 'last'], 'people' => ['admin']],
+            actual: $manifest['folders'],
         );
 
         $this->assertSame(
-            ['people/admin' => ['request-1234']],
-            $manifest['requests'],
+            expected: ['people/admin' => ['request-1234']],
+            actual: $manifest['requests'],
         );
     }
 
@@ -151,13 +151,13 @@ class RenameWorkspaceFolderActionFunctionalTest extends TestCase
         $manifest = $this->readManifest();
 
         $this->assertSame(
-            ['' => ['users'], 'users' => ['admin', 'finance', 'zed']],
-            $manifest['folders'],
+            expected: ['' => ['users'], 'users' => ['admin', 'finance', 'zed']],
+            actual: $manifest['folders'],
         );
 
         $this->assertSame(
-            ['users/finance' => ['request-1234']],
-            $manifest['requests'],
+            expected: ['users/finance' => ['request-1234']],
+            actual: $manifest['requests'],
         );
     }
 
@@ -181,13 +181,13 @@ class RenameWorkspaceFolderActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'users/staff',
-            (string) $renamed,
+            expected: 'users/staff',
+            actual: (string) $renamed,
         );
 
         $this->assertSame(
-            ['users', 'users/staff'],
-            $this->listFolders(),
+            expected: ['users', 'users/staff'],
+            actual: $this->listFolders(),
         );
     }
 
@@ -211,13 +211,13 @@ class RenameWorkspaceFolderActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'users',
-            (string) $renamed,
+            expected: 'users',
+            actual: (string) $renamed,
         );
 
         $this->assertSame(
-            ['users'],
-            $this->listFolders(),
+            expected: ['users'],
+            actual: $this->listFolders(),
         );
     }
 
@@ -355,10 +355,14 @@ class RenameWorkspaceFolderActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            [true],
-            $scanSpy->lockedAtScan,
+            expected: [true],
+            actual: $scanSpy->lockedAtScan,
         );
     }
+
+    /*
+     * Generators.
+     */
 
     private function renameArguments(string $folder, string $name): array
     {

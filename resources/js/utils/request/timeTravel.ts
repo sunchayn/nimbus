@@ -130,7 +130,7 @@ export const parseRelativeTimeTravel = (
         }
 
         direction = (match[1] as TimeTravelDirection | undefined) ?? direction;
-        parts.push({ direction, amount, unit });
+        parts.push({ direction: direction, amount: amount, unit: unit });
         position = PART_PATTERN.lastIndex;
 
         // Parts are separated by spaces or commas.

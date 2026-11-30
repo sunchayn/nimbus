@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\IntegerSchemaProperty;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\ObjectSchemaProperty;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\PropertyAnnotations;
@@ -312,7 +312,7 @@ class SchemaUnitTest extends TestCase
 
     public static function fromArrayMapDataProvider(): Generator
     {
-        yield 'map with SchemaPropertyInterface' => [
+        yield 'map with SchemaPropertyContract' => [
             'map' => [
                 'name' => new StringSchemaProperty('name'),
             ],
@@ -429,9 +429,9 @@ class SchemaUnitTest extends TestCase
     /**
      * Helper to create mock property for testing.
      */
-    private static function createMockProperty(string $name, array $arrayData, bool $required = false): SchemaPropertyInterface
+    private static function createMockProperty(string $name, array $arrayData, bool $required = false): SchemaPropertyContract
     {
-        $mock = Mockery::mock(SchemaPropertyInterface::class);
+        $mock = Mockery::mock(SchemaPropertyContract::class);
         $mock->shouldReceive('getName')->andReturn($name);
         $mock->shouldReceive('isRequired')->andReturn($required);
         $mock->shouldReceive('toJsonSchema')->andReturn($arrayData);

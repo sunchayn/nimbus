@@ -112,5 +112,13 @@ export const useLookupValuesStore = defineStore('lookupValues', () => {
 
     watch(() => environmentVariablesStore.activeEnvironment.id, refresh);
 
-    return { lists, valuesFor, pick, prefetch, refresh, refreshAfter, reset };
+    return {
+        lists: lists,
+        valuesFor: valuesFor,
+        pick: pick,
+        prefetch: prefetch,
+        refresh: refresh,
+        refreshAfter: refreshAfter,
+        reset: reset,
+    };
 });

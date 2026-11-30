@@ -12,7 +12,7 @@ describe('AppRadioCardGroup', () => {
         // Arrange & Act
 
         const wrapper = mount(AppRadioCardGroup, {
-            props: { items, label: 'Pick', modelValue: 'b' },
+            props: { items: items, label: 'Pick', modelValue: 'b' },
         });
 
         // Assert
@@ -30,7 +30,7 @@ describe('AppRadioCardGroup', () => {
         // Arrange
 
         const wrapper = mount(AppRadioCardGroup, {
-            props: { items, label: 'Pick', modelValue: 'a' },
+            props: { items: items, label: 'Pick', modelValue: 'a' },
         });
 
         // Act
@@ -46,7 +46,7 @@ describe('AppRadioCardGroup', () => {
         // Arrange
 
         const wrapper = mount(AppRadioCardGroup, {
-            props: { items, label: 'Pick', modelValue: 'a' },
+            props: { items: items, label: 'Pick', modelValue: 'a' },
         });
 
         // Act

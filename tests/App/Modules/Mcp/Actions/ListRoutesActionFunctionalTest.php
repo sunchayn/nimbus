@@ -6,6 +6,8 @@ namespace Sunchayn\Nimbus\Tests\App\Modules\Mcp\Actions;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use Sunchayn\Nimbus\Modules\Mcp\Actions\ListRoutesAction;
+use Sunchayn\Nimbus\Modules\Mcp\DataTransferObjects\ApplicationRoute;
+use Sunchayn\Nimbus\Modules\Mcp\DataTransferObjects\RouteListResult;
 use Sunchayn\Nimbus\Tests\App\Modules\Mcp\Concerns\FakesExtractedRoutes;
 use Sunchayn\Nimbus\Tests\TestCase;
 
@@ -30,7 +32,7 @@ class ListRoutesActionFunctionalTest extends TestCase
 
         $this->assertSame(
             ['GET api/users'],
-            array_column($result['routes'], 'id'),
+            $this->listRouteIds($result),
         );
     }
 
@@ -50,12 +52,12 @@ class ListRoutesActionFunctionalTest extends TestCase
 
         $this->assertSame(
             ['POST api/users'],
-            array_column($result['routes'], 'id'),
+            $this->listRouteIds($result),
         );
 
         $this->assertSame(
             ['email', 'name'],
-            $result['routes'][0]['required'],
+            $result->applicationRoutes[0]->route->schema->getRequiredProperties(),
         );
     }
 
@@ -75,18 +77,18 @@ class ListRoutesActionFunctionalTest extends TestCase
 
         $this->assertCount(
             1,
-            $result['routes'],
+            $result->applicationRoutes,
         );
 
-        $this->assertTrue($result['truncated']);
+        $this->assertTrue($result->truncated);
 
         $this->assertSame(
             4,
-            $result['total'],
+            $result->total,
         );
     }
 
-    public function test_it_names_the_application_of_each_route_when_several_are_configured(): void
+    public function test_it_marks_the_routes_as_multi_application_when_several_are_configured(): void
     {
         // Arrange
 
@@ -107,11 +109,13 @@ class ListRoutesActionFunctionalTest extends TestCase
 
         $this->assertSame(
             ['main', 'other'],
-            array_column($result['routes'], 'application'),
+            array_column($result->applicationRoutes, 'application'),
         );
+
+        $this->assertTrue($result->isMultiApplication);
     }
 
-    public function test_it_leaves_out_the_application_when_only_one_is_configured(): void
+    public function test_it_marks_the_routes_as_single_application_when_only_one_is_configured(): void
     {
         // Arrange
 
@@ -125,10 +129,7 @@ class ListRoutesActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertArrayNotHasKey(
-            'application',
-            $result['routes'][0],
-        );
+        $this->assertFalse($result->isMultiApplication);
     }
 
     public function test_it_lists_only_the_routes_of_the_asked_application(): void
@@ -152,7 +153,7 @@ class ListRoutesActionFunctionalTest extends TestCase
 
         $this->assertSame(
             ['other'],
-            array_column($result['routes'], 'application'),
+            array_column($result->applicationRoutes, 'application'),
         );
     }
 
@@ -172,7 +173,22 @@ class ListRoutesActionFunctionalTest extends TestCase
 
         $this->assertSame(
             ['PUT api/posts/{post}', 'PATCH api/posts/{post}'],
-            array_column($result['routes'], 'id'),
+            $this->listRouteIds($result),
+        );
+    }
+
+    /*
+     * Helpers.
+     */
+
+    /**
+     * @return list<string>
+     */
+    private function listRouteIds(RouteListResult $routeListResult): array
+    {
+        return array_map(
+            static fn (ApplicationRoute $applicationRoute): string => $applicationRoute->route->id(),
+            $routeListResult->applicationRoutes,
         );
     }
 }

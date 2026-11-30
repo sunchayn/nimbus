@@ -4,7 +4,7 @@ namespace Sunchayn\Nimbus\Modules\Schemas\Services\Builders;
 
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\File;
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\Enums\SchemaPropertyType;
 use Sunchayn\Nimbus\Modules\Schemas\Enums\StringFormat;
 use Sunchayn\Nimbus\Modules\Schemas\Services\RulesMapper\RuleToSchemaMapper;
@@ -38,7 +38,7 @@ class PropertyBuilder
     /**
      * @param  NormalizedRulesShape  $rules
      */
-    public function buildPropertyFromRules(string $field, array $rules, ?string $label = null): SchemaPropertyInterface
+    public function buildPropertyFromRules(string $field, array $rules, ?string $label = null): SchemaPropertyContract
     {
         $schemaMetadata = $this->ruleToSchemaMapper->convertRulesToBaseSchemaPropertyMetadata($rules, $field);
 

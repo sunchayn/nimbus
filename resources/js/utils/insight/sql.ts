@@ -36,7 +36,7 @@ export const tokenizeSql = (sql: string): SqlToken[] => {
             return;
         }
 
-        tokens.push({ type, text });
+        tokens.push({ type: type, text: text });
     };
 
     for (const match of sql.matchAll(TOKEN_PATTERN)) {

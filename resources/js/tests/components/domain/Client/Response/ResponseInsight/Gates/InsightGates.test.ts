@@ -11,7 +11,7 @@ const makeGate = (overrides: Partial<InsightGate> = {}): InsightGate => ({
     ...overrides,
 });
 
-const render = (gates: InsightGate[]) => mount(InsightGates, { props: { gates } });
+const render = (gates: InsightGate[]) => mount(InsightGates, { props: { gates: gates } });
 
 describe('InsightGates', () => {
     it('lists denied checks first', () => {

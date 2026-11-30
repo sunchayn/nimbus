@@ -13,7 +13,7 @@ describe('useThemePreference', () => {
 
     const setSystemDark = (matches: boolean) => {
         systemIsDark = matches;
-        listeners.forEach(listener => listener({ matches }));
+        listeners.forEach(listener => listener({ matches: matches }));
     };
 
     beforeEach(() => {

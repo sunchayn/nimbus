@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Sunchayn\Nimbus\Tests\App\Modules\Mcp\Actions;
 
+use Generator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Sunchayn\Nimbus\Modules\Mcp\Actions\ExplainResponseAction;
 use Sunchayn\Nimbus\Modules\Mcp\Exceptions\McpToolException;
 use Sunchayn\Nimbus\Modules\Mcp\Services\SentRequestStore;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryBasePath;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryBasePath;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(ExplainResponseAction::class)]
@@ -50,14 +51,29 @@ class ExplainResponseActionFunctionalTest extends TestCase
 
         // Assert
 
+        $this->assertSame(
+            expected: $id,
+            actual: $result->sentRequestId,
+        );
+
+        $this->assertSame(
+            expected: 'POST api/users',
+            actual: $result->route,
+        );
+
+        $this->assertSame(
+            expected: 500,
+            actual: $result->status,
+        );
+
         $this->assertStringContainsString(
-            'LogicException',
-            $result['likelyCause'],
+            needle: 'LogicException',
+            haystack: $result->explanation->cause,
         );
 
         $this->assertContains(
-            'Thrown at a.php:9.',
-            $result['evidence'],
+            needle: 'Thrown at a.php:9.',
+            haystack: $result->explanation->evidence,
         );
     }
 
@@ -80,13 +96,13 @@ class ExplainResponseActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'Validation failed on `email`.',
-            $result['likelyCause'],
+            expected: 'Validation failed on `email`.',
+            actual: $result->explanation->cause,
         );
 
         $this->assertContains(
-            '`email`: The email field is required.',
-            $result['evidence'],
+            needle: '`email`: The email field is required.',
+            haystack: $result->explanation->evidence,
         );
     }
 
@@ -111,8 +127,8 @@ class ExplainResponseActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertContains(
-            'Denied `update` for user 5.',
-            $result['evidence'],
+            needle: 'Denied `update` for user 5.',
+            haystack: $result->explanation->evidence,
         );
     }
 
@@ -134,13 +150,13 @@ class ExplainResponseActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'The request was handled without an error.',
-            $result['likelyCause'],
+            expected: 'The request was handled without an error.',
+            actual: $result->explanation->cause,
         );
 
         $this->assertStringContainsString(
-            'No insight',
-            $result['evidence'][0],
+            needle: 'No insight',
+            haystack: $result->explanation->evidence[0],
         );
     }
 
@@ -167,26 +183,65 @@ class ExplainResponseActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertStringContainsString(
-            $expectedCause,
-            $result['likelyCause'],
+            needle: $expectedCause,
+            haystack: $result->explanation->cause,
         );
     }
 
-    /**
-     * @return array<string, array{int, mixed, string}>
-     */
-    public static function statusProvider(): array
+    public static function statusProvider(): Generator
     {
-        return [
-            'unauthenticated' => [401, [], 'not authenticated'],
-            'forbidden without a recorded check' => [403, [], 'not recorded'],
-            'not found without a message' => [404, [], 'No route matched, or a bound model was not found.'],
-            'not found with a message' => [404, ['message' => 'No query results'], 'Message: No query results'],
-            'method not allowed' => [405, [], 'does not accept this method'],
-            'csrf mismatch' => [419, [], 'CSRF'],
-            'validation without errors' => [422, [], 'Validation failed.'],
-            'throttled' => [429, [], 'throttled'],
-            'server error without an exception' => [500, [], 'no exception was recorded'],
+        yield 'unauthenticated' => [
+            'status' => 401,
+            'body' => [],
+            'expectedCause' => 'not authenticated',
+        ];
+
+        yield 'forbidden without a recorded check' => [
+            'status' => 403,
+            'body' => [],
+            'expectedCause' => 'not recorded',
+        ];
+
+        yield 'not found without a message' => [
+            'status' => 404,
+            'body' => [],
+            'expectedCause' => 'No route matched, or a bound model was not found.',
+        ];
+
+        yield 'not found with a message' => [
+            'status' => 404,
+            'body' => ['message' => 'No query results'],
+            'expectedCause' => 'Message: No query results',
+        ];
+
+        yield 'method not allowed' => [
+            'status' => 405,
+            'body' => [],
+            'expectedCause' => 'does not accept this method',
+        ];
+
+        yield 'csrf mismatch' => [
+            'status' => 419,
+            'body' => [],
+            'expectedCause' => 'CSRF',
+        ];
+
+        yield 'validation without errors' => [
+            'status' => 422,
+            'body' => [],
+            'expectedCause' => 'Validation failed.',
+        ];
+
+        yield 'throttled' => [
+            'status' => 429,
+            'body' => [],
+            'expectedCause' => 'throttled',
+        ];
+
+        yield 'server error without an exception' => [
+            'status' => 500,
+            'body' => [],
+            'expectedCause' => 'no exception was recorded',
         ];
     }
 
@@ -217,11 +272,20 @@ class ExplainResponseActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertContains('Log warning: Careful', $result['evidence']);
+        $this->assertContains(
+            needle: 'Log warning: Careful',
+            haystack: $result->explanation->evidence,
+        );
 
-        $this->assertContains('2 queries ran.', $result['evidence']);
+        $this->assertContains(
+            needle: '2 queries ran.',
+            haystack: $result->explanation->evidence,
+        );
 
-        $this->assertContains('Slowest query, 9.5 ms: select 2', $result['evidence']);
+        $this->assertContains(
+            needle: 'Slowest query, 9.5 ms: select 2',
+            haystack: $result->explanation->evidence,
+        );
     }
 
     public function test_it_reports_a_guest_in_a_denied_check(): void
@@ -245,8 +309,8 @@ class ExplainResponseActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertContains(
-            'Denied `view` for a guest.',
-            $result['evidence'],
+            needle: 'Denied `view` for a guest.',
+            haystack: $result->explanation->evidence,
         );
     }
 

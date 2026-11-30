@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use stdClass;
 use Sunchayn\Nimbus\Modules\Extractor\Actions\InferSchemaPropertyFromDatabaseColumnAction;
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\BooleanSchemaProperty;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\IntegerSchemaProperty;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\NumberSchemaProperty;
@@ -66,7 +66,7 @@ class InferSchemaPropertyFromDatabaseColumnActionFunctionalTest extends TestCase
     public function test_it_handles_edge_cases(
         string $class,
         string $column,
-        ?SchemaPropertyInterface $expectedType,
+        ?SchemaPropertyContract $expectedType,
         ?callable $setup = null
     ): void {
         // Arrange

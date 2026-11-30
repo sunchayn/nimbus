@@ -11,10 +11,10 @@ const ticks: TimelineTick[] = [
 ];
 
 const render = (row: TimelineRow, props: { ticks?: TimelineTick[] } = {}) =>
-    mount(InsightTimelineRow, { props: { row, ticks, ...props } });
+    mount(InsightTimelineRow, { props: { row: row, ticks: ticks, ...props } });
 
 const queryRow = (...queries: ReturnType<typeof makeQuery>[]) =>
-    timelineOf(makeInsight({ duration_ms: 100, queries })).rows;
+    timelineOf(makeInsight({ duration_ms: 100, queries: queries })).rows;
 
 const bar = (wrapper: ReturnType<typeof render>) =>
     wrapper.find('[data-testid="insight-waterfall-bar"]');

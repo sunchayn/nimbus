@@ -110,13 +110,13 @@ export const useScrollMasks = (options: UseScrollMasksOptions): UseScrollMasksRe
     };
 
     return {
-        scrollContainer,
-        showStartMask,
-        showEndMask,
-        savedScrollPosition,
+        scrollContainer: scrollContainer,
+        showStartMask: showStartMask,
+        showEndMask: showEndMask,
+        savedScrollPosition: savedScrollPosition,
         scrollThreshold: settings.SCROLL_THRESHOLD,
-        updateScrollMasks,
-        debouncedUpdateMasks,
-        scrollElementIntoView,
+        updateScrollMasks: updateScrollMasks,
+        debouncedUpdateMasks: debouncedUpdateMasks,
+        scrollElementIntoView: scrollElementIntoView,
     };
 };

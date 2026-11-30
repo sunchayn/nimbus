@@ -101,7 +101,7 @@ describe('useTabHorizontalScroll', () => {
             const composable = runComposable();
             const scrollTo = vi.fn();
             composable.scrollContainer.value = {
-                scrollTo,
+                scrollTo: scrollTo,
                 addEventListener: vi.fn(),
                 removeEventListener: vi.fn(),
             } as unknown as HTMLElement;
@@ -136,7 +136,7 @@ describe('useTabHorizontalScroll', () => {
             (wheelCall![2] as (event: unknown) => void)({
                 deltaX: 0,
                 deltaY: 40,
-                preventDefault,
+                preventDefault: preventDefault,
             });
 
             // Assert

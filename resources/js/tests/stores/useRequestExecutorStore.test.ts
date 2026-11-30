@@ -126,7 +126,7 @@ describe('useRequestExecutorStore', () => {
             // Assert
 
             expect(signRequestUrl).toHaveBeenCalled();
-            expect(executeRequest.mock.calls[0][0]).toBe(signed);
+            expect(executeRequest.mock.calls[0][0].request).toBe(signed);
         });
 
         it('does not sign a route that is not signed even when the option is on', async () => {
@@ -193,13 +193,11 @@ describe('useRequestExecutorStore', () => {
             const store = useRequestExecutorStore();
             let signal: AbortSignal | undefined;
 
-            executeRequest.mockImplementation(
-                (_request: PendingRequest, options: { signal: AbortSignal }) => {
-                    signal = options.signal;
+            executeRequest.mockImplementation((options: { signal: AbortSignal }) => {
+                signal = options.signal;
 
-                    return Promise.resolve(null);
-                },
-            );
+                return Promise.resolve(null);
+            });
 
             // Act
 
@@ -221,13 +219,11 @@ describe('useRequestExecutorStore', () => {
 
             tabsStore.activeTabId = 'tab-a';
 
-            executeRequest.mockImplementation(
-                (_request: PendingRequest, options: { signal: AbortSignal }) => {
-                    signal = options.signal;
+            executeRequest.mockImplementation((options: { signal: AbortSignal }) => {
+                signal = options.signal;
 
-                    return Promise.resolve(null);
-                },
-            );
+                return Promise.resolve(null);
+            });
 
             // Act
 

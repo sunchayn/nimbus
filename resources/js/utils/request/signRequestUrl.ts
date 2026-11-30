@@ -6,6 +6,7 @@ import {
 import axios from 'axios';
 
 interface SignRequestUrlOptions {
+    request: PendingRequest;
     apiUrl: string;
     appBasePath: string;
     resolve: ResolveEnvironmentVariables;
@@ -19,16 +20,17 @@ interface SignRequestUrlOptions {
  * already part of the endpoint so they are not added a second time.
  */
 export const signRequestUrl = async (
-    request: PendingRequest,
-    { apiUrl, appBasePath, resolve, signal }: SignRequestUrlOptions,
+    options: SignRequestUrlOptions,
 ): Promise<PendingRequest> => {
+    const { request, apiUrl, appBasePath, resolve, signal } = options;
+
     const url = buildUrlFromRequest(request, apiUrl, resolve);
 
     try {
         const response = await axios.post<{ url: string }>(
             appBasePath + '/api/magic/signed-url',
-            { method: request.method, url },
-            { signal },
+            { method: request.method, url: url },
+            { signal: signal },
         );
 
         const signed = new URL(response.data.url);

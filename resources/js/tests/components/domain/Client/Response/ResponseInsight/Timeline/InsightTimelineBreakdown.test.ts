@@ -5,7 +5,9 @@ import { makeInsight, makeQuery, resetOffsets, timelineOf } from '../helpers';
 
 const render = (...queries: ReturnType<typeof makeQuery>[]) =>
     mount(InsightTimelineBreakdown, {
-        props: { timeline: timelineOf(makeInsight({ duration_ms: 100, queries })) },
+        props: {
+            timeline: timelineOf(makeInsight({ duration_ms: 100, queries: queries })),
+        },
     });
 
 describe('InsightTimelineBreakdown', () => {

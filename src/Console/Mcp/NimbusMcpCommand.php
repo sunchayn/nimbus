@@ -8,8 +8,8 @@ use Illuminate\Console\Command;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Support\Facades\File;
 use Mcp\Server\Transport\StdioTransport;
+use Sunchayn\Nimbus\Mcp\Servers\NimbusMcpServer;
 use Sunchayn\Nimbus\Modules\Mcp\Enums\McpLevelEnum;
-use Sunchayn\Nimbus\Modules\Mcp\Server\NimbusMcpServer;
 use Sunchayn\Nimbus\Modules\Mcp\Services\McpLogger;
 
 class NimbusMcpCommand extends Command

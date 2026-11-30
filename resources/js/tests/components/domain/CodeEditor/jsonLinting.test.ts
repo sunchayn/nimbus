@@ -14,7 +14,7 @@ let view: EditorView | null = null;
 
 const lint = async (doc: string): Promise<string[]> => {
     view = new EditorView({
-        doc,
+        doc: doc,
         parent: document.body,
         extensions: jsonExtensions(false, schema),
     });

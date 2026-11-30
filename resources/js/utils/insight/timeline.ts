@@ -78,7 +78,7 @@ export const buildAxisTicks = (max: number): TimelineTick[] => {
         const percent = round((value / max) * 100, 1);
 
         if (percent <= 100 - END_TICK_CLEARANCE_PERCENT) {
-            ticks.push({ percent, label: formatMilliseconds(round(value, 4)) });
+            ticks.push({ percent: percent, label: formatMilliseconds(round(value, 4)) });
         }
     }
 
@@ -143,7 +143,14 @@ export const buildTimeline = (insight: Insight): Timeline | null => {
     const calls = insight.http.flatMap((call, index) =>
         call.offset_ms === null || call.duration_ms === null
             ? []
-            : [{ call, index, offset: call.offset_ms, ms: call.duration_ms }],
+            : [
+                  {
+                      call: call,
+                      index: index,
+                      offset: call.offset_ms,
+                      ms: call.duration_ms,
+                  },
+              ],
     );
 
     const lastEnd = Math.max(
@@ -178,7 +185,7 @@ export const buildTimeline = (insight: Insight): Timeline | null => {
     const rows: TimelineRow[] = [
         ...insight.queries.map((query, index): TimelineRow => ({
             kind: 'query',
-            index,
+            index: index,
             label: flattenSql(query.sql),
             title: query.sql,
             ms: query.time_ms,
@@ -188,10 +195,10 @@ export const buildTimeline = (insight: Insight): Timeline | null => {
         })),
         ...calls.map(({ call, index, offset, ms }): TimelineRow => ({
             kind: 'http',
-            index,
+            index: index,
             label: `${call.method} ${call.url}`,
             title: `${call.method} ${call.url}`,
-            ms,
+            ms: ms,
             ...place(offset, ms),
             isSlow: false,
             depth: 0,
@@ -221,8 +228,8 @@ export const buildTimeline = (insight: Insight): Timeline | null => {
     });
 
     return {
-        requestMs,
-        queriesMs,
+        requestMs: requestMs,
+        queriesMs: queriesMs,
         otherMs: Math.max(0, round(requestMs - queriesMs)),
         queriesPercent: round((queriesMs / requestMs) * 100, 1),
         rows: ordered,

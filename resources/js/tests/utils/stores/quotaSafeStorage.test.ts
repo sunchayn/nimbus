@@ -4,13 +4,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const warning = vi.hoisted(() => vi.fn());
 
 vi.mock('@/components/base/toast', () => ({
-    useAppToast: () => ({ warning }),
+    useAppToast: () => ({ warning: warning }),
 }));
 
 const tabs = (responses: Record<string, unknown>) =>
     JSON.stringify({
         activeTabId: 'a',
-        tabs: Object.entries(responses).map(([id, response]) => ({ id, response })),
+        tabs: Object.entries(responses).map(([id, response]) => ({
+            id: id,
+            response: response,
+        })),
     });
 
 /**
@@ -73,10 +76,10 @@ describe('quotaSafeStorage', () => {
 
     it('drops the oldest history when dropping tab responses is not enough', () => {
         const logs = Array.from({ length: 8 }, (_, id) => ({
-            id,
+            id: id,
             body: 'y'.repeat(100),
         }));
-        localStorage.setItem('nimbus:requestHistory', JSON.stringify({ logs }));
+        localStorage.setItem('nimbus:requestHistory', JSON.stringify({ logs: logs }));
         limitStorage(500);
 
         quotaSafeStorage.setItem('nimbus:tabs', tabs({ a: null }));

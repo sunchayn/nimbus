@@ -62,7 +62,7 @@ describe('useConfirmationAction', () => {
 
     it('should reset single state automatically after the specified duration', () => {
         const duration = 2000;
-        const { isConfirming, trigger } = useConfirmationAction({ duration });
+        const { isConfirming, trigger } = useConfirmationAction({ duration: duration });
         const callback = vi.fn();
 
         trigger(callback);

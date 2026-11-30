@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sunchayn\Nimbus\Modules\Schemas\ValueObjects;
 
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\Enums\SchemaPropertyType;
 
 /**
@@ -12,7 +12,7 @@ use Sunchayn\Nimbus\Modules\Schemas\Enums\SchemaPropertyType;
  *
  * Simple boolean type with no additional constraints.
  */
-class BooleanSchemaProperty implements SchemaPropertyInterface
+class BooleanSchemaProperty implements SchemaPropertyContract
 {
     public function __construct(
         private readonly string $name,

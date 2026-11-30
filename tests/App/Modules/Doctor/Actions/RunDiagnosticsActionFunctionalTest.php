@@ -35,8 +35,18 @@ class RunDiagnosticsActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            [DiagnosticStatusEnum::Ok],
-            array_values(array_unique(array_map(fn (DiagnosticCheckData $check): DiagnosticStatusEnum => $check->status, $checks), SORT_REGULAR)),
+            expected: [DiagnosticStatusEnum::Ok],
+            actual: array_values(array_unique(array_map(fn (DiagnosticCheckData $check): DiagnosticStatusEnum => $check->status, $checks), SORT_REGULAR)),
+        );
+
+        $this->assertCount(
+            expectedCount: 6,
+            haystack: $checks,
+        );
+
+        $this->assertSame(
+            expected: ['name' => 'Config', 'status' => 'ok', 'message' => 'The configuration values are valid.'],
+            actual: collect($checks)->firstWhere('name', 'Config')?->toArray(),
         );
     }
 
@@ -66,7 +76,10 @@ class RunDiagnosticsActionFunctionalTest extends TestCase
             ->values()
             ->all();
 
-        $this->assertSame(['App key', 'Guard'], $failed);
+        $this->assertSame(
+            expected: ['App key', 'Guard'],
+            actual: $failed,
+        );
     }
 
     public function test_it_reports_an_invalid_config(): void
@@ -88,7 +101,10 @@ class RunDiagnosticsActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertSame(DiagnosticStatusEnum::Failed, $checks[0]->status);
+        $this->assertSame(
+            expected: DiagnosticStatusEnum::Failed,
+            actual: $checks[0]->status,
+        );
     }
 
     public function test_it_reports_an_unreachable_base_url(): void
@@ -108,20 +124,30 @@ class RunDiagnosticsActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertSame(DiagnosticStatusEnum::Failed, $checks[5]->status);
-        $this->assertStringContainsString('Connection refused', $checks[5]->message);
+        $this->assertSame(
+            expected: DiagnosticStatusEnum::Failed,
+            actual: $checks[5]->status,
+        );
+
+        $this->assertStringContainsString(
+            needle: 'Connection refused',
+            haystack: $checks[5]->message,
+        );
     }
 
     public function test_it_reports_a_single_threaded_server(): void
     {
         // Arrange
 
-        $this->mock(SingleThreadedServerDetector::class)
-            ->makePartial()
-            ->shouldReceive('isRunningOnBuiltInServer')
-            ->andReturn(true);
+        $singleThreadedServerDetectorMock = $this->mock(SingleThreadedServerDetector::class)->makePartial();
 
         $action = resolve(RunDiagnosticsAction::class);
+
+        // Anticipate
+
+        $singleThreadedServerDetectorMock
+            ->shouldReceive('isRunningOnBuiltInServer')
+            ->andReturn(true);
 
         // Act
 
@@ -132,10 +158,25 @@ class RunDiagnosticsActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertSame(DiagnosticStatusEnum::Failed, $checks[4]->status);
-        $this->assertStringContainsString('nimbus.base_url', $checks[4]->message);
-        $this->assertStringContainsString(SingleThreadedServerDetector::GUIDE_URL, $checks[4]->message);
-        $this->assertSame(DiagnosticStatusEnum::Warning, $checks[5]->status);
+        $this->assertSame(
+            expected: DiagnosticStatusEnum::Failed,
+            actual: $checks[4]->status,
+        );
+
+        $this->assertStringContainsString(
+            needle: 'nimbus.base_url',
+            haystack: $checks[4]->message,
+        );
+
+        $this->assertStringContainsString(
+            needle: SingleThreadedServerDetector::GUIDE_URL,
+            haystack: $checks[4]->message,
+        );
+
+        $this->assertSame(
+            expected: DiagnosticStatusEnum::Warning,
+            actual: $checks[5]->status,
+        );
     }
 
     public function test_it_checks_the_snapshot_folder_when_enabled(): void
@@ -157,7 +198,14 @@ class RunDiagnosticsActionFunctionalTest extends TestCase
 
         // Assert
 
-        $this->assertSame(DiagnosticStatusEnum::Ok, $checks[1]->status);
-        $this->assertStringContainsString('is writable', $checks[1]->message);
+        $this->assertSame(
+            expected: DiagnosticStatusEnum::Ok,
+            actual: $checks[1]->status,
+        );
+
+        $this->assertStringContainsString(
+            needle: 'is writable',
+            haystack: $checks[1]->message,
+        );
     }
 }

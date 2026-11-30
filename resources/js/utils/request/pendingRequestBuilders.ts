@@ -104,7 +104,7 @@ export const createRequestFromShareableLinkPayload = (
             shortEndpoint: payload.endpoint,
         },
         isProcessing: false,
-        wasExecuted,
+        wasExecuted: wasExecuted,
         durationInMs: payload.response?.durationInMs ?? 0,
         transactionMode: false,
         sandbox: [],

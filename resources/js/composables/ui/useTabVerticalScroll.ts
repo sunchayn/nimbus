@@ -36,7 +36,7 @@ export const useTabVerticalScroll = (
         debouncedUpdateMasks,
         scrollElementIntoView,
     } = useScrollMasks({
-        config,
+        config: config,
         scrollProperty: 'top',
         computeMasks: (container, scrollThreshold) => {
             const { scrollTop, scrollHeight, clientHeight } = container;
@@ -148,12 +148,12 @@ export const useTabVerticalScroll = (
 
     return {
         // State
-        scrollContainer,
+        scrollContainer: scrollContainer,
         showTopMask: readonly(showStartMask),
         showBottomMask: readonly(showEndMask),
 
         // Actions
-        updateScrollMasks,
+        updateScrollMasks: updateScrollMasks,
         scrollTabIntoView: scrollElementIntoView,
     };
 };

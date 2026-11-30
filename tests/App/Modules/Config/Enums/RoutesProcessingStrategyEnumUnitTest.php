@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Sunchayn\Nimbus\Tests\App\Modules\Config\Enums;
 
 use Generator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 use Sunchayn\Nimbus\Modules\Config\Enums\RoutesProcessingStrategyEnum;
-use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(RoutesProcessingStrategyEnum::class)]
 class RoutesProcessingStrategyEnumUnitTest extends TestCase
@@ -16,7 +18,10 @@ class RoutesProcessingStrategyEnumUnitTest extends TestCase
     {
         // Act & Assert
 
-        $this->assertEquals($expected, RoutesProcessingStrategyEnum::tryFromAlias($input));
+        $this->assertEquals(
+            expected: $expected,
+            actual: RoutesProcessingStrategyEnum::tryFromAlias($input),
+        );
     }
 
     public static function strategyAliasProvider(): Generator

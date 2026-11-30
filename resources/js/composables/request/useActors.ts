@@ -100,5 +100,5 @@ export const useActors = (): UseActorsResult => {
         }
     };
 
-    return { actors, isLoading, hasFailed, search };
+    return { actors: actors, isLoading: isLoading, hasFailed: hasFailed, search: search };
 };

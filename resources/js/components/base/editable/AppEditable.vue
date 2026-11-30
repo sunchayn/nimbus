@@ -50,7 +50,7 @@ const focus = () => {
     }
 };
 
-defineExpose({ focus });
+defineExpose({ focus: focus });
 </script>
 
 <template>

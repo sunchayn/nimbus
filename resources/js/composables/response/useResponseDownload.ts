@@ -146,11 +146,11 @@ const useResponseDownload = (
     });
 
     return {
-        isResolvingShape,
-        resolvedShape,
-        isJsonResponse,
-        downloadRawResponse,
-        downloadResponseShape,
+        isResolvingShape: isResolvingShape,
+        resolvedShape: resolvedShape,
+        isJsonResponse: isJsonResponse,
+        downloadRawResponse: downloadRawResponse,
+        downloadResponseShape: downloadResponseShape,
     };
 };
 

@@ -10,7 +10,7 @@ use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\RequestFile;
 use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\WorkspaceScanResult;
 use Sunchayn\Nimbus\Modules\Workspace\Exceptions\WorkspaceException;
 use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\WorkspaceConfig;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryWorkspace;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryWorkspace;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(ScanWorkspaceAction::class)]
@@ -46,13 +46,13 @@ class ScanWorkspaceActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            [],
-            $workspace->entries->folderPaths()->all(),
+            expected: [],
+            actual: $workspace->entries->folderPaths()->all(),
         );
 
         $this->assertSame(
-            [],
-            $workspace->entries->requestFiles()->all(),
+            expected: [],
+            actual: $workspace->entries->requestFiles()->all(),
         );
 
         $this->assertFileDoesNotExist("{$this->workspacePath}/nimbus.json");
@@ -91,13 +91,13 @@ class ScanWorkspaceActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['users', 'users/admin', 'billing'],
-            $workspace->entries->folderPaths()->map(strval(...))->all(),
+            expected: ['users', 'users/admin', 'billing'],
+            actual: $workspace->entries->folderPaths()->map(strval(...))->all(),
         );
 
         $this->assertSame(
-            ['request-at-root', 'request-in-users'],
-            $this->requestIdsOf($workspace),
+            expected: ['request-at-root', 'request-in-users'],
+            actual: $this->requestIdsOf($workspace),
         );
     }
 
@@ -127,13 +127,13 @@ class ScanWorkspaceActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['delta', 'charlie', 'alpha', 'bravo'],
-            $workspace->entries->folderPaths()->map(strval(...))->all(),
+            expected: ['delta', 'charlie', 'alpha', 'bravo'],
+            actual: $workspace->entries->folderPaths()->map(strval(...))->all(),
         );
 
         $this->assertSame(
-            ['' => ['delta', 'charlie', 'alpha', 'bravo']],
-            $workspace->manifest->folders,
+            expected: ['' => ['delta', 'charlie', 'alpha', 'bravo']],
+            actual: $workspace->manifest->folders,
         );
     }
 
@@ -176,8 +176,8 @@ class ScanWorkspaceActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['request-mike', 'request-zeta', 'request-alpha'],
-            $this->requestIdsOf($workspace),
+            expected: ['request-mike', 'request-zeta', 'request-alpha'],
+            actual: $this->requestIdsOf($workspace),
         );
     }
 
@@ -204,8 +204,8 @@ class ScanWorkspaceActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['folders' => ['' => ['users']], 'requests' => []],
-            $this->readManifest(),
+            expected: ['folders' => ['' => ['users']], 'requests' => []],
+            actual: $this->readManifest(),
         );
     }
 
@@ -235,8 +235,8 @@ class ScanWorkspaceActionFunctionalTest extends TestCase
         clearstatcache();
 
         $this->assertSame(
-            $modified,
-            filemtime($manifestPath),
+            expected: $modified,
+            actual: filemtime($manifestPath),
         );
     }
 
@@ -257,8 +257,8 @@ class ScanWorkspaceActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['users'],
-            $workspace->entries->folderPaths()->map(strval(...))->all(),
+            expected: ['users'],
+            actual: $workspace->entries->folderPaths()->map(strval(...))->all(),
         );
     }
 
@@ -284,13 +284,13 @@ class ScanWorkspaceActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['2024', '0'],
-            $workspace->entries->folderPaths()->map(strval(...))->all(),
+            expected: ['2024', '0'],
+            actual: $workspace->entries->folderPaths()->map(strval(...))->all(),
         );
 
         $this->assertSame(
-            ['2024' => ['request-1234']],
-            $workspace->manifest->requests,
+            expected: ['2024' => ['request-1234']],
+            actual: $workspace->manifest->requests,
         );
     }
 
@@ -314,13 +314,13 @@ class ScanWorkspaceActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertCount(
-            1,
-            $workspace->entries->requestFiles(),
+            expectedCount: 1,
+            haystack: $workspace->entries->requestFiles(),
         );
 
         $this->assertSame(
-            [],
-            $workspace->entries->folderPaths()->all(),
+            expected: [],
+            actual: $workspace->entries->folderPaths()->all(),
         );
     }
 
@@ -344,13 +344,13 @@ class ScanWorkspaceActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['request-1234'],
-            $this->requestIdsOf($workspace),
+            expected: ['request-1234'],
+            actual: $this->requestIdsOf($workspace),
         );
 
         $this->assertSame(
-            [],
-            $workspace->entries->folderPaths()->all(),
+            expected: [],
+            actual: $workspace->entries->folderPaths()->all(),
         );
     }
 
@@ -380,8 +380,8 @@ class ScanWorkspaceActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['request-1234'],
-            $this->requestIdsOf($workspace),
+            expected: ['request-1234'],
+            actual: $this->requestIdsOf($workspace),
         );
     }
 
@@ -405,13 +405,13 @@ class ScanWorkspaceActionFunctionalTest extends TestCase
         $requestFile = $workspace->entries->findRequestOrFail('request-1234');
 
         $this->assertSame(
-            hash_file('xxh3', $requestFile->filepath),
-            $requestFile->hash,
+            expected: hash_file('xxh3', $requestFile->filepath),
+            actual: $requestFile->hash,
         );
 
         $this->assertSame(
-            'requests/create-user.request.json',
-            $requestFile->relativeFilepath,
+            expected: 'requests/create-user.request.json',
+            actual: $requestFile->relativeFilepath,
         );
     }
 
@@ -439,8 +439,8 @@ class ScanWorkspaceActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertCount(
-            1,
-            $workspace->entries->requestFiles(),
+            expectedCount: 1,
+            haystack: $workspace->entries->requestFiles(),
         );
 
         $this->assertFileDoesNotExist("{$this->workspacePath}/nimbus.json");
@@ -483,8 +483,8 @@ class ScanWorkspaceActionFunctionalTest extends TestCase
         unlink($outside);
 
         $this->assertSame(
-            ['request-1234'],
-            $this->requestIdsOf($workspace),
+            expected: ['request-1234'],
+            actual: $this->requestIdsOf($workspace),
         );
     }
 
@@ -521,13 +521,13 @@ class ScanWorkspaceActionFunctionalTest extends TestCase
         rmdir($outside);
 
         $this->assertSame(
-            ['request-1234'],
-            $this->requestIdsOf($workspace),
+            expected: ['request-1234'],
+            actual: $this->requestIdsOf($workspace),
         );
 
         $this->assertSame(
-            [],
-            $workspace->entries->folderPaths()->all(),
+            expected: [],
+            actual: $workspace->entries->folderPaths()->all(),
         );
     }
 
@@ -551,6 +551,10 @@ class ScanWorkspaceActionFunctionalTest extends TestCase
 
         $action->execute();
     }
+
+    /*
+     * Helpers.
+     */
 
     /**
      * @return list<string>

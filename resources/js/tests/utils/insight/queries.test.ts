@@ -3,9 +3,9 @@ import { fillBindings, flattenSql, groupQueries } from '@/utils/insight';
 import { describe, expect, it } from 'vitest';
 
 const query = (sql: string, time_ms = 1, bindings: unknown[] = []): InsightQuery => ({
-    sql,
-    bindings,
-    time_ms,
+    sql: sql,
+    bindings: bindings,
+    time_ms: time_ms,
     connection: 'sqlite',
     offset_ms: 0,
 });

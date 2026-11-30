@@ -53,7 +53,7 @@ export const useKeyValueParameters = <T extends ParameterContract>(
 
     const createParameterSkeleton = (id: number): ParameterContract => ({
         type: ParameterType.Text,
-        id,
+        id: id,
         key: '',
         value: '',
         enabled: true,
@@ -233,18 +233,18 @@ export const useKeyValueParameters = <T extends ParameterContract>(
 
     return {
         // State
-        parameters,
-        deletingAll,
-        areAllParametersDisabled,
+        parameters: parameters,
+        deletingAll: deletingAll,
+        areAllParametersDisabled: areAllParametersDisabled,
 
         // Actions
-        addNewEmptyParameter,
-        toggleAllParametersEnabledState,
-        triggerParameterDeletion,
-        deleteAllParameters,
+        addNewEmptyParameter: addNewEmptyParameter,
+        toggleAllParametersEnabledState: toggleAllParametersEnabledState,
+        triggerParameterDeletion: triggerParameterDeletion,
+        deleteAllParameters: deleteAllParameters,
 
         // Utilities
-        isParameterMarkedForDeletion,
-        clearAllDeletionStates,
+        isParameterMarkedForDeletion: isParameterMarkedForDeletion,
+        clearAllDeletionStates: clearAllDeletionStates,
     };
 };

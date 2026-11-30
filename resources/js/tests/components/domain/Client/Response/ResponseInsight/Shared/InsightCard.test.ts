@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 const render = (props: Record<string, unknown> = {}, body = 'Body') =>
     mount(InsightCard, {
-        props,
+        props: props,
         slots: {
             header: '<span data-testid="header">Header</span>',
             default: `<p data-testid="body">${body}</p>`,
@@ -59,7 +59,7 @@ describe('InsightCard', () => {
     it.each([[false], [true]])(
         'marks a highlighted card (collapsible %s)',
         collapsible => {
-            const wrapper = render({ collapsible, highlighted: true });
+            const wrapper = render({ collapsible: collapsible, highlighted: true });
 
             expect(wrapper.attributes('data-highlighted')).toBeDefined();
         },

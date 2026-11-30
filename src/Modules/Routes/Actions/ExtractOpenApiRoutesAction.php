@@ -12,7 +12,7 @@ use Illuminate\Support\Arr;
 use Sunchayn\Nimbus\Modules\Config\ActiveApplicationResolver;
 use Sunchayn\Nimbus\Modules\Routes\DataTransferObjects\ExtractedRoute;
 use Sunchayn\Nimbus\Modules\Routes\ValueObjects\Endpoint;
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\Enums\StringFormat;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\ArraySchemaProperty;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\BooleanSchemaProperty;
@@ -24,6 +24,8 @@ use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\StringSchemaProperty;
 
 /**
  * Parses an OpenAPI specification and extracts routes with their schemas.
+ *
+ * @final
  */
 class ExtractOpenApiRoutesAction
 {
@@ -155,7 +157,7 @@ class ExtractOpenApiRoutesAction
         string $propertyName,
         OpenApiSchema $openApiSchema,
         bool $isRequired,
-    ): SchemaPropertyInterface {
+    ): SchemaPropertyContract {
         return match ($openApiSchema->type) {
             'string' => $this->createStringProperty($propertyName, $openApiSchema, $isRequired),
             'integer' => $this->createIntegerProperty($propertyName, $openApiSchema, $isRequired),

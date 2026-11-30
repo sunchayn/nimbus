@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Sunchayn\Nimbus\Tests\App\Modules\Schemas\Enums;
 
 use Generator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 use Sunchayn\Nimbus\Modules\Schemas\Enums\StringFormat;
-use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(StringFormat::class)]
 class StringFormatUnitTest extends TestCase
@@ -20,7 +22,10 @@ class StringFormatUnitTest extends TestCase
 
         // Assert
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals(
+            expected: $expected,
+            actual: $result,
+        );
     }
 
     public static function ruleDataProvider(): Generator

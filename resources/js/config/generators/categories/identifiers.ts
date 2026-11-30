@@ -39,7 +39,7 @@ export const identifiers = defineCategory({
                 const max = context?.maxLength ?? Math.max(context?.minLength ?? 0, 10);
                 const min = context?.minLength ?? Math.min(10, max);
 
-                return faker.string.alphanumeric({ length: { min, max } });
+                return faker.string.alphanumeric({ length: { min: min, max: max } });
             },
             nameRules: [{ pattern: /^(code|token|key)$/i }],
         },

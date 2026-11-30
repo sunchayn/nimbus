@@ -15,7 +15,7 @@ for (const generator of getAllGenerators) {
     for (const rule of generator.nameRules ?? []) {
         nameRules.push({
             pattern: rule.pattern,
-            generator,
+            generator: generator,
             defaultParameters: rule.defaultParameters,
             returnsInteger: rule.returnsInteger ?? false,
         });

@@ -95,17 +95,17 @@ vi.mock(
 
 const createStringDump = (value: string): StringDump => ({
     type: DumpValueType.String,
-    value,
+    value: value,
 });
 
 const createNumberDump = (value: number): NumberDump => ({
     type: DumpValueType.Number,
-    value,
+    value: value,
 });
 
 const createConstDump = (value: boolean | null): ConstDump => ({
     type: DumpValueType.Constant,
-    value,
+    value: value,
 });
 
 const createClosureDump = (
@@ -115,7 +115,7 @@ const createClosureDump = (
 ): ClosureDump => ({
     type: DumpValueType.Closure,
     value: {
-        signature,
+        signature: signature,
         class: className,
         this: thisValue,
     },
@@ -131,7 +131,7 @@ const createObjectDump = (
     type: DumpValueType.Object,
     value: {
         class: className,
-        properties,
+        properties: properties,
         propertiesCount: Object.keys(properties).length,
     },
 });
@@ -142,9 +142,9 @@ const createArrayDump = (
 ): ArrayDump => ({
     type: DumpValueType.Array,
     value: {
-        items,
+        items: items,
         length: Object.keys(items).length,
-        numericallyIndexed,
+        numericallyIndexed: numericallyIndexed,
     },
 });
 
@@ -178,7 +178,7 @@ describe('SingleDumpRenderer', () => {
 
             const dump = createStringDump('test-string');
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -200,7 +200,7 @@ describe('SingleDumpRenderer', () => {
 
             const dump = createNumberDump(42);
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -222,7 +222,7 @@ describe('SingleDumpRenderer', () => {
 
             const dump = createConstDump(true);
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -248,7 +248,7 @@ describe('SingleDumpRenderer', () => {
                 'thisValue',
             );
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -268,7 +268,7 @@ describe('SingleDumpRenderer', () => {
 
             const dump = createStringDump('test');
             const wrapper = createWrapper({
-                props: { dump, keyName: 'myKey' },
+                props: { dump: dump, keyName: 'myKey' },
             });
 
             // Act
@@ -288,7 +288,7 @@ describe('SingleDumpRenderer', () => {
 
             const dump = { type: 'unknown-type' } as DumpValue;
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -308,7 +308,7 @@ describe('SingleDumpRenderer', () => {
 
             const dump = createObjectDump('MyClass', {});
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -328,7 +328,7 @@ describe('SingleDumpRenderer', () => {
 
             const dump = createArrayDump({});
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -351,7 +351,7 @@ describe('SingleDumpRenderer', () => {
                 prop2: { visibility: 'private', value: createNumberDump(42) },
             });
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -369,7 +369,7 @@ describe('SingleDumpRenderer', () => {
 
             const dump = createArrayDump({});
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -389,7 +389,7 @@ describe('SingleDumpRenderer', () => {
                 prop1: { visibility: 'public', value: createStringDump('value1') },
             });
             const wrapper = createWrapper({
-                props: { dump, depth: 0 },
+                props: { dump: dump, depth: 0 },
             });
 
             // Act
@@ -416,7 +416,7 @@ describe('SingleDumpRenderer', () => {
                 prop2: { visibility: 'private', value: createNumberDump(42) },
             });
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act
@@ -446,7 +446,7 @@ describe('SingleDumpRenderer', () => {
                 false,
             );
             const wrapper = createWrapper({
-                props: { dump },
+                props: { dump: dump },
             });
 
             // Act

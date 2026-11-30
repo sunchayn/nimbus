@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Sunchayn\Nimbus\Modules\Workspace\Actions\MoveWorkspaceRequestAction;
 use Sunchayn\Nimbus\Modules\Workspace\Exceptions\WorkspaceException;
 use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\FolderPath;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryWorkspace;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryWorkspace;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(MoveWorkspaceRequestAction::class)]
@@ -59,13 +59,13 @@ class MoveWorkspaceRequestActionFunctionalTest extends TestCase
         $this->assertFileExists("{$this->workspacePath}/requests/archive/old/create-user.request.json");
 
         $this->assertSame(
-            'request-1234',
-            $this->findRequest('request-1234')->savedRequest->id,
+            expected: 'request-1234',
+            actual: $this->findRequest('request-1234')->savedRequest->id,
         );
 
         $this->assertSame(
-            $moved->hash,
-            $this->findRequest('request-1234')->hash,
+            expected: $moved->hash,
+            actual: $this->findRequest('request-1234')->hash,
         );
     }
 
@@ -123,8 +123,8 @@ class MoveWorkspaceRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'Register user',
-            $moved->savedRequest->name,
+            expected: 'Register user',
+            actual: $moved->savedRequest->name,
         );
 
         $this->assertFileDoesNotExist("{$this->workspacePath}/requests/users/create-user.request.json");
@@ -192,8 +192,8 @@ class MoveWorkspaceRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['users' => ['request-1234']],
-            $this->readManifest()['requests'],
+            expected: ['users' => ['request-1234']],
+            actual: $this->readManifest()['requests'],
         );
     }
 
@@ -233,8 +233,8 @@ class MoveWorkspaceRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['' => ['request-aaaa', 'request-bbbb']],
-            $this->readManifest()['requests'],
+            expected: ['' => ['request-aaaa', 'request-bbbb']],
+            actual: $this->readManifest()['requests'],
         );
     }
 
@@ -282,8 +282,8 @@ class MoveWorkspaceRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['' => ['request-bbbb', 'request-cccc'], 'other' => ['request-aaaa']],
-            $this->readManifest()['requests'],
+            expected: ['' => ['request-bbbb', 'request-cccc'], 'other' => ['request-aaaa']],
+            actual: $this->readManifest()['requests'],
         );
     }
 
@@ -315,8 +315,8 @@ class MoveWorkspaceRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            409,
-            $exception->status,
+            expected: 409,
+            actual: $exception->status,
         );
 
         $this->assertFileExists("{$this->workspacePath}/requests/create-user.request.json");
@@ -372,10 +372,14 @@ class MoveWorkspaceRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            [true],
-            $scanSpy->lockedAtScan,
+            expected: [true],
+            actual: $scanSpy->lockedAtScan,
         );
     }
+
+    /*
+     * Generators.
+     */
 
     private function moveArguments(string $id, ?string $folder, ?string $name, ?string $hash): array
     {

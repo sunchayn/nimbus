@@ -7,7 +7,7 @@ namespace Sunchayn\Nimbus\Tests\App\Modules\Workspace\Actions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Sunchayn\Nimbus\Modules\Workspace\Actions\DeleteWorkspaceRequestAction;
 use Sunchayn\Nimbus\Modules\Workspace\Exceptions\WorkspaceException;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryWorkspace;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryWorkspace;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(DeleteWorkspaceRequestAction::class)]
@@ -49,8 +49,8 @@ class DeleteWorkspaceRequestActionFunctionalTest extends TestCase
         $this->assertFileDoesNotExist("{$this->workspacePath}/requests/create-user.request.json");
 
         $this->assertSame(
-            [],
-            $this->listRequestIds(),
+            expected: [],
+            actual: $this->listRequestIds(),
         );
     }
 
@@ -83,8 +83,8 @@ class DeleteWorkspaceRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['' => ['request-bbbb']],
-            $this->readManifest()['requests'],
+            expected: ['' => ['request-bbbb']],
+            actual: $this->readManifest()['requests'],
         );
     }
 
@@ -124,8 +124,8 @@ class DeleteWorkspaceRequestActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            [true],
-            $scanSpy->lockedAtScan,
+            expected: [true],
+            actual: $scanSpy->lockedAtScan,
         );
     }
 }

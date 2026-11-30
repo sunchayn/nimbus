@@ -132,6 +132,6 @@ export const useSharedStateRestoration = (): UseSharedStateRestorationResult => 
 
     return {
         // Actions
-        restoreSharedState,
+        restoreSharedState: restoreSharedState,
     };
 };

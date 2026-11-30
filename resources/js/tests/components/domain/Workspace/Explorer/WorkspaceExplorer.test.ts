@@ -30,12 +30,12 @@ const createWrapper = (
     vi.mocked(useWorkspaceStore().isFolderOpen).mockReturnValue(true);
 
     const wrapper = mount(WorkspaceExplorer, {
-        props,
+        props: props,
         global: { plugins: [pinia] },
         attachTo: document.body,
     });
 
-    return { wrapper, store: useWorkspaceStore() };
+    return { wrapper: wrapper, store: useWorkspaceStore() };
 };
 
 const openMenu = async (
@@ -181,7 +181,7 @@ describe('WorkspaceExplorer', () => {
 
         await wrapper
             .find('[data-testid="workspace-folder-toggle"]')
-            .trigger('drop', { dataTransfer });
+            .trigger('drop', { dataTransfer: dataTransfer });
 
         expect(store.move).toHaveBeenCalledWith('request-1234', {
             folder: 'users',
@@ -320,12 +320,12 @@ describe('WorkspaceExplorer', () => {
 
         const [first, second] = wrapper.findAll('[data-testid="workspace-item"]');
 
-        await first.trigger('dragstart', { dataTransfer });
-        await second.trigger('dragover', { dataTransfer });
+        await first.trigger('dragstart', { dataTransfer: dataTransfer });
+        await second.trigger('dragover', { dataTransfer: dataTransfer });
 
         expect(second.attributes('data-reorder')).toBe('after');
 
-        await second.trigger('drop', { dataTransfer });
+        await second.trigger('drop', { dataTransfer: dataTransfer });
 
         expect(store.reorderRequests).toHaveBeenCalledWith('', [
             'request-bbbb',
@@ -354,12 +354,12 @@ describe('WorkspaceExplorer', () => {
         const first = wrapper.find('[data-id="request-aaaa"]');
         const second = wrapper.find('[data-id="request-bbbb"]');
 
-        await first.trigger('dragstart', { dataTransfer });
-        await second.trigger('dragover', { dataTransfer });
+        await first.trigger('dragstart', { dataTransfer: dataTransfer });
+        await second.trigger('dragover', { dataTransfer: dataTransfer });
 
         expect(second.attributes('data-reorder')).toBe('after');
 
-        await second.trigger('drop', { dataTransfer });
+        await second.trigger('drop', { dataTransfer: dataTransfer });
 
         expect(store.reorderRequests).toHaveBeenCalledWith('users', [
             'request-bbbb',
@@ -387,14 +387,14 @@ describe('WorkspaceExplorer', () => {
         const first = wrapper.find('[data-id="request-aaaa"]');
         const second = wrapper.find('[data-id="request-bbbb"]');
 
-        await first.trigger('dragstart', { dataTransfer });
-        await second.trigger('dragover', { dataTransfer });
+        await first.trigger('dragstart', { dataTransfer: dataTransfer });
+        await second.trigger('dragover', { dataTransfer: dataTransfer });
 
         expect(second.find('[data-testid="workspace-drop-indicator"]').exists()).toBe(
             true,
         );
 
-        await second.trigger('drop', { dataTransfer });
+        await second.trigger('drop', { dataTransfer: dataTransfer });
 
         expect(store.moveBeside).toHaveBeenCalledWith(
             'request-aaaa',

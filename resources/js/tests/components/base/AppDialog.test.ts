@@ -10,7 +10,7 @@ import { nextTick } from 'vue';
 const mountDialog = (props = {}) =>
     mount(
         {
-            components: { AppDialog },
+            components: { AppDialog: AppDialog },
             props: ['open', 'title', 'description'],
             template: `
                 <AppDialog :open="open" :title="title" :description="description">
@@ -22,7 +22,7 @@ const mountDialog = (props = {}) =>
                 </AppDialog>
             `,
         },
-        { props, attachTo: document.body },
+        { props: props, attachTo: document.body },
     );
 
 describe('AppDialog', () => {

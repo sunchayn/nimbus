@@ -305,7 +305,9 @@ describe('contentTypeHeaderGenerator', () => {
             [RequestBodyTypeEnum.HTML, 'text/html'],
             [RequestBodyTypeEnum.XML, 'application/xml'],
         ])('uses the own MIME type for a %s body', (payloadType, mimeType) => {
-            expect(getMimeTypeForRequest({ ...base, payloadType })).toBe(mimeType);
+            expect(getMimeTypeForRequest({ ...base, payloadType: payloadType })).toBe(
+                mimeType,
+            );
         });
 
         it('uses the file type for a binary body', () => {

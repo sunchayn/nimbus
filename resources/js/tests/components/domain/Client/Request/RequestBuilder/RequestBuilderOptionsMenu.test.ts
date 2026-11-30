@@ -268,7 +268,7 @@ describe('RequestBuilderOptionsMenu', () => {
             const tabsStore = useTabsStore();
 
             tabsStore.tabs = [
-                { id: 'tab-1', request: {}, workspace },
+                { id: 'tab-1', request: {}, workspace: workspace },
             ] as unknown as typeof tabsStore.tabs;
             tabsStore.activeTabId = 'tab-1';
         };

@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use RuntimeException;
 use Sunchayn\Nimbus\Modules\Workspace\Actions\LockWorkspaceAction;
 use Sunchayn\Nimbus\Modules\Workspace\Services\WorkspaceLockFile;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryWorkspace;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryWorkspace;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(LockWorkspaceAction::class)]
@@ -44,8 +44,8 @@ class LockWorkspaceActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            [true],
-            $result,
+            expected: [true],
+            actual: $result,
         );
 
         $this->assertFalse($this->isWorkspaceLocked());
@@ -102,8 +102,8 @@ class LockWorkspaceActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['inner', true],
-            $result,
+            expected: ['inner', true],
+            actual: $result,
         );
 
         $this->assertFalse($this->isWorkspaceLocked());

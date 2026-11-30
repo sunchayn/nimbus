@@ -11,7 +11,7 @@ const routeWith = (metadata: RouteDefinition['metadata']): RouteDefinition => ({
     method: 'GET',
     shortEndpoint: 'products/{product}',
     schema: { shape: {}, extractionErrors: null },
-    metadata,
+    metadata: metadata,
 });
 
 describe('routeMetadata', () => {

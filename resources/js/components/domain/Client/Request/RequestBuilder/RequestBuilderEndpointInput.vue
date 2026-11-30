@@ -64,7 +64,7 @@ const { parameters, hasParameters } = useRouteParameterParsing(endpoint);
  */
 
 const { handleClick: autoSelectRouteVariableSegmentWhenApplicable } =
-    useRouteSegmentSelection({ endpoint });
+    useRouteSegmentSelection({ endpoint: endpoint });
 
 const executeCurrentRequest = async function () {
     if (!requestStore.pendingRequestData) {

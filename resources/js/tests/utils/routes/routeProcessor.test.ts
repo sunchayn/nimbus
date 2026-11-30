@@ -8,8 +8,8 @@ import { describe, expect, it } from 'vitest';
 
 const sourceRoute = (shortUri: string, methods = ['GET']): SourceRouteConfig => ({
     uri: `api/${shortUri}`,
-    shortUri,
-    methods,
+    shortUri: shortUri,
+    methods: methods,
     schema: {},
     extractionError: null,
     metadata: {},

@@ -37,8 +37,8 @@ export function defineCategory(definition: CategoryDefinition): GeneratorCategor
         description:
             generator.description ?? `Generate a random ${generator.name.toLowerCase()}`,
         icon: generator.icon ?? category.icon,
-        category,
+        category: category,
     }));
 
-    return { category, generators };
+    return { category: category, generators: generators };
 }

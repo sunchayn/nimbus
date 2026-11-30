@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Sunchayn\Nimbus\Modules\Workspace\Actions\DeleteWorkspaceFolderAction;
 use Sunchayn\Nimbus\Modules\Workspace\Exceptions\WorkspaceException;
 use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\FolderPath;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryWorkspace;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryWorkspace;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(DeleteWorkspaceFolderAction::class)]
@@ -56,8 +56,8 @@ class DeleteWorkspaceFolderActionFunctionalTest extends TestCase
         $this->assertDirectoryExists("{$this->workspacePath}/requests/other");
 
         $this->assertSame(
-            [],
-            $this->listRequestIds(),
+            expected: [],
+            actual: $this->listRequestIds(),
         );
     }
 
@@ -79,8 +79,8 @@ class DeleteWorkspaceFolderActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['' => ['other']],
-            $this->readManifest()['folders'],
+            expected: ['' => ['other']],
+            actual: $this->readManifest()['folders'],
         );
     }
 
@@ -110,13 +110,13 @@ class DeleteWorkspaceFolderActionFunctionalTest extends TestCase
         $manifest = $this->readManifest();
 
         $this->assertSame(
-            ['' => ['billing']],
-            $manifest['folders'],
+            expected: ['' => ['billing']],
+            actual: $manifest['folders'],
         );
 
         $this->assertSame(
-            [],
-            $manifest['requests'],
+            expected: [],
+            actual: $manifest['requests'],
         );
     }
 
@@ -203,8 +203,8 @@ class DeleteWorkspaceFolderActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            [true],
-            $scanSpy->lockedAtScan,
+            expected: [true],
+            actual: $scanSpy->lockedAtScan,
         );
     }
 }

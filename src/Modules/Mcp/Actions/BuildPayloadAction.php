@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sunchayn\Nimbus\Modules\Mcp\Actions;
 
 use Sunchayn\Nimbus\Modules\Magic\Actions\ReadLookupValuesAction;
+use Sunchayn\Nimbus\Modules\Mcp\DataTransferObjects\PayloadBuildResult;
 use Sunchayn\Nimbus\Modules\Mcp\Exceptions\McpToolException;
 use Sunchayn\Nimbus\Modules\Schemas\Services\SchemaPayloadBuilder;
 
@@ -21,7 +22,6 @@ class BuildPayloadAction
 
     /**
      * @param  array<string, mixed>  $overrides  Values to set, where a dotted key such as `user.name` reaches a nested field.
-     * @return array{route: string, mode: string, payload: array<string, mixed>, notes: list<string>}
      *
      * @throws McpToolException
      */
@@ -30,7 +30,7 @@ class BuildPayloadAction
         string $mode = 'valid',
         array $overrides = [],
         ?string $application = null,
-    ): array {
+    ): PayloadBuildResult {
         $this->assertKnownMode(mode: $mode);
 
         $extractedRoute = $this
@@ -53,11 +53,12 @@ class BuildPayloadAction
             lookupValues: $lookupValues,
         );
 
-        return [
-            'route' => $extractedRoute->id(),
-            'mode' => $mode,
-            ...$builtPayload,
-        ];
+        return new PayloadBuildResult(
+            route: $extractedRoute->id(),
+            mode: $mode,
+            payload: $builtPayload['payload'],
+            notes: $builtPayload['notes'],
+        );
     }
 
     /**

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use Sunchayn\Nimbus\Modules\Magic\Enums\NimbusHeaderEnum;
 use Sunchayn\Nimbus\Modules\Magic\Services\Insights\InsightsService;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
@@ -23,8 +24,6 @@ use Symfony\Component\Mime\Email;
  */
 class SandboxModeListener
 {
-    public const HEADER = 'X-Nimbus-Sandbox';
-
     public const OPTIONS = ['mail', 'notifications', 'queue', 'events'];
 
     public const MAILER = 'nimbus-sandbox';
@@ -35,7 +34,7 @@ class SandboxModeListener
 
     public function handle(RouteMatched $routeMatched): void
     {
-        $options = array_intersect(self::OPTIONS, array_map(trim(...), explode(',', (string) $routeMatched->request->header(self::HEADER))));
+        $options = array_intersect(self::OPTIONS, array_map(trim(...), explode(',', (string) $routeMatched->request->header(NimbusHeaderEnum::Sandbox->value))));
 
         if ($options === []) {
             return;

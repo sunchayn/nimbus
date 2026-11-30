@@ -19,6 +19,6 @@ export const withOccurrenceKeys = <T>(
 
         seen.set(content, occurrence + 1);
 
-        return { item, key: `${content}#${occurrence}` };
+        return { item: item, key: `${content}#${occurrence}` };
     });
 };

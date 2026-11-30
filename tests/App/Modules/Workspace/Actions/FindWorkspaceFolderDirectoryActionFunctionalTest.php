@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Sunchayn\Nimbus\Modules\Workspace\Actions\FindWorkspaceFolderDirectoryAction;
 use Sunchayn\Nimbus\Modules\Workspace\Exceptions\WorkspaceException;
 use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\FolderPath;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryWorkspace;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryWorkspace;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(FindWorkspaceFolderDirectoryAction::class)]
@@ -48,8 +48,8 @@ class FindWorkspaceFolderDirectoryActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            "{$this->workspacePath}/requests/users/admin",
-            $dirpath,
+            expected: "{$this->workspacePath}/requests/users/admin",
+            actual: $dirpath,
         );
     }
 
@@ -70,8 +70,8 @@ class FindWorkspaceFolderDirectoryActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            "{$this->workspacePath}/requests",
-            $dirpath,
+            expected: "{$this->workspacePath}/requests",
+            actual: $dirpath,
         );
     }
 

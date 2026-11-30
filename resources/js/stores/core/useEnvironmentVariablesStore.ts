@@ -223,7 +223,7 @@ export const useEnvironmentVariablesStore = defineStore(
 
         const renameEditing = (name: string) => {
             if (editingEnvironment.value.source === EnvironmentSource.Custom) {
-                updateCustom(editingEnvironment.value.id, { name });
+                updateCustom(editingEnvironment.value.id, { name: name });
             }
 
             completeRenaming();
@@ -252,11 +252,11 @@ export const useEnvironmentVariablesStore = defineStore(
             }
 
             if (target.source === EnvironmentSource.Custom) {
-                updateCustom(environmentId, { enabled });
+                updateCustom(environmentId, { enabled: enabled });
             } else {
                 overrides.value[environmentId] = {
                     ...overrides.value[environmentId],
-                    enabled,
+                    enabled: enabled,
                 };
             }
         };
@@ -402,41 +402,41 @@ export const useEnvironmentVariablesStore = defineStore(
 
         return {
             // State
-            customEnvironments,
-            overrides,
-            activeEnvironmentId,
-            editingEnvironmentId,
-            isRenamingEditingEnvironment,
-            nextVariableId,
-            collections,
-            activeCollectionId,
+            customEnvironments: customEnvironments,
+            overrides: overrides,
+            activeEnvironmentId: activeEnvironmentId,
+            editingEnvironmentId: editingEnvironmentId,
+            isRenamingEditingEnvironment: isRenamingEditingEnvironment,
+            nextVariableId: nextVariableId,
+            collections: collections,
+            activeCollectionId: activeCollectionId,
 
             // Getters
-            environments,
-            enabledEnvironments,
-            activeEnvironment,
-            editingEnvironment,
-            isCurrentHost,
-            baseUrl,
-            editableVariables,
-            variables,
-            variableNames,
+            environments: environments,
+            enabledEnvironments: enabledEnvironments,
+            activeEnvironment: activeEnvironment,
+            editingEnvironment: editingEnvironment,
+            isCurrentHost: isCurrentHost,
+            baseUrl: baseUrl,
+            editableVariables: editableVariables,
+            variables: variables,
+            variableNames: variableNames,
 
             // Actions
-            select,
-            edit,
-            addEnvironment,
-            removeEnvironment,
-            renameEditing,
-            setBaseUrl,
-            setEnabled,
-            updateVariables,
-            completeRenaming,
-            migrateLegacyCollections,
-            resolve,
-            createSendResolver,
-            check,
-            getSegments,
+            select: select,
+            edit: edit,
+            addEnvironment: addEnvironment,
+            removeEnvironment: removeEnvironment,
+            renameEditing: renameEditing,
+            setBaseUrl: setBaseUrl,
+            setEnabled: setEnabled,
+            updateVariables: updateVariables,
+            completeRenaming: completeRenaming,
+            migrateLegacyCollections: migrateLegacyCollections,
+            resolve: resolve,
+            createSendResolver: createSendResolver,
+            check: check,
+            getSegments: getSegments,
         };
     },
     {
@@ -504,10 +504,10 @@ function getStringSegments(
         }
 
         segments.push({
-            text,
+            text: text,
             isEnvVariable: true,
-            status,
-            resolvedValue,
+            status: status,
+            resolvedValue: resolvedValue,
         });
 
         lastIndex = index + match[0].length;

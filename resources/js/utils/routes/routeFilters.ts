@@ -54,7 +54,7 @@ export const filterFolders = (
             const children = filterFolders(folder.children, predicate);
 
             return routes.length > 0 || children.length > 0
-                ? { ...folder, routes, children }
+                ? { ...folder, routes: routes, children: children }
                 : null;
         })
         .filter((folder): folder is RoutesFolder => folder !== null);

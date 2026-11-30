@@ -49,9 +49,9 @@ export const makeQuery = (
     time_ms = 1,
     bindings: unknown[] = [],
 ): InsightQuery => ({
-    sql,
-    bindings,
-    time_ms,
+    sql: sql,
+    bindings: bindings,
+    time_ms: time_ms,
     connection: 'sqlite',
     offset_ms: nextOffset++,
 });
@@ -90,7 +90,7 @@ export const mixedQueries = (): InsightQuery[] => [
 /** Mounts the whole panel, for behavior that crosses tabs. */
 export const render = (insight: Insight): VueWrapper =>
     mount(ResponseInsight, {
-        props: { insight },
+        props: { insight: insight },
         attachTo: document.body,
         global: {
             stubs: { AppScrollArea: { template: '<div><slot /></div>' } },

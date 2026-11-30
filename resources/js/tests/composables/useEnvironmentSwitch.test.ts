@@ -10,11 +10,11 @@ const tabs = [
 ];
 
 vi.mock('@/components/base/toast', () => ({
-    useAppToast: () => ({ warning }),
+    useAppToast: () => ({ warning: warning }),
 }));
 
 vi.mock('@/stores/request/useTabsStore', () => ({
-    useTabsStore: () => ({ tabs }),
+    useTabsStore: () => ({ tabs: tabs }),
 }));
 
 vi.mock('@/stores/core/useEnvironmentVariablesStore', () => {

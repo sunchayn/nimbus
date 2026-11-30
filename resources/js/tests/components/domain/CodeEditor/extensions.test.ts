@@ -10,7 +10,7 @@ describe('jsonExtensions', () => {
 
         const doc = '{\n  "user_id": 7169,\n';
         const state = EditorState.create({
-            doc,
+            doc: doc,
             extensions: jsonExtensions(false, undefined),
         });
 

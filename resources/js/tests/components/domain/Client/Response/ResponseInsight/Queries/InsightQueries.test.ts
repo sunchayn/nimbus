@@ -9,11 +9,14 @@ const copy = vi.fn();
 
 vi.mock('@vueuse/core', async importOriginal => ({
     ...(await importOriginal<Record<string, unknown>>()),
-    useClipboard: () => ({ copy, copied: ref(false) }),
+    useClipboard: () => ({ copy: copy, copied: ref(false) }),
 }));
 
 const render = (queries: InsightQuery[], dropped?: number) =>
-    mount(InsightQueries, { props: { queries, dropped }, attachTo: document.body });
+    mount(InsightQueries, {
+        props: { queries: queries, dropped: dropped },
+        attachTo: document.body,
+    });
 
 const groupsOf = (wrapper: ReturnType<typeof render>) =>
     wrapper.findAll('[data-testid="insight-query-group"]');

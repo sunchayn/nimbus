@@ -62,7 +62,7 @@ const slowCount = computed(() => groups.value.filter(group => group.isSlow).leng
 // Active filters add up, so a group is shown when it matches any of them.
 const visibleGroups = computed(() =>
     groups.value
-        .map((group, index) => ({ group, index, key: keyOf(group) }))
+        .map((group, index) => ({ group: group, index: index, key: keyOf(group) }))
         .filter(
             ({ group }) =>
                 (!filters.nPlusOne && !filters.slow) ||

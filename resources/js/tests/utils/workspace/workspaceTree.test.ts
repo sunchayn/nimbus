@@ -7,13 +7,13 @@ import {
 import { describe, expect, it } from 'vitest';
 
 const summary = (id: string, folder: string): WorkspaceSummary => ({
-    id,
+    id: id,
     name: id,
     method: 'GET',
     endpoint: '/',
     route: null,
     file: `requests/${folder}/${id}.request.json`,
-    folder,
+    folder: folder,
     hash: 'hash',
 });
 

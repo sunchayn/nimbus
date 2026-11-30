@@ -6,7 +6,9 @@ namespace Sunchayn\Nimbus\Tests\App\Modules\Mcp\Actions;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use Sunchayn\Nimbus\Modules\Mcp\Actions\ListSavedRequestsAction;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryWorkspace;
+use Sunchayn\Nimbus\Modules\Mcp\DataTransferObjects\SavedRequestListResult;
+use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\RequestFile;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryWorkspace;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(ListSavedRequestsAction::class)]
@@ -46,22 +48,26 @@ class ListSavedRequestsActionFunctionalTest extends TestCase
 
         // Assert
 
+        $this->assertCount(
+            expectedCount: 1,
+            haystack: $result->requestFiles,
+        );
+
+        $requestFile = $result->requestFiles[0];
+
         $this->assertSame(
-            1,
-            $result['count'],
+            expected: 'request-1',
+            actual: $requestFile->savedRequest->id,
         );
 
         $this->assertSame(
-            [
-                'id' => 'request-1',
-                'name' => 'Create user',
-                'method' => 'POST',
-                'endpoint' => '{{base_url}}/api/users',
-                'route' => 'users.store',
-                'file' => 'requests/users/create-user.request.json',
-                'folder' => 'users',
-            ],
-            $result['requests'][0],
+            expected: 'requests/users/create-user.request.json',
+            actual: $requestFile->relativeFilepath,
+        );
+
+        $this->assertSame(
+            expected: 'users',
+            actual: (string) $requestFile->folder,
         );
     }
 
@@ -82,13 +88,13 @@ class ListSavedRequestsActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['users', 'users/admin', 'posts'],
-            $result['folders'],
+            expected: ['users', 'users/admin', 'posts'],
+            actual: array_map(strval(...), $result->folderPaths),
         );
 
         $this->assertSame(
-            0,
-            $result['count'],
+            expected: [],
+            actual: $result->requestFiles,
         );
     }
 
@@ -123,13 +129,13 @@ class ListSavedRequestsActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['request-1', 'request-2'],
-            array_column($result['requests'], 'id'),
+            expected: ['request-1', 'request-2'],
+            actual: $this->listIds($result),
         );
 
-        $this->assertSame(
-            2,
-            $result['count'],
+        $this->assertCount(
+            expectedCount: 2,
+            haystack: $result->requestFiles,
         );
     }
 
@@ -158,8 +164,8 @@ class ListSavedRequestsActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['request-1'],
-            array_column($result['requests'], 'id'),
+            expected: ['request-1'],
+            actual: $this->listIds($result),
         );
     }
 
@@ -182,13 +188,8 @@ class ListSavedRequestsActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            0,
-            $result['count'],
-        );
-
-        $this->assertSame(
-            [],
-            $result['requests'],
+            expected: [],
+            actual: $result->requestFiles,
         );
     }
 
@@ -202,6 +203,21 @@ class ListSavedRequestsActionFunctionalTest extends TestCase
             savedRequest: $this->savedRequest(id: $id, name: $name),
             hash: null,
             folder: $folder,
+        );
+    }
+
+    /*
+     * Helpers.
+     */
+
+    /**
+     * @return list<string>
+     */
+    private function listIds(SavedRequestListResult $savedRequestListResult): array
+    {
+        return array_map(
+            static fn (RequestFile $requestFile): string => $requestFile->savedRequest->id,
+            $savedRequestListResult->requestFiles,
         );
     }
 }

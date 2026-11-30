@@ -155,7 +155,7 @@ export const useRequestAuthorization = (): UseRequestAuthorizationResult => {
             return;
         }
 
-        requestStore.updateAuthorization({ ...currentAuth, guard });
+        requestStore.updateAuthorization({ ...currentAuth, guard: guard });
     };
 
     const updateCurrentAuthorizationAbilities = (abilities: string) => {
@@ -165,7 +165,7 @@ export const useRequestAuthorization = (): UseRequestAuthorizationResult => {
             return;
         }
 
-        requestStore.updateAuthorization({ ...currentAuth, abilities });
+        requestStore.updateAuthorization({ ...currentAuth, abilities: abilities });
     };
 
     /**
@@ -189,7 +189,7 @@ export const useRequestAuthorization = (): UseRequestAuthorizationResult => {
     return {
         // State
         authorization: readonly(authorization),
-        selectedType,
+        selectedType: selectedType,
 
         // Constants
         types: {
@@ -198,10 +198,10 @@ export const useRequestAuthorization = (): UseRequestAuthorizationResult => {
         },
 
         // Actions
-        updateAuthorizationType,
-        updateCurrentAuthorizationValue,
-        updateCurrentAuthorizationGuard,
-        updateCurrentAuthorizationAbilities,
-        saveAuthorizationToStore,
+        updateAuthorizationType: updateAuthorizationType,
+        updateCurrentAuthorizationValue: updateCurrentAuthorizationValue,
+        updateCurrentAuthorizationGuard: updateCurrentAuthorizationGuard,
+        updateCurrentAuthorizationAbilities: updateCurrentAuthorizationAbilities,
+        saveAuthorizationToStore: saveAuthorizationToStore,
     };
 };

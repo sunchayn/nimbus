@@ -23,5 +23,10 @@ export const useExplorerVisibility = (): {
         }
     };
 
-    return { isExplorerOpen, isExplorerDrawerOpen, isCompact, toggleExplorer };
+    return {
+        isExplorerOpen: isExplorerOpen,
+        isExplorerDrawerOpen: isExplorerDrawerOpen,
+        isCompact: isCompact,
+        toggleExplorer: toggleExplorer,
+    };
 };

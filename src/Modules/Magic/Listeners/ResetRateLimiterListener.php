@@ -7,15 +7,14 @@ namespace Sunchayn\Nimbus\Modules\Magic\Listeners;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Sunchayn\Nimbus\Modules\Magic\Enums\NimbusHeaderEnum;
 use Sunchayn\Nimbus\Modules\Magic\Middleware\ResettingThrottleRequests;
 
 class ResetRateLimiterListener
 {
-    public const HEADER = 'X-Nimbus-Reset-Limiter';
-
     public function handle(RouteMatched $routeMatched): void
     {
-        if ($routeMatched->request->header(self::HEADER) !== '1') {
+        if ($routeMatched->request->header(NimbusHeaderEnum::ResetRateLimiter->value) !== '1') {
             return;
         }
 

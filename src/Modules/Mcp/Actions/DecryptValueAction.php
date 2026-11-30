@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Sunchayn\Nimbus\Modules\Mcp\Actions;
 
-use Illuminate\Contracts\Encryption\DecryptException;
-use Illuminate\Contracts\Encryption\Encrypter;
-use Illuminate\Cookie\CookieValuePrefix;
+use Sunchayn\Nimbus\Modules\Magic\Toolbox\Actions\DecryptValueAction as DecryptToolboxValueAction;
+use Sunchayn\Nimbus\Modules\Magic\Toolbox\Exceptions\InvalidToolInputException;
+use Sunchayn\Nimbus\Modules\Mcp\DataTransferObjects\ValueDecryptionResult;
 use Sunchayn\Nimbus\Modules\Mcp\Exceptions\McpToolException;
 
 /** @final */
@@ -14,28 +14,24 @@ class DecryptValueAction
 {
     public const KINDS = ['cookie', 'payload'];
 
-    public function __construct(private readonly Encrypter $encrypter) {}
+    public function __construct(private readonly DecryptToolboxValueAction $decryptToolboxValueAction) {}
 
     /**
-     * @return array{kind: string, value: mixed}
-     *
      * @throws McpToolException
      */
-    public function execute(string $value, string $kind = 'cookie', ?string $name = null): array
+    public function execute(string $value, string $kind = 'cookie', ?string $name = null): ValueDecryptionResult
     {
         $this->assertKnownKind(kind: $kind);
 
-        $raw = $this->decrypt(value: $value);
-
         $decrypted = match ($kind) {
-            'cookie' => $this->readCookieValue(raw: $raw, name: $name),
-            default => $this->readPayloadValue(raw: $raw),
+            'cookie' => $this->decrypt(value: $value, cookieName: $name),
+            default => $this->readPayloadValue(value: $value),
         };
 
-        return [
-            'kind' => $kind,
-            'value' => $decrypted,
-        ];
+        return new ValueDecryptionResult(
+            kind: $kind,
+            value: $decrypted,
+        );
     }
 
     /**
@@ -56,41 +52,38 @@ class DecryptValueAction
     }
 
     /**
+     * Payloads are serialized by `encrypt()`, so classes are never rebuilt from them.
+     *
      * @throws McpToolException
      */
-    private function decrypt(string $value): string
+    private function readPayloadValue(string $value): mixed
     {
-        try {
-            $raw = $this->encrypter->decrypt($value, false);
-        } catch (DecryptException) {
-            throw McpToolException::becauseDecryptionFailed();
-        }
+        // Cleaning would alter a serialized payload, so we read it as it is.
+        $raw = $this->decrypt(value: $value, clean: false);
 
-        if (! is_string($raw)) {
-            throw McpToolException::becauseDecryptionFailed();
-        }
+        $payload = @unserialize($raw, ['allowed_classes' => false]);
 
-        return $raw;
-    }
-
-    private function readCookieValue(string $raw, ?string $name): string
-    {
-        if ($name === null) {
-            return $raw;
-        }
-
-        $prefix = CookieValuePrefix::create($name, $this->encrypter->getKey());
-
-        return str_starts_with($raw, $prefix) ? substr($raw, strlen($prefix)) : $raw;
+        return $payload === false && $raw !== serialize(false) ? $raw : $payload;
     }
 
     /**
-     * Payloads are serialized by `encrypt()`, so classes are never rebuilt from them.
+     * @throws McpToolException
      */
-    private function readPayloadValue(string $raw): mixed
-    {
-        $value = @unserialize($raw, ['allowed_classes' => false]);
+    private function decrypt(
+        string $value,
+        ?string $cookieName = null,
+        bool $clean = true,
+    ): string {
+        try {
+            $decrypted = $this->decryptToolboxValueAction->execute(
+                value: $value,
+                cookieName: $cookieName,
+                clean: $clean,
+            );
+        } catch (InvalidToolInputException) {
+            throw McpToolException::becauseDecryptionFailed();
+        }
 
-        return $value === false && $raw !== serialize(false) ? $raw : $value;
+        return $decrypted['value'];
     }
 }

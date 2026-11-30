@@ -75,19 +75,19 @@ export const useRequestsHistoryStore = defineStore(
 
         return {
             // State
-            logs,
-            maxLogs,
-            activeLogIndex,
+            logs: logs,
+            maxLogs: maxLogs,
+            activeLogIndex: activeLogIndex,
 
             // Getters
-            allLogs,
-            lastLog,
+            allLogs: allLogs,
+            lastLog: lastLog,
 
             // Actions
-            addLog,
-            togglePin,
-            clearLogs,
-            setActiveLog,
+            addLog: addLog,
+            togglePin: togglePin,
+            clearLogs: clearLogs,
+            setActiveLog: setActiveLog,
         };
     },
     {

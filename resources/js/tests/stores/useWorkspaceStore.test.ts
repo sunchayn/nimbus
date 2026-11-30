@@ -58,7 +58,7 @@ describe('useWorkspaceStore', () => {
         tabsStore.tabs = [tab];
         tabsStore.activeTabId = tab.id;
 
-        return { tabsStore, workspaceStore: useWorkspaceStore() };
+        return { tabsStore: tabsStore, workspaceStore: useWorkspaceStore() };
     };
 
     it('loads the listing', async () => {
@@ -112,12 +112,12 @@ describe('useWorkspaceStore', () => {
         const isSaved = await workspaceStore.save({ name: ' Create user ' });
 
         expect(isSaved).toBe(true);
-        expect(api.saveWorkspaceRequest).toHaveBeenCalledWith(
-            expect.any(String),
-            expect.objectContaining({ name: 'Create user', method: 'POST' }),
-            null,
-            undefined,
-        );
+        expect(api.saveWorkspaceRequest).toHaveBeenCalledWith({
+            id: expect.any(String),
+            payload: expect.objectContaining({ name: 'Create user', method: 'POST' }),
+            hash: null,
+            folder: undefined,
+        });
         expect(tabsStore.tabs[0].workspace).toMatchObject({
             name: 'Create user',
             hash: 'hash-1',
@@ -146,12 +146,12 @@ describe('useWorkspaceStore', () => {
 
         await workspaceStore.save();
 
-        expect(api.saveWorkspaceRequest).toHaveBeenCalledWith(
-            'request-1234',
-            expect.any(Object),
-            'hash-1',
-            undefined,
-        );
+        expect(api.saveWorkspaceRequest).toHaveBeenCalledWith({
+            id: 'request-1234',
+            payload: expect.any(Object),
+            hash: 'hash-1',
+            folder: undefined,
+        });
         expect(toast.success).toHaveBeenCalledWith('Request saved to workspace');
     });
 
@@ -176,12 +176,12 @@ describe('useWorkspaceStore', () => {
 
         await workspaceStore.save({ name: 'Copy', asNew: true });
 
-        expect(api.saveWorkspaceRequest).toHaveBeenCalledWith(
-            expect.not.stringMatching(/^request-1234$/),
-            expect.objectContaining({ name: 'Copy' }),
-            null,
-            undefined,
-        );
+        expect(api.saveWorkspaceRequest).toHaveBeenCalledWith({
+            id: expect.not.stringMatching(/^request-1234$/),
+            payload: expect.objectContaining({ name: 'Copy' }),
+            hash: null,
+            folder: undefined,
+        });
     });
 
     it('reports a failed save and keeps the tab unlinked', async () => {
@@ -274,7 +274,7 @@ describe('useWorkspaceStore folders', () => {
 
         vi.mocked(api.fetchWorkspace).mockResolvedValue(workspaceStore.listing);
 
-        return { tabsStore, workspaceStore };
+        return { tabsStore: tabsStore, workspaceStore: workspaceStore };
     };
 
     it('creates a folder and reloads the listing', async () => {
@@ -285,7 +285,7 @@ describe('useWorkspaceStore folders', () => {
         const isCreated = await workspaceStore.createFolder('Users');
 
         expect(isCreated).toBe(true);
-        expect(api.createWorkspaceFolder).toHaveBeenCalledWith('Users');
+        expect(api.createWorkspaceFolder).toHaveBeenCalledWith({ folder: 'Users' });
         expect(api.fetchWorkspace).toHaveBeenCalled();
     });
 
@@ -301,7 +301,7 @@ describe('useWorkspaceStore folders', () => {
 
         await workspaceStore.removeFolder('users');
 
-        expect(api.deleteWorkspaceFolder).toHaveBeenCalledWith('users');
+        expect(api.deleteWorkspaceFolder).toHaveBeenCalledWith({ folder: 'users' });
         expect(tabsStore.tabs[0].workspace).toBeUndefined();
         expect(toast.success).toHaveBeenCalledWith('Folder deleted');
     });
@@ -402,7 +402,7 @@ describe('useWorkspaceStore folders', () => {
         void workspaceStore.reorderFolders(['c', 'a']);
 
         expect(workspaceStore.listing?.folders).toEqual(['c', 'a', 'b']);
-        expect(api.reorderWorkspaceFolders).toHaveBeenCalledWith(['c', 'a']);
+        expect(api.reorderWorkspaceFolders).toHaveBeenCalledWith({ folders: ['c', 'a'] });
     });
 
     it('shows the new request order before the server answers', () => {
@@ -411,7 +411,7 @@ describe('useWorkspaceStore folders', () => {
         const { workspaceStore } = setup();
 
         const request = (id: string, folder: string) =>
-            ({ id, folder, name: id }) as never;
+            ({ id: id, folder: folder, name: id }) as never;
 
         workspaceStore.listing = {
             folders: ['users'],
@@ -425,7 +425,10 @@ describe('useWorkspaceStore folders', () => {
             'b',
             'a',
         ]);
-        expect(api.reorderWorkspaceRequests).toHaveBeenCalledWith('users', ['b']);
+        expect(api.reorderWorkspaceRequests).toHaveBeenCalledWith({
+            folder: 'users',
+            requests: ['b'],
+        });
     });
 
     it('shows a renamed folder with its folders and requests before the server answers', () => {
@@ -455,7 +458,10 @@ describe('useWorkspaceStore folders', () => {
             folder: 'people/admin',
             file: 'requests/people/admin/a.request.json',
         });
-        expect(api.renameWorkspaceFolder).toHaveBeenCalledWith('users', 'People');
+        expect(api.renameWorkspaceFolder).toHaveBeenCalledWith({
+            folder: 'users',
+            name: 'People',
+        });
     });
 
     it('reports a folder that could not be renamed', async () => {
@@ -488,11 +494,11 @@ describe('useWorkspaceStore folders', () => {
         });
 
         expect(isMoved).toBe(true);
-        expect(api.moveWorkspaceRequest).toHaveBeenCalledWith(
-            'request-1234',
-            { folder: 'users' },
-            'hash-1',
-        );
+        expect(api.moveWorkspaceRequest).toHaveBeenCalledWith({
+            id: 'request-1234',
+            changes: { folder: 'users' },
+            hash: 'hash-1',
+        });
         expect(tabsStore.tabs[0].workspace?.hash).toBe('hash-2');
     });
 
@@ -540,15 +546,15 @@ describe('useWorkspaceStore folders', () => {
 
         await workspaceStore.moveBeside('request-1234', 'request-5678', 'before');
 
-        expect(api.moveWorkspaceRequest).toHaveBeenCalledWith(
-            'request-1234',
-            { folder: 'users' },
-            'hash-1',
-        );
-        expect(api.reorderWorkspaceRequests).toHaveBeenCalledWith('users', [
-            'request-1234',
-            'request-5678',
-        ]);
+        expect(api.moveWorkspaceRequest).toHaveBeenCalledWith({
+            id: 'request-1234',
+            changes: { folder: 'users' },
+            hash: 'hash-1',
+        });
+        expect(api.reorderWorkspaceRequests).toHaveBeenCalledWith({
+            folder: 'users',
+            requests: ['request-1234', 'request-5678'],
+        });
         expect(api.fetchWorkspace).toHaveBeenCalledTimes(1);
     });
 
@@ -673,12 +679,12 @@ describe('useWorkspaceStore conflicts and migration', () => {
         tabsStore.tabs = [tab];
         tabsStore.activeTabId = tab.id;
 
-        return { tabsStore, workspaceStore: useWorkspaceStore() };
+        return { tabsStore: tabsStore, workspaceStore: useWorkspaceStore() };
     };
 
     const stored = (hash: string) => ({
         request: { id: 'request-1234', name: 'Create user' } as never,
-        hash,
+        hash: hash,
     });
 
     it('opens the conflict dialog when the file changed on disk', async () => {
@@ -706,12 +712,12 @@ describe('useWorkspaceStore conflicts and migration', () => {
         await workspaceStore.save();
         await workspaceStore.resolveConflict('overwrite');
 
-        expect(api.saveWorkspaceRequest).toHaveBeenLastCalledWith(
-            'request-1234',
-            expect.anything(),
-            'hash-2',
-            undefined,
-        );
+        expect(api.saveWorkspaceRequest).toHaveBeenLastCalledWith({
+            id: 'request-1234',
+            payload: expect.anything(),
+            hash: 'hash-2',
+            folder: undefined,
+        });
         expect(workspaceStore.isConflictOpen).toBe(false);
         expect(tabsStore.tabs[0].workspace?.hash).toBe('hash-3');
     });
@@ -728,12 +734,12 @@ describe('useWorkspaceStore conflicts and migration', () => {
         await workspaceStore.save();
         await workspaceStore.resolveConflict('overwrite');
 
-        expect(api.saveWorkspaceRequest).toHaveBeenLastCalledWith(
-            'request-1234',
-            expect.anything(),
-            null,
-            undefined,
-        );
+        expect(api.saveWorkspaceRequest).toHaveBeenLastCalledWith({
+            id: 'request-1234',
+            payload: expect.anything(),
+            hash: null,
+            folder: undefined,
+        });
     });
 
     it('reloads the file into the tab', async () => {

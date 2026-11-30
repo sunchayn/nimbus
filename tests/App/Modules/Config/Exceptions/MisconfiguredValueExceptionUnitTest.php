@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Sunchayn\Nimbus\Tests\App\Modules\Config\Exceptions;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 use Sunchayn\Nimbus\Modules\Config\Exceptions\MisconfiguredValueException;
 use Sunchayn\Nimbus\Modules\Relay\Services\Authorization\Contracts\SpecialAuthenticationInjectorContract;
-use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(MisconfiguredValueException::class)]
 class MisconfiguredValueExceptionUnitTest extends TestCase
@@ -19,11 +21,14 @@ class MisconfiguredValueExceptionUnitTest extends TestCase
         // Assert
 
         $this->assertEquals(
-            'The config value for `nimbus.auth.special.injector` MUST be a class string of type <'.SpecialAuthenticationInjectorContract::class.'>',
-            $exception->getMessage(),
+            expected: 'The config value for `nimbus.auth.special.injector` MUST be a class string of type <'.SpecialAuthenticationInjectorContract::class.'>',
+            actual: $exception->getMessage(),
         );
 
-        $this->assertEquals(MisconfiguredValueException::SPECIAL_AUTHENTICATION_INJECTOR, $exception->getCode());
+        $this->assertEquals(
+            expected: MisconfiguredValueException::SPECIAL_AUTHENTICATION_INJECTOR,
+            actual: $exception->getCode(),
+        );
     }
 
     public function test_because_of_missing_dependency(): void
@@ -39,11 +44,14 @@ class MisconfiguredValueExceptionUnitTest extends TestCase
         // Assert
 
         $this->assertEquals(
-            'The config value for `nimbus.auth.special.injector` is an injector that requires the following dependency <some/package>',
-            $exception->getMessage(),
+            expected: 'The config value for `nimbus.auth.special.injector` is an injector that requires the following dependency <some/package>',
+            actual: $exception->getMessage(),
         );
 
-        $this->assertEquals(MisconfiguredValueException::MISSING_DEPENDENCIES, $exception->getCode());
+        $this->assertEquals(
+            expected: MisconfiguredValueException::MISSING_DEPENDENCIES,
+            actual: $exception->getCode(),
+        );
     }
 
     public function test_because_environment_is_invalid(): void
@@ -55,11 +63,14 @@ class MisconfiguredValueExceptionUnitTest extends TestCase
         // Assert
 
         $this->assertEquals(
-            'The environment `staging` needs a name and an absolute http or https `base_url`.',
-            $exception->getMessage(),
+            expected: 'The environment `staging` needs a name and an absolute http or https `base_url`.',
+            actual: $exception->getMessage(),
         );
 
-        $this->assertEquals(MisconfiguredValueException::INVALID_ENVIRONMENT, $exception->getCode());
+        $this->assertEquals(
+            expected: MisconfiguredValueException::INVALID_ENVIRONMENT,
+            actual: $exception->getCode(),
+        );
     }
 
     public function test_because_of_invalid_guard_injector_combination(): void
@@ -75,11 +86,14 @@ class MisconfiguredValueExceptionUnitTest extends TestCase
         // Assert
 
         $this->assertEquals(
-            "The config value for `nimbus.auth.guard` doesn't work with the selected injector. Try using another guard.",
-            $exception->getMessage(),
+            expected: "The config value for `nimbus.auth.guard` doesn't work with the selected injector. Try using another guard.",
+            actual: $exception->getMessage(),
         );
 
-        $this->assertEquals(MisconfiguredValueException::INVALID_GUARD_INJECTOR_COMBINATION, $exception->getCode());
+        $this->assertEquals(
+            expected: MisconfiguredValueException::INVALID_GUARD_INJECTOR_COMBINATION,
+            actual: $exception->getCode(),
+        );
     }
 
     public function test_because_default_application_is_invalid(): void
@@ -95,11 +109,14 @@ class MisconfiguredValueExceptionUnitTest extends TestCase
         // Assert
 
         $this->assertEquals(
-            "The default application `missing-app` doesn't have a matching configuration.",
-            $exception->getMessage(),
+            expected: "The default application `missing-app` doesn't have a matching configuration.",
+            actual: $exception->getMessage(),
         );
 
-        $this->assertEquals(MisconfiguredValueException::INVALID_DEFAULT_APPLICATION, $exception->getCode());
+        $this->assertEquals(
+            expected: MisconfiguredValueException::INVALID_DEFAULT_APPLICATION,
+            actual: $exception->getCode(),
+        );
     }
 
     public function test_because_applications_are_not_defined(): void
@@ -111,11 +128,14 @@ class MisconfiguredValueExceptionUnitTest extends TestCase
         // Assert
 
         $this->assertEquals(
-            'There are no applications defined.',
-            $exception->getMessage(),
+            expected: 'There are no applications defined.',
+            actual: $exception->getMessage(),
         );
 
-        $this->assertEquals(MisconfiguredValueException::INVALID_APPLICATIONS, $exception->getCode());
+        $this->assertEquals(
+            expected: MisconfiguredValueException::INVALID_APPLICATIONS,
+            actual: $exception->getCode(),
+        );
     }
 
     public function test_because_route_processing_strategy_is_invalid_with_scalar(): void
@@ -127,11 +147,14 @@ class MisconfiguredValueExceptionUnitTest extends TestCase
         // Assert
 
         $this->assertEquals(
-            'The configured route processing strategy `invalid_strategy` is invalid.',
-            $exception->getMessage(),
+            expected: 'The configured route processing strategy `invalid_strategy` is invalid.',
+            actual: $exception->getMessage(),
         );
 
-        $this->assertEquals(MisconfiguredValueException::INVALID_ROUTE_PROCESSING_STRATEGY, $exception->getCode());
+        $this->assertEquals(
+            expected: MisconfiguredValueException::INVALID_ROUTE_PROCESSING_STRATEGY,
+            actual: $exception->getCode(),
+        );
     }
 
     public function test_because_route_processing_strategy_is_invalid_with_non_scalar(): void
@@ -143,10 +166,13 @@ class MisconfiguredValueExceptionUnitTest extends TestCase
         // Assert
 
         $this->assertEquals(
-            'The configured route processing strategy `array` is invalid.',
-            $exception->getMessage(),
+            expected: 'The configured route processing strategy `array` is invalid.',
+            actual: $exception->getMessage(),
         );
 
-        $this->assertEquals(MisconfiguredValueException::INVALID_ROUTE_PROCESSING_STRATEGY, $exception->getCode());
+        $this->assertEquals(
+            expected: MisconfiguredValueException::INVALID_ROUTE_PROCESSING_STRATEGY,
+            actual: $exception->getCode(),
+        );
     }
 }

@@ -51,7 +51,7 @@ export const useTabHorizontalScroll = (
         debouncedUpdateMasks,
         scrollElementIntoView,
     } = useScrollMasks({
-        config,
+        config: config,
         scrollProperty: 'left',
         computeMasks: (container, threshold) => {
             const bounds = getScrollBounds(container, threshold);
@@ -182,16 +182,16 @@ export const useTabHorizontalScroll = (
 
     return {
         // State
-        scrollContainer,
+        scrollContainer: scrollContainer,
         showLeftMask: readonly(showStartMask),
         showRightMask: readonly(showEndMask),
 
         // Computed
-        scrollBounds,
+        scrollBounds: scrollBounds,
 
         // Actions
-        updateScrollMasks,
+        updateScrollMasks: updateScrollMasks,
         scrollTabIntoView: scrollElementIntoView,
-        restoreScrollPosition,
+        restoreScrollPosition: restoreScrollPosition,
     };
 };

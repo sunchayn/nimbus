@@ -65,5 +65,5 @@ export const useThemePreference = (
         { immediate: true },
     );
 
-    return { isDark };
+    return { isDark: isDark };
 };

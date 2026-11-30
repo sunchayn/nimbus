@@ -33,7 +33,7 @@ describe('useResponseDownload', () => {
         return {
             request: {
                 method: 'GET',
-                endpoint,
+                endpoint: endpoint,
                 headers: [],
                 queryParameters: [],
                 payloadType: 'json',
@@ -42,7 +42,7 @@ describe('useResponseDownload', () => {
                 status: 'success',
                 statusCode: 200,
                 statusText: 'OK',
-                body,
+                body: body,
                 sizeInBytes: 12,
                 headers: [{ key: 'Content-Type', value: contentType }],
                 cookies: [],

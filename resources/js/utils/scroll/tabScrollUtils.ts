@@ -61,11 +61,11 @@ export const getElementVisibility = (
     const isCutOffRight = elementRight > visibleAreaRight;
 
     return {
-        isFullyVisible,
-        isCutOffLeft,
-        isCutOffRight,
-        visibleAreaLeft,
-        visibleAreaRight,
+        isFullyVisible: isFullyVisible,
+        isCutOffLeft: isCutOffLeft,
+        isCutOffRight: isCutOffRight,
+        visibleAreaLeft: visibleAreaLeft,
+        visibleAreaRight: visibleAreaRight,
     };
 };
 
@@ -100,13 +100,13 @@ function calculateElementAndVisibleArea(
     const visibleAreaRight = currentScrollLeft + containerWidth - maskWidth;
 
     return {
-        elementOffsetLeft,
-        elementWidth,
-        elementRight,
-        visibleAreaLeft,
-        visibleAreaRight,
-        containerWidth,
-        currentScrollLeft,
+        elementOffsetLeft: elementOffsetLeft,
+        elementWidth: elementWidth,
+        elementRight: elementRight,
+        visibleAreaLeft: visibleAreaLeft,
+        visibleAreaRight: visibleAreaRight,
+        containerWidth: containerWidth,
+        currentScrollLeft: currentScrollLeft,
     };
 }
 

@@ -338,7 +338,7 @@ describe('useEnvironmentVariablesStore', () => {
                         id: 1,
                         type: ParameterType.Text,
                         key: 'v',
-                        value,
+                        value: value,
                         enabled: true,
                     },
                 ]);

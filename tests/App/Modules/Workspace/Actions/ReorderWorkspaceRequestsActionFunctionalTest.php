@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Sunchayn\Nimbus\Modules\Workspace\Actions\ReorderWorkspaceRequestsAction;
 use Sunchayn\Nimbus\Modules\Workspace\Exceptions\WorkspaceException;
 use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\FolderPath;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryWorkspace;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryWorkspace;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(ReorderWorkspaceRequestsAction::class)]
@@ -76,13 +76,13 @@ class ReorderWorkspaceRequestsActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['c', 'a', 'b'],
-            $this->listRequestIds(),
+            expected: ['c', 'a', 'b'],
+            actual: $this->listRequestIds(),
         );
 
         $this->assertSame(
-            ['users' => ['c', 'a', 'b']],
-            $this->readManifest()['requests'],
+            expected: ['users' => ['c', 'a', 'b']],
+            actual: $this->readManifest()['requests'],
         );
     }
 
@@ -120,8 +120,8 @@ class ReorderWorkspaceRequestsActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['b', 'a'],
-            $this->listRequestIds(),
+            expected: ['b', 'a'],
+            actual: $this->listRequestIds(),
         );
     }
 
@@ -160,8 +160,8 @@ class ReorderWorkspaceRequestsActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['' => ['b'], 'users' => ['a']],
-            $this->readManifest()['requests'],
+            expected: ['' => ['b'], 'users' => ['a']],
+            actual: $this->readManifest()['requests'],
         );
     }
 
@@ -211,10 +211,14 @@ class ReorderWorkspaceRequestsActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            [true],
-            $scanSpy->lockedAtScan,
+            expected: [true],
+            actual: $scanSpy->lockedAtScan,
         );
     }
+
+    /*
+     * Generators.
+     */
 
     /**
      * @param  list<string>  $ids

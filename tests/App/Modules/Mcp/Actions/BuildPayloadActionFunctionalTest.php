@@ -44,17 +44,27 @@ class BuildPayloadActionFunctionalTest extends TestCase
 
         $this->assertSame(
             'POST api/users',
-            $built['route'],
+            $built->route,
+        );
+
+        $this->assertSame(
+            'valid',
+            $built->mode,
+        );
+
+        $this->assertSame(
+            [],
+            $built->notes,
         );
 
         $this->assertSame(
             'Jane Doe',
-            $built['payload']['name'],
+            $built->payload['name'],
         );
 
         $this->assertArrayHasKey(
             'email',
-            $built['payload'],
+            $built->payload,
         );
     }
 
@@ -137,7 +147,7 @@ class BuildPayloadActionFunctionalTest extends TestCase
 
         $this->assertSame(
             42,
-            $built['payload']['author_id'],
+            $built->payload['author_id'],
         );
 
         $lookupValuesMock

@@ -142,5 +142,11 @@ export const useVariableSuggestions = (
         input?.removeEventListener('blur', close);
     });
 
-    return { isOpen, items, activeIndex, position, select };
+    return {
+        isOpen: isOpen,
+        items: items,
+        activeIndex: activeIndex,
+        position: position,
+        select: select,
+    };
 };

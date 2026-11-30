@@ -7,7 +7,7 @@ namespace Sunchayn\Nimbus\Tests\App\Modules\Workspace\Actions;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Sunchayn\Nimbus\Modules\Workspace\Actions\ReadWorkspaceFileAction;
-use Sunchayn\Nimbus\Tests\Concerns\UsesTemporaryWorkspace;
+use Sunchayn\Nimbus\Tests\Support\Concerns\UsesTemporaryWorkspace;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(ReadWorkspaceFileAction::class)]
@@ -47,8 +47,8 @@ class ReadWorkspaceFileActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'hello',
-            $contents,
+            expected: 'hello',
+            actual: $contents,
         );
     }
 
@@ -144,8 +144,8 @@ class ReadWorkspaceFileActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            1_048_576,
-            strlen((string) $contents),
+            expected: 1_048_576,
+            actual: strlen((string) $contents),
         );
     }
 
@@ -168,6 +168,10 @@ class ReadWorkspaceFileActionFunctionalTest extends TestCase
 
         $this->assertNull($contents);
     }
+
+    /*
+     * Generators.
+     */
 
     private function makeFile(string $name, string $contents): string
     {

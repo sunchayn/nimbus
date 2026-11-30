@@ -21,7 +21,7 @@ use Sunchayn\Nimbus\Modules\Ast\Queries\ClassQuery;
 use Sunchayn\Nimbus\Modules\Ast\Queries\MethodQuery;
 use Sunchayn\Nimbus\Modules\Extractor\Actions\InferSchemaFromResourceAstAction;
 use Sunchayn\Nimbus\Modules\Extractor\Services\Response\Contracts\ResponseSchemaStrategyContract;
-use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyInterface;
+use Sunchayn\Nimbus\Modules\Schemas\Contracts\SchemaPropertyContract;
 use Sunchayn\Nimbus\Modules\Schemas\Enums\StringFormat;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\ArraySchemaProperty;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\BooleanSchemaProperty;
@@ -219,7 +219,7 @@ class PaginatedResourceCollectionStrategy implements ResponseSchemaStrategyContr
     }
 
     /**
-     * @return SchemaPropertyInterface[]
+     * @return SchemaPropertyContract[]
      */
     private function metaProperties(string $paginator): array
     {
