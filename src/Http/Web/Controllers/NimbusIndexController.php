@@ -20,7 +20,6 @@ class NimbusIndexController
 
     public function __invoke(
         RoutesProcessorContract $routesProcessorContract,
-        Actions\IgnoreRouteErrorAction $ignoreRouteErrorAction,
         Actions\BuildGlobalHeadersAction $buildGlobalHeadersAction,
         Actions\BuildCurrentUserAction $buildCurrentUserAction,
         Actions\DisableThirdPartyUiAction $disableThirdPartyUiAction,
@@ -33,8 +32,6 @@ class NimbusIndexController
         $incomingShareableLinkPayload = $this->processShareableLink($shareableLinkProcessorService, $activeApplicationResolver);
 
         $this->handleApplicationSwitch();
-
-        $this->handleIgnoreRouteError($ignoreRouteErrorAction);
 
         $this->configureVite();
 
@@ -112,18 +109,5 @@ class NimbusIndexController
     {
         Vite::useBuildDirectory('vendor/nimbus');
         Vite::useHotFile(dirname(__DIR__, 4).'/resources/dist/hot');
-    }
-
-    private function handleIgnoreRouteError(Actions\IgnoreRouteErrorAction $ignoreRouteErrorAction): void
-    {
-        $ignoreData = request()->input('ignore');
-
-        if ($ignoreData === null) {
-            return;
-        }
-
-        $ignoreRouteErrorAction->execute(ignoreData: $ignoreData);
-
-        abort(redirect()->to(request()->url()));
     }
 }

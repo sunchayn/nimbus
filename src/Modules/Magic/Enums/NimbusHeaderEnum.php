@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Sunchayn\Nimbus\Modules\Magic\Enums;
 
 /**
- * The Nimbus control headers exchanged with the target application on a relayed request.
+ * The Nimbus control headers.
+ * Most are exchanged with the target application on a relayed request.
+ * The `Client` header is sent by a caller of the Nimbus API routes.
  */
 enum NimbusHeaderEnum: string
 {
@@ -18,4 +20,6 @@ enum NimbusHeaderEnum: string
     case Sandbox = 'X-Nimbus-Sandbox';
 
     case TransactionSkipped = 'X-Nimbus-Transaction-Skipped';
+
+    case Client = 'X-Nimbus-Client';
 }

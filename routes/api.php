@@ -9,6 +9,7 @@ use Sunchayn\Nimbus\Http\Api\Magic\Controllers\LookupValuesController;
 use Sunchayn\Nimbus\Http\Api\Magic\Controllers\SignedUrlController;
 use Sunchayn\Nimbus\Http\Api\Relay\Controllers\NimbusRelayController;
 use Sunchayn\Nimbus\Http\Api\Responses\Controllers\ResponseShapeController;
+use Sunchayn\Nimbus\Http\Api\Routes\Controllers\IgnoreRouteController;
 use Sunchayn\Nimbus\Http\Api\Routes\Controllers\RoutesController;
 use Sunchayn\Nimbus\Http\Api\Toolbox\Controllers\ToolboxController;
 use Sunchayn\Nimbus\Http\Api\Workspace\Controllers\CreateWorkspaceFolderController;
@@ -21,17 +22,22 @@ use Sunchayn\Nimbus\Http\Api\Workspace\Controllers\ReorderWorkspaceFoldersContro
 use Sunchayn\Nimbus\Http\Api\Workspace\Controllers\ReorderWorkspaceRequestsController;
 use Sunchayn\Nimbus\Http\Api\Workspace\Controllers\SaveWorkspaceRequestController;
 use Sunchayn\Nimbus\Http\Api\Workspace\Controllers\ShowWorkspaceRequestController;
+use Sunchayn\Nimbus\Http\Middleware\RejectCrossSiteRequests;
 
 Route::group(
     [
         'domain' => config('nimbus.domain'),
         'prefix' => config('nimbus.prefix').'/api',
+        'middleware' => RejectCrossSiteRequests::class,
     ],
     function () {
         // The web group decrypts the active application cookie, as the index page does.
         Route::get('/routes', RoutesController::class)
             ->middleware('web')
             ->name('nimbus.api.routes');
+
+        Route::post('/routes/ignore', IgnoreRouteController::class)
+            ->name('nimbus.api.routes.ignore');
 
         Route::get('/actors', ListActorsController::class)
             ->middleware('web')

@@ -5,6 +5,7 @@
  */
 import { AppButton } from '@/components/base/button';
 import { type RouteExtractorException } from '@/interfaces/routes';
+import axios from 'axios';
 import { shallowRef } from 'vue';
 import ErrorCardHeader from './RouteExtractor/ErrorCardHeader.vue';
 import RouteInformationSection from './RouteExtractor/RouteInformationSection.vue';
@@ -39,7 +40,7 @@ const handleRetry = () => {
     window.location.reload();
 };
 
-const handleIgnoreEndpoint = () => {
+const handleIgnoreEndpoint = async () => {
     if (isIgnoring.value) {
         return;
     }
@@ -49,9 +50,18 @@ const handleIgnoreEndpoint = () => {
     }
 
     isIgnoring.value = true;
-    const currentUrl = new URL(window.location.href);
-    currentUrl.searchParams.set('ignore', props.error.ignoreData);
-    window.location.href = currentUrl.toString();
+
+    try {
+        await axios.post(`${window.Nimbus?.basePath ?? ''}/api/routes/ignore`, {
+            ignore: props.error.ignoreData,
+        });
+
+        window.location.reload();
+    } catch (error) {
+        console.error('Failed to ignore the route:', error);
+
+        isIgnoring.value = false;
+    }
 };
 </script>
 

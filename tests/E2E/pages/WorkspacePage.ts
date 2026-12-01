@@ -114,12 +114,16 @@ export class WorkspacePage {
      * Direct API access, used to arrange and clean up the files on disk.
      */
 
+    private static readonly API_HEADERS = { 'X-Nimbus-Client': 'web' };
+
     private url(path = ''): string {
         return `/demo/api/workspace${path}`;
     }
 
     async list(): Promise<Listing> {
-        const response = await this.page.request.get(this.url());
+        const response = await this.page.request.get(this.url(), {
+            headers: WorkspacePage.API_HEADERS,
+        });
 
         return response.json();
     }
@@ -129,7 +133,9 @@ export class WorkspacePage {
     }
 
     async fetchStored(id: string) {
-        const response = await this.page.request.get(this.url(`/requests/${id}`));
+        const response = await this.page.request.get(this.url(`/requests/${id}`), {
+            headers: WorkspacePage.API_HEADERS,
+        });
 
         return (await response.json()) as {
             request: Record<string, unknown> & { headers: unknown[] };
@@ -143,6 +149,7 @@ export class WorkspacePage {
     async changeOnDisk(id: string, changes: Record<string, unknown>) {
         const stored = await this.fetchStored(id);
         const response = await this.page.request.put(this.url(`/requests/${id}`), {
+            headers: WorkspacePage.API_HEADERS,
             data: { ...stored.request, ...changes, hash: stored.hash },
         });
 
@@ -162,7 +169,9 @@ export class WorkspacePage {
                 request.folder.startsWith(prefix) ||
                 extraNames.includes(request.name)
             ) {
-                await this.page.request.delete(this.url(`/requests/${request.id}`));
+                await this.page.request.delete(this.url(`/requests/${request.id}`), {
+                    headers: WorkspacePage.API_HEADERS,
+                });
             }
         }
 
@@ -171,7 +180,10 @@ export class WorkspacePage {
             .sort((a, b) => b.length - a.length);
 
         for (const folder of folders) {
-            await this.page.request.delete(this.url('/folders'), { data: { folder } });
+            await this.page.request.delete(this.url('/folders'), {
+                headers: WorkspacePage.API_HEADERS,
+                data: { folder },
+            });
         }
     }
 }

@@ -22,6 +22,10 @@ The SPA never calls the target API directly. It posts the request to the relay e
     <FlowStep title="Back to the SPA" code="RelayResponseResource" />
 </Flow>
 
+## Protecting the API routes
+
+The relay can run a request as any user, so a page on another origin must not be able to call it through the browser of the developer. Every route in `routes/api.php` runs the `RejectCrossSiteRequests` middleware. It answers 403 when the `Sec-Fetch-Site` header is `cross-site`, when the `Origin` header does not match the request host, or when the `X-Nimbus-Client` header is missing. A browser does not let a cross-origin form add that header, so the SPA sends `X-Nimbus-Client: web` on every call. A script that calls these routes with `curl` must send the header too. The name lives in `NimbusHeaderEnum::Client`.
+
 ## Why two servers locally
 
 The relay calls the target with HTTP. The PHP built-in server handles one request at a time, so a relay to itself waits forever. The controller detects this and tells the user to set a second `base_url`. The workbench runs on ports 8000 and 8001 for the same reason. See [local setup](/contributing/local-setup).

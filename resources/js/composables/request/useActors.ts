@@ -1,3 +1,4 @@
+import { httpClientConfig } from '@/config';
 import { shallowRef, type ShallowRef } from 'vue';
 
 export interface Actor {
@@ -67,6 +68,8 @@ export const useActors = (): UseActorsResult => {
                     headers: {
                         Accept: 'application/json',
                         'X-Requested-With': 'XMLHttpRequest',
+                        [httpClientConfig.CLIENT_HEADER]:
+                            httpClientConfig.CLIENT_HEADER_VALUE,
                     },
                     credentials: 'same-origin',
                 },

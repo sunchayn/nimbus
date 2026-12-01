@@ -20,6 +20,12 @@ window.axios = axios;
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 window.axios.defaults.withCredentials = true;
 
+/*
+ * The Nimbus API refuses calls without the client header.
+ */
+window.axios.defaults.headers.common[httpClientConfig.CLIENT_HEADER] =
+    httpClientConfig.CLIENT_HEADER_VALUE;
+
 type AxiosExtendedConfig = InternalAxiosRequestConfig & {
     startedAt: DOMHighResTimeStamp;
 };

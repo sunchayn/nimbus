@@ -78,7 +78,10 @@ describe('useRoutesStore', () => {
 
             expect(fetchMock).toHaveBeenCalledWith(
                 '/nimbus/api/routes',
-                expect.objectContaining({ credentials: 'same-origin' }),
+                expect.objectContaining({
+                    credentials: 'same-origin',
+                    headers: expect.objectContaining({ 'X-Nimbus-Client': 'web' }),
+                }),
             );
             expect(store.routes).toEqual({ v1: [] });
             expect(store.isLoading).toBe(false);

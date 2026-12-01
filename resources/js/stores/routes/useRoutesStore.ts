@@ -1,3 +1,4 @@
+import { httpClientConfig } from '@/config';
 import type { RouteExtractorException } from '@/interfaces';
 import type { RouteDefinition, RoutesFolder } from '@/interfaces/routes/routes';
 import { useErrorStore } from '@/stores/core/useErrorStore';
@@ -43,6 +44,8 @@ export const useRoutesStore = defineStore('routes', () => {
                     headers: {
                         Accept: 'application/json',
                         'X-Requested-With': 'XMLHttpRequest',
+                        [httpClientConfig.CLIENT_HEADER]:
+                            httpClientConfig.CLIENT_HEADER_VALUE,
                     },
                     credentials: 'same-origin',
                 },
