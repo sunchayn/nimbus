@@ -33,6 +33,8 @@ export interface WorkspaceRequestPayload {
  * The request as it is stored in a request file.
  */
 export interface WorkspaceRequestFile extends Omit<WorkspaceRequestPayload, 'route'> {
+    /** The format version of the file. */
+    version: number;
     id: string;
     route?: string;
 }
@@ -49,9 +51,16 @@ export interface WorkspaceSummary {
     hash: string;
 }
 
+/** A request file that the server skipped, with the reason. */
+export interface WorkspaceUnreadableFile {
+    file: string;
+    message: string;
+}
+
 export interface WorkspaceListing {
     folders: string[];
     requests: WorkspaceSummary[];
+    unreadable: WorkspaceUnreadableFile[];
 }
 
 export interface StoredWorkspaceRequest {

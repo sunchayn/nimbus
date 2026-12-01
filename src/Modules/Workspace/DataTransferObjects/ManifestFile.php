@@ -7,8 +7,10 @@ namespace Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects;
 use Stringable;
 use Sunchayn\Nimbus\Modules\Workspace\Collections\WorkspaceEntriesCollection;
 use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\Concerns\JsonStringable;
+use Sunchayn\Nimbus\Modules\Workspace\Exceptions\WorkspaceException;
 use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\EntryIdentity;
 use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\FolderPath;
+use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\FormatVersion;
 
 /**
  * The content of nimbus.json, which only holds the order of the workspace.
@@ -50,12 +52,20 @@ class ManifestFile implements Stringable
         );
     }
 
+    /**
+     * @throws WorkspaceException when the file was written by a newer Nimbus.
+     */
     public static function fromRaw(?string $json): self
     {
         // A missing or invalid file gives an empty manifest.
         $decoded = $json === null ? null : json_decode($json, true);
 
         $data = is_array($decoded) ? $decoded : [];
+
+        FormatVersion::assertSupported(
+            data: $data,
+            subject: 'The workspace manifest',
+        );
 
         return new self(
             folders: self::lists($data['folders'] ?? null),
@@ -64,11 +74,12 @@ class ManifestFile implements Stringable
     }
 
     /**
-     * @return array{folders: array<string, list<string>>, requests: array<string, list<string>>}
+     * @return array{version: int, folders: array<string, list<string>>, requests: array<string, list<string>>}
      */
     public function toArray(): array
     {
         return [
+            'version' => FormatVersion::CURRENT,
             'folders' => $this->folders,
             'requests' => $this->requests,
         ];

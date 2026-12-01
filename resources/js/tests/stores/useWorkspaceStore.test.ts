@@ -64,6 +64,7 @@ describe('useWorkspaceStore', () => {
     it('loads the listing', async () => {
         const listing = {
             folders: [],
+            unreadable: [],
             requests: [],
         };
 
@@ -104,6 +105,7 @@ describe('useWorkspaceStore', () => {
         });
         vi.mocked(api.fetchWorkspace).mockResolvedValue({
             folders: [],
+            unreadable: [],
             requests: [],
         });
 
@@ -132,6 +134,7 @@ describe('useWorkspaceStore', () => {
         });
         vi.mocked(api.fetchWorkspace).mockResolvedValue({
             folders: [],
+            unreadable: [],
             requests: [],
         });
 
@@ -162,6 +165,7 @@ describe('useWorkspaceStore', () => {
         });
         vi.mocked(api.fetchWorkspace).mockResolvedValue({
             folders: [],
+            unreadable: [],
             requests: [],
         });
 
@@ -216,6 +220,7 @@ describe('useWorkspaceStore', () => {
         vi.mocked(api.deleteWorkspaceRequest).mockResolvedValue(undefined);
         vi.mocked(api.fetchWorkspace).mockResolvedValue({
             folders: [],
+            unreadable: [],
             requests: [],
         });
 
@@ -269,6 +274,7 @@ describe('useWorkspaceStore folders', () => {
 
         workspaceStore.listing = {
             folders: [],
+            unreadable: [],
             requests: [summary],
         };
 
@@ -296,6 +302,7 @@ describe('useWorkspaceStore folders', () => {
 
         workspaceStore.listing = {
             folders: ['users', 'users/admin'],
+            unreadable: [],
             requests: [{ ...summary, folder: 'users/admin' }],
         };
 
@@ -313,6 +320,7 @@ describe('useWorkspaceStore folders', () => {
 
         workspaceStore.listing = {
             folders: ['users'],
+            unreadable: [],
             requests: [{ ...summary, folder: 'users' }],
         };
 
@@ -381,6 +389,7 @@ describe('useWorkspaceStore folders', () => {
 
         workspaceStore.listing = {
             folders: ['zebra', 'apple'],
+            unreadable: [],
             requests: [],
         };
 
@@ -396,6 +405,7 @@ describe('useWorkspaceStore folders', () => {
 
         workspaceStore.listing = {
             folders: ['a', 'b', 'c'],
+            unreadable: [],
             requests: [],
         };
 
@@ -415,6 +425,7 @@ describe('useWorkspaceStore folders', () => {
 
         workspaceStore.listing = {
             folders: ['users'],
+            unreadable: [],
             requests: [request('a', 'users'), request('b', 'users'), request('c', '')],
         };
 
@@ -438,6 +449,7 @@ describe('useWorkspaceStore folders', () => {
 
         workspaceStore.listing = {
             folders: ['users', 'users/admin', 'other'],
+            unreadable: [],
             requests: [
                 {
                     id: 'a',
@@ -466,11 +478,15 @@ describe('useWorkspaceStore folders', () => {
 
     it('reports a folder that could not be renamed', async () => {
         vi.mocked(api.renameWorkspaceFolder).mockRejectedValue(new Error('Taken'));
-        vi.mocked(api.fetchWorkspace).mockResolvedValue({ folders: [], requests: [] });
+        vi.mocked(api.fetchWorkspace).mockResolvedValue({
+            folders: [],
+            requests: [],
+            unreadable: [],
+        });
 
         const { workspaceStore } = setup();
 
-        workspaceStore.listing = { folders: ['users'], requests: [] };
+        workspaceStore.listing = { folders: ['users'], requests: [], unreadable: [] };
 
         const isRenamed = await workspaceStore.renameFolder('users', 'People');
 
@@ -512,6 +528,7 @@ describe('useWorkspaceStore folders', () => {
 
         workspaceStore.listing = {
             folders: ['users'],
+            unreadable: [],
             requests: [summary, { ...summary, id: 'request-5678', folder: 'users' }],
         };
 
@@ -539,6 +556,7 @@ describe('useWorkspaceStore folders', () => {
 
         workspaceStore.listing = {
             folders: ['users'],
+            unreadable: [],
             requests: [summary, other],
         };
 
@@ -578,7 +596,11 @@ describe('useWorkspaceStore folders', () => {
 
         const { workspaceStore } = setup();
 
-        workspaceStore.listing = { folders: ['users', 'users/admin'], requests: [] };
+        workspaceStore.listing = {
+            folders: ['users', 'users/admin'],
+            requests: [],
+            unreadable: [],
+        };
         workspaceStore.toggleFolder('users/admin');
 
         await workspaceStore.renameFolder('users', 'People');
@@ -658,6 +680,7 @@ describe('useWorkspaceStore conflicts and migration', () => {
         vi.clearAllMocks();
         vi.mocked(api.fetchWorkspace).mockResolvedValue({
             folders: [],
+            unreadable: [],
             requests: [],
         });
         vi.mocked(api.workspaceErrorMessage).mockImplementation(

@@ -2,7 +2,11 @@ import { AuthorizationType } from '@/interfaces/generated';
 import type { PendingRequest, Response } from '@/interfaces/http';
 import { RequestBodyTypeEnum, STATUS } from '@/interfaces/http';
 import { ParameterType } from '@/interfaces/ui';
-import { buildShareableUrl, encodeShareablePayload } from '@/utils/shareableLinks';
+import {
+    SHAREABLE_LINK_VERSION,
+    buildShareableUrl,
+    encodeShareablePayload,
+} from '@/utils/shareableLinks';
 import { inflate } from 'pako';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -135,6 +139,25 @@ describe('shareableLinks', () => {
 
             expect(encoded).toBeDefined();
             expect(encoded.length).toBeGreaterThan(0);
+        });
+    });
+
+    describe('encodeShareablePayload version', () => {
+        it('writes the format version into the payload', () => {
+            // Arrange
+
+            const request = createRequestWithBodies(RequestBodyTypeEnum.JSON);
+
+            // Act
+
+            const payload = decodePayload(
+                encodeShareablePayload(request, value => String(value)),
+            );
+
+            // Assert
+
+            expect(SHAREABLE_LINK_VERSION).toBe(1);
+            expect(payload.version).toBe(SHAREABLE_LINK_VERSION);
         });
     });
 

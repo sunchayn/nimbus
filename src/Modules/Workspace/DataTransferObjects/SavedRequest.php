@@ -8,6 +8,7 @@ use Stringable;
 use Sunchayn\Nimbus\Modules\Relay\Services\Authorization\Enums\AuthorizationTypeEnum;
 use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\Concerns\JsonStringable;
 use Sunchayn\Nimbus\Modules\Workspace\Exceptions\WorkspaceException;
+use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\FormatVersion;
 
 /**
  * One saved request, as it is stored in a request file.
@@ -72,6 +73,11 @@ class SavedRequest implements Stringable
             throw WorkspaceException::unreadableRequest();
         }
 
+        FormatVersion::assertSupported(
+            data: $decoded,
+            subject: 'The request file',
+        );
+
         return self::fromArray($decoded);
     }
 
@@ -130,6 +136,7 @@ class SavedRequest implements Stringable
 
         return array_filter(
             [
+                'version' => FormatVersion::CURRENT,
                 'id' => $this->id,
                 'name' => $this->name,
                 'method' => $this->method,

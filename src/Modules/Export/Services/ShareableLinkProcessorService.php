@@ -15,6 +15,12 @@ use Illuminate\Support\Facades\Route as RouteFacade;
  */
 class ShareableLinkProcessorService
 {
+    /**
+     * The newest payload version this class reads.
+     * A payload without a version is version 1.
+     */
+    public const SUPPORTED_VERSION = 1;
+
     /** @var array<string, mixed>|null */
     protected ?array $decodedPayload = null;
 
@@ -138,11 +144,34 @@ class ShareableLinkProcessorService
             throw new \RuntimeException('Failed to parse JSON payload: '.json_last_error_msg());
         }
 
+        // A newer version can have another shape, so the version is checked first.
+        if (is_array($decoded)) {
+            $this->assertSupportedVersion($decoded);
+        }
+
         if (! $this->hasShareableShape($decoded)) {
             throw new \RuntimeException('Payload is not a shareable request');
         }
 
         return $decoded;
+    }
+
+    /**
+     * @param  array<string, mixed>  $decoded
+     */
+    private function assertSupportedVersion(array $decoded): void
+    {
+        $version = $decoded['version'] ?? 1;
+
+        if (is_int($version) && $version >= 1 && $version <= self::SUPPORTED_VERSION) {
+            return;
+        }
+
+        $label = is_scalar($version) ? (string) $version : 'unknown';
+
+        throw new \RuntimeException(
+            "This link uses format version {$label}, which this version of Nimbus cannot read. Update Nimbus to open it.",
+        );
     }
 
     private function hasShareableShape(mixed $decoded): bool

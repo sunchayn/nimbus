@@ -13,6 +13,12 @@ import { tagFormData } from '@/utils/stores/formDataSerializer';
 import { deflate } from 'pako';
 
 /**
+ * The payload version that this build writes into new links.
+ * The backend reads the same number in ShareableLinkProcessorService.
+ */
+export const SHAREABLE_LINK_VERSION = 1;
+
+/**
  * Encodes a pending request and optional response into a URL-safe shareable string.
  *
  * The steps are as follows.
@@ -29,6 +35,7 @@ export function encodeShareablePayload(
     applicationKey?: string,
 ): string {
     const payload: ShareableLinkPayload = {
+        version: SHAREABLE_LINK_VERSION,
         method: pendingRequest.method,
         endpoint: resolver(pendingRequest.endpoint),
         headers: pendingRequest.headers.map(header => ({

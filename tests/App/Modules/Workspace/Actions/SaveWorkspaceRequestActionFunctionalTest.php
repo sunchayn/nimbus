@@ -52,7 +52,7 @@ class SaveWorkspaceRequestActionFunctionalTest extends TestCase
         $this->assertFileExists("{$this->workspacePath}/requests/create-user.request.json");
 
         $this->assertSame(
-            expected: ['folders' => [], 'requests' => ['' => ['request-1234']]],
+            expected: ['version' => 1, 'folders' => [], 'requests' => ['' => ['request-1234']]],
             actual: $this->readManifest(),
         );
 

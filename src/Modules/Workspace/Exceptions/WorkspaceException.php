@@ -54,6 +54,14 @@ class WorkspaceException extends RuntimeException
         );
     }
 
+    public static function unsupportedVersion(string $subject, string $version): self
+    {
+        return new self(
+            "{$subject} uses format version {$version}, which this version of Nimbus cannot read. Update Nimbus to use it.",
+            422,
+        );
+    }
+
     public static function invalidFolder(): self
     {
         return new self(

@@ -22,6 +22,9 @@ export type SharedRequestLog = Omit<RequestLog, 'request' | 'response'> & {
  * that will be restored when the link is accessed.
  */
 export interface ShareableLinkPayload {
+    /** The format version of the payload. A link without it is version 1. */
+    version?: number;
+
     /** The HTTP method for the request */
     method: string;
 
@@ -72,8 +75,8 @@ export interface ShareableLinkPayload {
  * Contains decoded payload and route existence metadata.
  */
 export interface SharedState {
-    /** The decoded shareable link payload */
-    payload: ShareableLinkPayload;
+    /** The decoded shareable link payload, which is null when the link could not be read */
+    payload: ShareableLinkPayload | null;
 
     /** Whether the route exists in any application */
     routeExists: boolean;

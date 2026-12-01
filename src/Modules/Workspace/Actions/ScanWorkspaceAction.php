@@ -14,6 +14,7 @@ use Sunchayn\Nimbus\Modules\Workspace\Collections\WorkspaceEntriesCollection;
 use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\ManifestFile;
 use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\RequestFile;
 use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\SavedRequest;
+use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\UnreadableRequestFile;
 use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\WorkspaceEntry;
 use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\WorkspaceScanResult;
 use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\WriteWorkspaceFileData;
@@ -44,8 +45,17 @@ class ScanWorkspaceAction
 
         $savedManifest = $this->readSavedManifest();
 
-        $entries = $this
-            ->readEntries($diskEntries)
+        $items = $this->readItems($diskEntries);
+
+        $unreadable = array_values(array_filter(
+            $items,
+            static fn (WorkspaceEntry|UnreadableRequestFile $item): bool => $item instanceof UnreadableRequestFile,
+        ));
+
+        $entries = WorkspaceEntriesCollection::make(array_values(array_filter(
+            $items,
+            static fn (WorkspaceEntry|UnreadableRequestFile $item): bool => $item instanceof WorkspaceEntry,
+        )))
             ->sortByManifest($savedManifest)
             ->flattenedByHierarchy();
 
@@ -60,6 +70,7 @@ class ScanWorkspaceAction
         return new WorkspaceScanResult(
             manifest: $manifest,
             entries: $entries,
+            unreadable: $unreadable,
         );
     }
 
@@ -107,24 +118,17 @@ class ScanWorkspaceAction
 
     /**
      * @param  list<SplFileInfo>  $diskEntries
-     *
-     * @throws WorkspaceException
+     * @return list<WorkspaceEntry|UnreadableRequestFile>
      */
-    private function readEntries(array $diskEntries): WorkspaceEntriesCollection
+    private function readItems(array $diskEntries): array
     {
-        $entries = collect($diskEntries)
-            ->map(fn (SplFileInfo $diskEntry): ?WorkspaceEntry => $this->toEntry($diskEntry))
-            ->filter()
-            ->values()
-            ->all();
-
-        return WorkspaceEntriesCollection::make($entries);
+        return array_values(array_filter(array_map(
+            fn (SplFileInfo $diskEntry): WorkspaceEntry|UnreadableRequestFile|null => $this->toItem($diskEntry),
+            $diskEntries,
+        )));
     }
 
-    /**
-     * @throws WorkspaceException
-     */
-    private function toEntry(SplFileInfo $diskEntry): ?WorkspaceEntry
+    private function toItem(SplFileInfo $diskEntry): WorkspaceEntry|UnreadableRequestFile|null
     {
         if ($diskEntry->isDir()) {
             return WorkspaceEntry::folder(
@@ -139,7 +143,7 @@ class ScanWorkspaceAction
         $requestFile = $this->readRequestFile($diskEntry->getPathname());
 
         if (! $requestFile instanceof RequestFile) {
-            return null;
+            return $requestFile;
         }
 
         return WorkspaceEntry::request($requestFile);
@@ -166,10 +170,7 @@ class ScanWorkspaceAction
         );
     }
 
-    /**
-     * @throws WorkspaceException
-     */
-    private function readRequestFile(string $filepath): ?RequestFile
+    private function readRequestFile(string $filepath): RequestFile|UnreadableRequestFile|null
     {
         $contents = $this->readWorkspaceFileAction->execute(
             filepath: $filepath,
@@ -182,8 +183,11 @@ class ScanWorkspaceAction
         // A broken request file is skipped so it cannot hide the others.
         try {
             $savedRequest = SavedRequest::fromRaw($contents);
-        } catch (WorkspaceException) {
-            return null;
+        } catch (WorkspaceException $workspaceException) {
+            return new UnreadableRequestFile(
+                relativeFilepath: $this->config->relativeFilepath($filepath),
+                message: $workspaceException->getMessage(),
+            );
         }
 
         return new RequestFile(

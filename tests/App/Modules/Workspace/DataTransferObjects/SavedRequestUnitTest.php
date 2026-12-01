@@ -35,7 +35,7 @@ class SavedRequestUnitTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['id', 'name', 'method', 'endpoint', 'route', 'headers', 'query', 'body', 'authorization'],
+            ['version', 'id', 'name', 'method', 'endpoint', 'route', 'headers', 'query', 'body', 'authorization'],
             array_keys($data),
         );
 
@@ -245,6 +245,96 @@ class SavedRequestUnitTest extends TestCase
             ['type' => 'none'],
             $data['authorization'],
         );
+    }
+
+    public function test_it_writes_the_format_version(): void
+    {
+        // Arrange
+
+        $request = SavedRequest::fromArray(['id' => 'request-1', 'name' => 'Create user']);
+
+        // Act
+
+        $data = $request->toArray();
+
+        // Assert
+
+        $this->assertSame(
+            1,
+            $data['version'],
+        );
+
+        $this->assertStringContainsString(
+            "{\n  \"version\": 1,\n",
+            $request->toJson(),
+        );
+    }
+
+    public function test_it_reads_a_file_without_a_version_as_version_one(): void
+    {
+        // Act
+
+        $read = SavedRequest::fromRaw('{"id": "request-1", "name": "Old file", "method": "GET"}');
+
+        // Assert
+
+        $this->assertSame(
+            'Old file',
+            $read->name,
+        );
+
+        $this->assertSame(
+            1,
+            $read->toArray()['version'],
+        );
+    }
+
+    public function test_it_reads_a_file_with_the_current_version(): void
+    {
+        // Act
+
+        $read = SavedRequest::fromRaw('{"version": 1, "id": "request-1", "name": "New file"}');
+
+        // Assert
+
+        $this->assertSame(
+            'New file',
+            $read->name,
+        );
+    }
+
+    #[DataProvider('unsupportedVersions')]
+    public function test_it_refuses_a_file_of_a_newer_or_invalid_version(string $json, string $message): void
+    {
+        // Assert
+
+        $this->expectException(WorkspaceException::class);
+        $this->expectExceptionMessage($message);
+
+        // Act
+
+        SavedRequest::fromRaw($json);
+    }
+
+    /**
+     * @return Generator<string, array{json: string, message: string}>
+     */
+    public static function unsupportedVersions(): Generator
+    {
+        yield 'a newer version' => [
+            'json' => '{"version": 2, "id": "request-1", "name": "Newer"}',
+            'message' => 'The request file uses format version 2, which this version of Nimbus cannot read. Update Nimbus to use it.',
+        ];
+
+        yield 'a version that is not a number' => [
+            'json' => '{"version": "two", "id": "request-1", "name": "Odd"}',
+            'message' => 'uses format version two',
+        ];
+
+        yield 'a version of zero' => [
+            'json' => '{"version": 0, "id": "request-1", "name": "Odd"}',
+            'message' => 'uses format version 0',
+        ];
     }
 
     #[DataProvider('unreadableRequests')]
