@@ -16,7 +16,10 @@ and builds each request form for you. You send the request as any user, see the 
 logs, and events next to the response, and roll back the database changes when you are
 done.
 
-<img src="./art/nimbus-demo-video.gif">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./art/nimbus-demo-video-dark.gif">
+  <img alt="Nimbus opening a route, filling its body, sending it and showing the response" src="./art/nimbus-demo-video-light.gif">
+</picture>
 
 Watch Nimbus at work in the
 [walkthrough video](https://www.youtube.com/watch?v=hB-ackOTGrU) or try it out on the
