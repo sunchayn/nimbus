@@ -6,7 +6,7 @@ import { iconStyles } from './icons.ts';
 import { nimbusMarkdown } from './markdown.ts';
 import { sidebar } from './navigation.ts';
 
-const version = 'v0.9.0-alpha'; // x-release-please-version
+const version = 'v1.0.0'; // x-release-please-version
 
 const translations = {
     button: {
