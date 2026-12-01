@@ -9,6 +9,7 @@ use Sunchayn\Nimbus\Http\Api\Relay\Requests\NimbusRelayRequest;
 use Sunchayn\Nimbus\Http\Api\Relay\Resources\RelayResponseResource;
 use Sunchayn\Nimbus\Modules\Doctor\Services\SingleThreadedServerDetector;
 use Sunchayn\Nimbus\Modules\Relay\Actions\RequestRelayAction;
+use Sunchayn\Nimbus\Modules\Relay\Services\Authorization\Exceptions\InvalidAuthorizationValueException;
 
 /**
  * Relays the Execution of HTTP requests with authorization and returns structured response data.
@@ -31,6 +32,9 @@ class NimbusRelayController
                 ->execute(
                     $nimbusRelayRequest->toRequestRelayData(),
                 );
+        } catch (InvalidAuthorizationValueException $invalidAuthorizationValueException) {
+            // The user chose a value that cannot authorize the request, so it is an input error.
+            return response()->json(['message' => $invalidAuthorizationValueException->getMessage()], 422);
         } catch (ConnectionException $connectionException) {
             $endpoint = (string) $nimbusRelayRequest->input('endpoint');
 

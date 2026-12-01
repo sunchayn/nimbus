@@ -57,6 +57,30 @@ class ActiveApplicationResolver
     }
 
     /**
+     * Tells whether the endpoint points at the current host, which is the host and port of the base URL.
+     * Only the current host may receive the credentials and headers that Nimbus creates itself.
+     */
+    public function isCurrentHost(string $endpoint): bool
+    {
+        $target = $this->hostAndPort($endpoint);
+
+        return $target !== null && $target === $this->hostAndPort($this->getApiBaseUrl());
+    }
+
+    private function hostAndPort(string $url): ?string
+    {
+        $parts = parse_url($url);
+
+        if (! is_array($parts) || ! isset($parts['host'])) {
+            return null;
+        }
+
+        $scheme = strtolower($parts['scheme'] ?? 'http');
+
+        return strtolower($parts['host']).':'.($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
+    }
+
+    /**
      * The current host comes first, then the environments declared in the config.
      * A config environment that matches the current host is merged into it.
      *

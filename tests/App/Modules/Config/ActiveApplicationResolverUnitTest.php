@@ -720,6 +720,62 @@ class ActiveApplicationResolverUnitTest extends TestCase
      * Generators.
      */
 
+    #[DataProvider('currentHostProvider')]
+    public function test_it_tells_whether_an_endpoint_points_at_the_current_host(
+        string $baseUrl,
+        string $endpoint,
+        bool $expected,
+    ): void {
+        // Arrange
+
+        $this->configMock->shouldReceive('get')->with('nimbus.applications', [])->andReturn(['p1' => []]);
+
+        $this->requestMock->shouldReceive('cookie')->andReturn('p1');
+
+        $this->configMock->shouldReceive('get')->with('nimbus.applications.p1', [])->andReturn([]);
+
+        $this->configMock->shouldReceive('get')->with('nimbus.base_url')->andReturn($baseUrl);
+
+        $resolver = new ActiveApplicationResolver($this->configMock, $this->requestMock);
+
+        // Act & Assert
+
+        $this->assertSame($expected, $resolver->isCurrentHost($endpoint));
+    }
+
+    public static function currentHostProvider(): Generator
+    {
+        yield 'same host and port in another case' => [
+            'baseUrl' => 'http://localhost:8001',
+            'endpoint' => 'http://LOCALHOST:8001/api/users',
+            'expected' => true,
+        ];
+
+        yield 'another port' => [
+            'baseUrl' => 'http://localhost:8001',
+            'endpoint' => 'http://localhost:8000/api/users',
+            'expected' => false,
+        ];
+
+        yield 'the default port against a custom port' => [
+            'baseUrl' => 'http://localhost:8001',
+            'endpoint' => 'http://localhost/api/users',
+            'expected' => false,
+        ];
+
+        yield 'a host that starts like the current host' => [
+            'baseUrl' => 'http://localhost:8001',
+            'endpoint' => 'http://localhost.evil.test:8001/api/users',
+            'expected' => false,
+        ];
+
+        yield 'a relative endpoint' => [
+            'baseUrl' => 'http://localhost:8001',
+            'endpoint' => '/api/users',
+            'expected' => false,
+        ];
+    }
+
     /**
      * @param  array<string, mixed>  $environments
      */
