@@ -75,4 +75,22 @@ class OpenApiParsingExceptionUnitTest extends TestCase
             $array['exception']['message']
         );
     }
+
+    public function test_to_array_escapes_the_values_that_are_rendered_as_html(): void
+    {
+        // Arrange
+
+        $previous = new Exception('<b>previous</b>');
+        $exception = new OpenApiParsingException('openapi.json', '<script>alert(1)</script>', $previous);
+
+        // Act
+
+        $array = $exception->toArray();
+
+        // Assert
+
+        $this->assertStringContainsString('Error: &lt;script&gt;alert(1)&lt;/script&gt;', $array['suggestedSolution']);
+        $this->assertStringNotContainsString('<script>', $array['suggestedSolution']);
+        $this->assertStringNotContainsString('<script>', $array['exception']['previous']['trace']);
+    }
 }

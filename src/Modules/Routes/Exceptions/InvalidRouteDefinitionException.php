@@ -20,7 +20,7 @@ class InvalidRouteDefinitionException extends RouteExtractionException
             : sprintf("Malformed `uses` statement for route '%s'.", $routeUri);
 
         $suggestedSolution = $properlyFormattedUsesStatement
-            ? sprintf("Check that the method '%s' exists in the '%s' class. This usually indicates an incorrect route definition in your routes file.", $controllerMethod, $controllerClass)
+            ? sprintf("Check that the method '%s' exists in the '%s' class. This usually indicates an incorrect route definition in your routes file.", e($controllerMethod), e($controllerClass))
             : 'Make sure the `uses` statement is properly formatted `{controllerClass}@{controllerMethod}`. If it is an invokable controller then it must not have the `@` suffix.';
 
         return new self(

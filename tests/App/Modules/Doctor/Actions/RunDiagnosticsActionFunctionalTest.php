@@ -208,4 +208,27 @@ class RunDiagnosticsActionFunctionalTest extends TestCase
             haystack: $checks[1]->message,
         );
     }
+
+    public function test_it_escapes_the_values_in_the_messages(): void
+    {
+        // Arrange
+
+        Http::fake(['*' => fn () => throw new ConnectionException('<img src=x onerror=alert(1)>')]);
+
+        $action = resolve(RunDiagnosticsAction::class);
+
+        // Act
+
+        $checks = $action->execute(
+            pageUrl: 'http://localhost:8000',
+            baseUrl: 'http://localhost:8001/<b>',
+        );
+
+        // Assert
+
+        $this->assertStringContainsString(
+            needle: 'http://localhost:8001/&lt;b&gt; is not reachable. &lt;img src=x onerror=alert(1)&gt;',
+            haystack: $checks[5]->message,
+        );
+    }
 }

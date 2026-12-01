@@ -9,20 +9,23 @@ use Throwable;
 
 class RulesExtractionError
 {
+    // Nimbus writes the tags. The values that come from host code are escaped.
     // The HTML is rendered once because a throwable cannot be serialized into a routes snapshot.
     private readonly string $html;
 
     public function __construct(Throwable $throwable)
     {
-        $errorMessage = filled($throwable->getMessage())
+        $errorMessage = e(filled($throwable->getMessage())
             ? $throwable->getMessage()
-            : '[no error message]';
+            : '[no error message]');
 
-        $trace = Str::replace("\n", '<br >', $throwable->getTraceAsString());
+        $file = e($throwable->getFile());
+
+        $trace = Str::replace("\n", '<br >', e($throwable->getTraceAsString()));
 
         $this->html = <<<ERROR_HTML
 <b>{$errorMessage}</b><br />
-<small>{$throwable->getFile()}::{$throwable->getLine()}</small>
+<small>{$file}::{$throwable->getLine()}</small>
 <p class="text-xs">{$trace}</p>
 ERROR_HTML;
     }

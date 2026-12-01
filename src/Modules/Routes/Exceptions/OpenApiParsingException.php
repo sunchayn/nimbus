@@ -20,7 +20,7 @@ class OpenApiParsingException extends RuntimeException implements RoutesProcessi
         string $parsingError,
         ?Throwable $previous = null,
     ) {
-        $this->suggestedSolution = 'Verify that the file exists and contains a valid OpenAPI 3.x specification. Error: '.$parsingError;
+        $this->suggestedSolution = 'Verify that the file exists and contains a valid OpenAPI 3.x specification. Error: '.e($parsingError);
 
         parent::__construct(
             message: 'Failed to parse OpenAPI specification file: '.$filePath,
@@ -47,7 +47,7 @@ class OpenApiParsingException extends RuntimeException implements RoutesProcessi
                     'message' => $previous->getMessage(),
                     'file' => $previous->getFile(),
                     'line' => $previous->getLine(),
-                    'trace' => Str::replace("\n", '<br/>', $previous->getTraceAsString()),
+                    'trace' => Str::replace("\n", '<br/>', e($previous->getTraceAsString())),
                 ] : null,
             ],
             'suggestedSolution' => $this->suggestedSolution,

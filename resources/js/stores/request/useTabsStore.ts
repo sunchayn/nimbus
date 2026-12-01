@@ -28,6 +28,7 @@ import { getDefaultPayloadTypeForRoute } from '@/utils/request/requestUtils';
 import { defaultRequestName } from '@/utils/request/tabTitle';
 import { findRouteByName, findRoutesByEndpoint } from '@/utils/routes';
 import { formDataSerializer } from '@/utils/stores/formDataSerializer';
+import { pruneTabStorage } from '@/utils/stores/tabPersistence';
 import { generateValue } from '@/utils/value-generator/generateValue';
 import { generateValueFromType } from '@/utils/value-generator/generateValueFromType';
 import { fromRequestFile, serializeRequestFile, toRequestFile } from '@/utils/workspace';
@@ -540,6 +541,12 @@ export const useTabsStore = defineStore(
 
         watch(() => routesStore.routes, refreshSchemas, { immediate: true });
 
+        // A closed tab, or a tab that no longer exists after a restore, leaves no stored state behind.
+        watch(
+            () => tabs.value.map(tab => tab.id).join(','),
+            ids => pruneTabStorage(ids === '' ? [] : ids.split(',')),
+        );
+
         /**
          * Drops restored tabs that an older version saved in a shape this version cannot read.
          */
@@ -802,6 +809,7 @@ export const useTabsStore = defineStore(
             pick: ['tabs', 'activeTabId', 'activeApplication', 'lastSyncedGlobalHeaders'],
             afterHydrate: context => {
                 context.store.discardUnusableTabs();
+                pruneTabStorage(context.store.tabs.map((tab: Tab) => tab.id));
                 context.store.syncGlobalHeadersWhenApplicable();
             },
         },

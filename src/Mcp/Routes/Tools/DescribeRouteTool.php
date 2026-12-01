@@ -77,6 +77,6 @@ class DescribeRouteTool extends NimbusTool
             return null;
         }
 
-        return strip_tags($error->toHtml());
+        return html_entity_decode(strip_tags($error->toHtml()), ENT_QUOTES | ENT_HTML5);
     }
 }

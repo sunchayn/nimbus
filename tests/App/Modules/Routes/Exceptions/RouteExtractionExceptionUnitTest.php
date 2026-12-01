@@ -92,4 +92,21 @@ class RouteExtractionExceptionUnitTest extends TestCase
         $this->assertSame('Fix it', $array['suggestedSolution']);
         $this->assertNotNull($array['ignoreData']);
     }
+
+    public function test_to_array_escapes_the_trace_of_the_previous_exception(): void
+    {
+        // Arrange
+
+        $previous = new \Exception('<img src=x onerror=alert(1)>');
+        $exception = new class(message: 'Test message', previous: $previous) extends RouteExtractionException {};
+
+        // Act
+
+        $trace = $exception->toArray()['exception']['previous']['trace'];
+
+        // Assert
+
+        $this->assertStringNotContainsString('<img', $trace);
+        $this->assertStringContainsString('<br/>', $trace);
+    }
 }
