@@ -7,7 +7,6 @@ namespace Sunchayn\Nimbus\Tests\App\Modules\Relay\Services\Authorization\Handler
 use Closure;
 use Generator;
 use Illuminate\Support\Arr;
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -115,7 +114,7 @@ class AuthorizationHandlerFactoryFunctionalTest extends TestCase
 
         // Anticipate
 
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(InvalidAuthorizationValueException::class);
         $this->expectExceptionMessage($expectedError);
 
         // Act
@@ -127,37 +126,37 @@ class AuthorizationHandlerFactoryFunctionalTest extends TestCase
     {
         yield 'Impersonate handler doesnt allow `nulls`' => [
             'authorizationCredentials' => new AuthorizationCredentials(AuthorizationTypeEnum::Impersonate, value: null),
-            'expectedError' => 'Impersonate user ID cannot be null.',
+            'expectedError' => 'The user ID is required for this authorization type.',
         ];
 
         yield 'Impersonate handler doesnt allow empty strings' => [
             'authorizationCredentials' => new AuthorizationCredentials(AuthorizationTypeEnum::Impersonate, value: ''),
-            'expectedError' => 'Impersonate user ID must be a non empty string.',
+            'expectedError' => 'The user ID is required for this authorization type.',
         ];
 
         yield 'Impersonate handler doesnt allow arrays`' => [
             'authorizationCredentials' => new AuthorizationCredentials(AuthorizationTypeEnum::Impersonate, value: ['username' => 'foo', 'password' => 'bar']),
-            'expectedError' => 'Impersonate user ID must be a non empty string.',
+            'expectedError' => 'The user ID is required for this authorization type.',
         ];
 
         yield 'Token handler doesnt allow `nulls`' => [
             'authorizationCredentials' => new AuthorizationCredentials(AuthorizationTypeEnum::Token, value: null),
-            'expectedError' => 'Token user ID must be a non empty string.',
+            'expectedError' => 'The user ID is required for this authorization type.',
         ];
 
         yield 'Bearer handler doesnt allow `nulls`' => [
             'authorizationCredentials' => new AuthorizationCredentials(AuthorizationTypeEnum::Bearer, value: null),
-            'expectedError' => 'Bearer token must be a string',
+            'expectedError' => 'Bearer token value is not a string.',
         ];
 
         yield 'Bearer handler doesnt allow arrays' => [
             'authorizationCredentials' => new AuthorizationCredentials(AuthorizationTypeEnum::Bearer, value: ['username' => 'foo', 'password' => 'bar']),
-            'expectedError' => 'Bearer token must be a string',
+            'expectedError' => 'Bearer token value is not a string.',
         ];
 
         yield 'Basic handler doesnt allow `nulls`' => [
             'authorizationCredentials' => new AuthorizationCredentials(AuthorizationTypeEnum::Basic, value: null),
-            'expectedError' => 'Basic auth credentials must be an array',
+            'expectedError' => 'Basic Auth credentials are invalid.',
         ];
 
         yield 'Basic handler doesnt allow strings' => [
@@ -165,7 +164,7 @@ class AuthorizationHandlerFactoryFunctionalTest extends TestCase
                 AuthorizationTypeEnum::Basic,
                 value: Arr::random(['abc', '22']),
             ),
-            'expectedError' => 'Basic auth credentials must be an array',
+            'expectedError' => 'Basic Auth credentials are invalid.',
         ];
     }
 

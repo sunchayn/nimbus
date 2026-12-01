@@ -1,4 +1,5 @@
 import type { PendingRequest } from '@/interfaces';
+import { useEnvironmentVariablesStore } from '@/stores/core/useEnvironmentVariablesStore';
 import { useRequestExecutorStore } from '@/stores/request/useRequestExecutorStore';
 import { useTabsStore } from '@/stores/request/useTabsStore';
 import { createMockPendingRequest } from '@/tests/_utils/testFactories';
@@ -167,6 +168,33 @@ describe('useRequestExecutorStore', () => {
             // Assert
 
             expect(signRequestUrl).not.toHaveBeenCalled();
+        });
+
+        it('sends the current host id and a shared id for a custom environment', async () => {
+            // Arrange
+
+            const store = useRequestExecutorStore();
+            const environmentsStore = useEnvironmentVariablesStore();
+            executeRequest.mockResolvedValue({
+                duration: 2000,
+                response: { status: 200 },
+            });
+
+            // Act
+
+            await store.executeRequestWithTiming({ ...request });
+
+            environmentsStore.addEnvironment();
+            environmentsStore.select(environmentsStore.editingEnvironmentId!);
+
+            await store.executeRequestWithTiming({ ...request });
+
+            // Assert
+
+            expect(executeRequest.mock.calls.map(call => call[0].environment)).toEqual([
+                'current',
+                'custom',
+            ]);
         });
 
         it('logs errors using error log factory', async () => {

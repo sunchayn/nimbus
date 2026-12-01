@@ -3,10 +3,14 @@
 namespace Sunchayn\Nimbus\Http\Api\Relay\Requests;
 
 use Closure;
+use GuzzleHttp\Psr7\Exception\MalformedUriException;
+use GuzzleHttp\Psr7\Uri;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
+use Sunchayn\Nimbus\Modules\Config\ActiveApplicationResolver;
+use Sunchayn\Nimbus\Modules\Config\DataTransferObjects\EnvironmentData;
 use Sunchayn\Nimbus\Modules\Config\Enums\EnvironmentIdEnum;
 use Sunchayn\Nimbus\Modules\Magic\Enums\NimbusHeaderEnum;
 use Sunchayn\Nimbus\Modules\Relay\DataTransferObjects\RequestRelayData;
@@ -15,6 +19,21 @@ use Sunchayn\Nimbus\Modules\Relay\Services\Authorization\Enums\AuthorizationType
 
 class NimbusRelayRequest extends FormRequest
 {
+    /**
+     * The token rule of HTTP for a header name.
+     */
+    private const HEADER_NAME_PATTERN = "/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/";
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'headers.*.key.regex' => 'A header name can only hold letters, digits and the characters ! # $ % & \' * + - . ^ _ ` | ~.',
+        ];
+    }
+
     /**
      * @return array<string, string|object|array<array-key, string|object>>
      */
@@ -25,25 +44,24 @@ class NimbusRelayRequest extends FormRequest
             'endpoint' => [
                 'required',
                 'string',
-                fn (string $attribute, mixed $value, Closure $fail) => $this->validateEndpointScheme($value, $fail),
+                fn (string $attribute, mixed $value, Closure $fail) => $this->validateEndpoint($value, $fail),
             ],
-            'environment' => 'sometimes|nullable|string',
+            'environment' => [
+                'sometimes',
+                'nullable',
+                'string',
+                fn (string $attribute, mixed $value, Closure $fail) => $this->validateEnvironment($value, $fail),
+            ],
             'authorization' => 'sometimes|array',
             'authorization.type' => [
                 'required_with:authorization',
                 Rule::in(AuthorizationTypeEnum::cases()),
-                Rule::when(
-                    condition: ! $this->isCurrentHost(),
-                    rules: [
-                        Rule::notIn([
-                            AuthorizationTypeEnum::CurrentUser->value,
-                            AuthorizationTypeEnum::Impersonate->value,
-                            AuthorizationTypeEnum::Token->value,
-                        ]),
-                    ],
-                ),
+                fn (string $attribute, mixed $value, Closure $fail) => $this->validateAuthorizationTypeForHost($value, $fail),
             ],
-            'authorization.value' => 'sometimes',
+            'authorization.value' => [
+                'sometimes',
+                fn (string $attribute, mixed $value, Closure $fail) => $this->validateAuthorizationValue($value, $fail),
+            ],
             'authorization.guard' => 'sometimes|nullable|string',
             'authorization.abilities' => 'sometimes|nullable|string',
             'body' => 'sometimes',
@@ -51,9 +69,17 @@ class NimbusRelayRequest extends FormRequest
             'options.follow_redirects' => 'sometimes|boolean',
             'options.timeout' => 'sometimes|integer|min:1|max:'.RequestRelayData::MAX_TIMEOUT,
             'options.verify_ssl' => 'sometimes|boolean',
-            'headers' => 'sometimes',
-            'headers.*.key' => 'required|string',
-            'headers.*.value' => 'required',
+            'headers' => 'sometimes|array',
+            'headers.*' => 'array',
+            'headers.*.key' => [
+                'required',
+                'string',
+                'regex:'.self::HEADER_NAME_PATTERN,
+            ],
+            'headers.*.value' => [
+                'required',
+                fn (string $attribute, mixed $value, Closure $fail) => $this->validateHeaderValue($value, $fail),
+            ],
         ];
     }
 
@@ -111,7 +137,7 @@ class NimbusRelayRequest extends FormRequest
             queryParameters: $queryParameters,
             transactionMode: $transactionMode,
             environment: $this->environmentId(),
-            isCurrentHost: $this->isCurrentHost(),
+            isCurrentHost: $this->targetsCurrentHost(),
             followRedirects: $data['options']['follow_redirects'] ?? true,
             timeout: $data['options']['timeout'] ?? RequestRelayData::DEFAULT_TIMEOUT,
             verifySsl: $data['options']['verify_ssl'] ?? null,
@@ -128,17 +154,112 @@ class NimbusRelayRequest extends FormRequest
         return is_string($environment) && $environment !== '' ? $environment : EnvironmentIdEnum::Current->value;
     }
 
-    public function isCurrentHost(): bool
+    public function targetsCurrentHost(): bool
     {
-        return $this->environmentId() === EnvironmentIdEnum::Current->value;
+        $endpoint = $this->input('endpoint');
+
+        return is_string($endpoint) && resolve(ActiveApplicationResolver::class)->isCurrentHost($endpoint);
     }
 
-    private function validateEndpointScheme(mixed $endpoint, Closure $fail): void
+    private function validateEndpoint(mixed $endpoint, Closure $fail): void
     {
-        $scheme = is_string($endpoint) ? parse_url($endpoint, PHP_URL_SCHEME) : null;
+        $parts = is_string($endpoint) ? parse_url($endpoint) : false;
 
-        if ($scheme !== null && ! in_array(strtolower((string) $scheme), ['http', 'https'], true)) {
-            $fail('The endpoint must use the http or https scheme.');
+        if ($parts === false) {
+            $fail('The endpoint is not a valid URL.');
+
+            return;
+        }
+
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+
+        if (! in_array($scheme, ['http', 'https'], true)) {
+            $fail('The endpoint must be an absolute URL that uses the http or https scheme.');
+
+            return;
+        }
+
+        if (($parts['host'] ?? '') === '') {
+            $fail('The endpoint must include a host.');
+
+            return;
+        }
+
+        try {
+            new Uri((string) $endpoint);
+        } catch (MalformedUriException) {
+            $fail('The endpoint is not a valid URL.');
+        }
+    }
+
+    private function validateEnvironment(mixed $environment, Closure $fail): void
+    {
+        if (! is_string($environment) || in_array($environment, [EnvironmentIdEnum::Current->value, EnvironmentIdEnum::Custom->value], true)) {
+            return;
+        }
+
+        $configured = collect(resolve(ActiveApplicationResolver::class)->getEnvironments())
+            ->first(static fn (EnvironmentData $environmentData): bool => $environmentData->id === $environment);
+
+        if ($configured === null) {
+            $fail(sprintf('The environment `%s` is not configured. Add it to `environments` in config/nimbus.php.', $environment));
+
+            return;
+        }
+
+        if (! $configured->enabled) {
+            $fail(sprintf('The environment `%s` is disabled. Set `enabled` to true in config/nimbus.php to send requests to it.', $environment));
+        }
+    }
+
+    private function validateAuthorizationTypeForHost(mixed $type, Closure $fail): void
+    {
+        $nimbusTypes = [
+            AuthorizationTypeEnum::CurrentUser->value,
+            AuthorizationTypeEnum::Impersonate->value,
+            AuthorizationTypeEnum::Token->value,
+        ];
+
+        if (in_array($type, $nimbusTypes, true) && ! $this->targetsCurrentHost()) {
+            $fail('This authorization type is only available for the current host.');
+        }
+    }
+
+    private function validateAuthorizationValue(mixed $value, Closure $fail): void
+    {
+        $type = $this->input('authorization.type');
+
+        $needsString = [
+            AuthorizationTypeEnum::Bearer->value => 'The bearer token must be a string.',
+            AuthorizationTypeEnum::Impersonate->value => 'The user ID to impersonate must be a string.',
+            AuthorizationTypeEnum::Token->value => 'The user ID to create a token for must be a string.',
+        ];
+
+        if (is_string($type) && array_key_exists($type, $needsString) && ! is_string($value) && ! is_int($value)) {
+            $fail($needsString[$type]);
+
+            return;
+        }
+
+        $isBasicShape = is_array($value)
+            && is_string($value['username'] ?? null)
+            && is_string($value['password'] ?? null);
+
+        if ($type === AuthorizationTypeEnum::Basic->value && ! $isBasicShape) {
+            $fail('The basic auth credentials must hold a username and a password.');
+        }
+    }
+
+    private function validateHeaderValue(mixed $value, Closure $fail): void
+    {
+        if (! is_string($value) && ! is_int($value) && ! is_float($value)) {
+            $fail('A header value must be a string.');
+
+            return;
+        }
+
+        if (preg_match('/[\r\n]/', (string) $value) === 1) {
+            $fail('A header value cannot hold a line break.');
         }
     }
 

@@ -11,7 +11,7 @@ Each environment has a name, a base URL and its own list of variables.
 ## Kinds of environments
 
 - **Current host** is the default. It is the host Nimbus runs on and always exists. It uses the application base URL and cannot be disabled or deleted. It is the only environment that supports every feature.
-- **Pre-configured** environments come from `config/nimbus.php`. They start disabled. Their name and base URL are read only in the interface.
+- **Pre-configured** environments come from `config/nimbus.php`. They are only usable when `enabled` is `true`. Their name and base URL are read only in the interface.
 - **Custom** environments are the ones you add on the UI. You can rename them, change the base URL and delete them.
 
 Pre-configured environments apply to all applications. Each application keeps its own route prefix, so only the host changes when you switch.
@@ -27,6 +27,8 @@ Pre-configured environments apply to all applications. Each application keeps it
     ],
 ],
 ```
+
+An environment with `'enabled' => false` is blocked. The server refuses to send a request to it and answers with a message, even when the browser switch is on. Set `enabled` to `true` to use it. A request that names an environment which is not in the config is refused too. Custom environments that you add in the browser are not affected.
 
 The array **key** is the environment id. `base_url` is required and must be an absolute `http` or `https` URL. Do not list the local environment, because the current host is always added. 
 
@@ -60,7 +62,7 @@ Bearer, basic auth and manual headers work on every environment.
 <Steps>
 
 1. Open the environment menu and select **Manage environments**.
-2. Select an environment in the list. Use its switch to enable or disable it. The active one has an **Active** badge.
+2. Select an environment in the list. Use its switch to enable or disable it. A pre-configured environment also needs `enabled` set to `true` in the config. The active one has an **Active** badge.
 3. Edit its variables. Each variable has a key, a value and an on or off switch.
 4. Click **Add environment** to create a custom one. The base URL must be an absolute `http` or `https` URL.
 

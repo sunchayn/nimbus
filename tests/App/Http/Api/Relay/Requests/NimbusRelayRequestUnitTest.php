@@ -63,7 +63,7 @@ class NimbusRelayRequestUnitTest extends TestCase
         $mockRequest->shouldReceive('header')->with('X-Nimbus-Reset-Limiter')->andReturnNull();
         $mockRequest->shouldReceive('header')->with('X-Nimbus-Sandbox')->andReturn('');
         $mockRequest->shouldReceive('environmentId')->andReturn('current');
-        $mockRequest->shouldReceive('isCurrentHost')->andReturnTrue();
+        $mockRequest->shouldReceive('targetsCurrentHost')->andReturnTrue();
 
         // Act
 
@@ -126,7 +126,7 @@ class NimbusRelayRequestUnitTest extends TestCase
         $mockRequest->shouldReceive('header')->with('X-Nimbus-Reset-Limiter')->andReturnNull();
         $mockRequest->shouldReceive('header')->with('X-Nimbus-Sandbox')->andReturn('');
         $mockRequest->shouldReceive('environmentId')->andReturn('current');
-        $mockRequest->shouldReceive('isCurrentHost')->andReturnTrue();
+        $mockRequest->shouldReceive('targetsCurrentHost')->andReturnTrue();
 
         // Act
 
@@ -173,7 +173,7 @@ class NimbusRelayRequestUnitTest extends TestCase
         $mockRequest->shouldReceive('header')->with('X-Nimbus-Reset-Limiter')->andReturnNull();
         $mockRequest->shouldReceive('header')->with('X-Nimbus-Sandbox')->andReturn('');
         $mockRequest->shouldReceive('environmentId')->andReturn('current');
-        $mockRequest->shouldReceive('isCurrentHost')->andReturnTrue();
+        $mockRequest->shouldReceive('targetsCurrentHost')->andReturnTrue();
 
         // Act
 
@@ -225,7 +225,7 @@ class NimbusRelayRequestUnitTest extends TestCase
         $mockRequest->shouldReceive('header')->with('X-Nimbus-Reset-Limiter')->andReturnNull();
         $mockRequest->shouldReceive('header')->with('X-Nimbus-Sandbox')->andReturn('mail,queue');
         $mockRequest->shouldReceive('environmentId')->andReturn('staging');
-        $mockRequest->shouldReceive('isCurrentHost')->andReturnFalse();
+        $mockRequest->shouldReceive('targetsCurrentHost')->andReturnFalse();
 
         // Act
 
@@ -254,7 +254,7 @@ class NimbusRelayRequestUnitTest extends TestCase
         $mockRequest->shouldReceive('header')->with('X-Nimbus-Reset-Limiter')->andReturnNull();
         $mockRequest->shouldReceive('header')->with('X-Nimbus-Sandbox')->andReturn('');
         $mockRequest->shouldReceive('environmentId')->andReturn('current');
-        $mockRequest->shouldReceive('isCurrentHost')->andReturnTrue();
+        $mockRequest->shouldReceive('targetsCurrentHost')->andReturnTrue();
         $mockRequest->cookies = new InputBag;
 
         // Act
@@ -288,7 +288,7 @@ class NimbusRelayRequestUnitTest extends TestCase
         $mockRequest->shouldReceive('header')->with('X-Nimbus-Reset-Limiter')->andReturnNull();
         $mockRequest->shouldReceive('header')->with('X-Nimbus-Sandbox')->andReturn('');
         $mockRequest->shouldReceive('environmentId')->andReturn('current');
-        $mockRequest->shouldReceive('isCurrentHost')->andReturnTrue();
+        $mockRequest->shouldReceive('targetsCurrentHost')->andReturnTrue();
         $mockRequest->cookies = new InputBag;
 
         // Act
@@ -315,7 +315,7 @@ class NimbusRelayRequestUnitTest extends TestCase
         $mockRequest->shouldReceive('header')->with('X-Nimbus-Reset-Limiter')->andReturn('1');
         $mockRequest->shouldReceive('header')->with('X-Nimbus-Sandbox')->andReturn('');
         $mockRequest->shouldReceive('environmentId')->andReturn('current');
-        $mockRequest->shouldReceive('isCurrentHost')->andReturnTrue();
+        $mockRequest->shouldReceive('targetsCurrentHost')->andReturnTrue();
 
         // Act
 

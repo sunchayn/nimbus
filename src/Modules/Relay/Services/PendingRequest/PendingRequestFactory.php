@@ -115,6 +115,11 @@ class PendingRequestFactory
             $headers = $this->addCsrfToken(headers: $headers);
         }
 
+        // The Nimbus headers drive features of the host app, so no other host receives them.
+        if (! $requestRelayData->isCurrentHost) {
+            return $headers;
+        }
+
         return $this->addNimbusHeaders(
             headers: $headers,
             requestRelayData: $requestRelayData,

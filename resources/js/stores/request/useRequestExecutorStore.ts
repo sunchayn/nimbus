@@ -1,4 +1,5 @@
 import { httpClientConfig } from '@/config';
+import { EnvironmentId, EnvironmentSource } from '@/interfaces/generated';
 import type { ErrorPlainResponse, PendingRequest } from '@/interfaces/http';
 import { useConfigStore } from '@/stores/core/useConfigStore';
 import { useEnvironmentVariablesStore } from '@/stores/core/useEnvironmentVariablesStore';
@@ -91,6 +92,13 @@ export const useRequestExecutorStore = defineStore('_requestExecutor', () => {
             const resolve = environmentVariablesStore.createSendResolver();
             const signal = abortController.signal;
 
+            // The server does not know custom environments, so they are sent under one shared id.
+            const activeEnvironment = environmentVariablesStore.activeEnvironment;
+            const environmentId =
+                activeEnvironment.source === EnvironmentSource.Custom
+                    ? EnvironmentId.Custom
+                    : activeEnvironment.id;
+
             return await Promise.race([
                 (async () =>
                     sendRelayRequest({
@@ -105,7 +113,7 @@ export const useRequestExecutorStore = defineStore('_requestExecutor', () => {
                             : request,
                         apiUrl: apiUrl,
                         appBasePath: appBasePath,
-                        environment: environmentVariablesStore.activeEnvironment.id,
+                        environment: environmentId,
                         resetLimiter: resetLimiter,
                         resolve: resolve,
                         signal: signal,

@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Sunchayn\Nimbus\Tests\Integration\Http\Api\Relay;
 
 use Generator;
+use Illuminate\Auth\AuthManager;
+use Illuminate\Contracts\Auth\Guard;
+use Illuminate\Contracts\Auth\UserProvider;
 use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +20,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Sunchayn\Nimbus\Http\Api\Relay\Controllers\NimbusRelayController;
 use Sunchayn\Nimbus\Http\Api\Relay\Requests\NimbusRelayRequest;
 use Sunchayn\Nimbus\Http\Api\Relay\Resources\RelayResponseResource;
+use Sunchayn\Nimbus\Modules\Config\ActiveApplicationResolver;
 use Sunchayn\Nimbus\Modules\Magic\DataTransferObjects\InsightData;
 use Sunchayn\Nimbus\Modules\Relay\Actions\RequestRelayAction;
 use Sunchayn\Nimbus\Modules\Relay\DataTransferObjects\DownloadResponseBodyData;
@@ -24,11 +29,16 @@ use Sunchayn\Nimbus\Modules\Relay\DataTransferObjects\RelayedRequestResponseData
 use Sunchayn\Nimbus\Modules\Relay\DataTransferObjects\RequestRelayData;
 use Sunchayn\Nimbus\Modules\Relay\DataTransferObjects\ResponseCookieData;
 use Sunchayn\Nimbus\Modules\Relay\Services\Authorization\Enums\AuthorizationTypeEnum;
+use Sunchayn\Nimbus\Modules\Relay\Services\Authorization\Exceptions\InvalidAuthorizationValueException;
+use Sunchayn\Nimbus\Modules\Relay\Services\PendingRequest\PendingRequestFactory;
+use Sunchayn\Nimbus\Tests\App\Modules\Relay\Services\Authorization\Handlers\Stubs\DummyAuthenticatable;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(NimbusRelayController::class)]
 #[CoversClass(NimbusRelayRequest::class)]
 #[CoversClass(RelayResponseResource::class)]
+#[CoversClass(PendingRequestFactory::class)]
+#[CoversClass(ActiveApplicationResolver::class)]
 class RelayIntegrationTest extends TestCase
 {
     #[DataProvider('relayRequestProvider')]
@@ -101,7 +111,7 @@ class RelayIntegrationTest extends TestCase
         yield 'POST request without authorization' => [
             'payload' => [
                 'method' => 'POST',
-                'endpoint' => '/test-endpoint',
+                'endpoint' => 'http://localhost/test-endpoint',
                 'body' => ['test' => 'data'],
                 'headers' => [
                     ['key' => 'Content-Type', 'value' => 'application/json'],
@@ -129,7 +139,7 @@ class RelayIntegrationTest extends TestCase
         yield 'GET request with Bearer authorization' => [
             'payload' => [
                 'method' => 'GET',
-                'endpoint' => '/protected-endpoint',
+                'endpoint' => 'http://localhost/protected-endpoint',
                 'authorization' => [
                     'type' => AuthorizationTypeEnum::Bearer->value,
                     'value' => 'test-token-123',
@@ -157,7 +167,7 @@ class RelayIntegrationTest extends TestCase
         yield 'GET request with invalid endpoint' => [
             'payload' => [
                 'method' => 'GET',
-                'endpoint' => '/non-existent-endpoint',
+                'endpoint' => 'http://localhost/non-existent-endpoint',
                 'body' => ' ',
             ],
             'relayResponseStub' => new RelayedRequestResponseData(
@@ -176,7 +186,7 @@ class RelayIntegrationTest extends TestCase
         yield 'POST request with plain text body' => [
             'payload' => [
                 'method' => 'POST',
-                'endpoint' => '/test-endpoint',
+                'endpoint' => 'http://localhost/test-endpoint',
                 'body' => 'plain text content',
                 'headers' => [
                     ['key' => 'Content-Type', 'value' => 'text/plain'],
@@ -216,7 +226,7 @@ class RelayIntegrationTest extends TestCase
             route('nimbus.api.relay'),
             [
                 'method' => 'GET',
-                'endpoint' => '/test-endpoint?flag&filter=a=b&ids[]=1&ids[]=2',
+                'endpoint' => 'http://localhost/test-endpoint?flag&filter=a=b&ids[]=1&ids[]=2',
             ],
         );
 
@@ -227,7 +237,7 @@ class RelayIntegrationTest extends TestCase
             ->once()
             ->withArgs(function (RequestRelayData $requestRelayData): bool {
                 $this->assertSame(
-                    expected: '/test-endpoint',
+                    expected: 'http://localhost/test-endpoint',
                     actual: $requestRelayData->endpoint,
                 );
 
@@ -263,7 +273,7 @@ class RelayIntegrationTest extends TestCase
             route('nimbus.api.relay'),
             [
                 'method' => 'POST',
-                'endpoint' => '/test-endpoint',
+                'endpoint' => 'http://localhost/test-endpoint',
                 'body' => $body,
             ],
         );
@@ -340,7 +350,7 @@ class RelayIntegrationTest extends TestCase
 
         $response = $this->post(route('nimbus.api.relay'), [
             'method' => 'POST',
-            'endpoint' => '/upload',
+            'endpoint' => 'http://localhost/upload',
             'headers' => [['key' => 'Content-Type', 'value' => 'multipart/form-data']],
             'body' => [
                 'title' => 'Holiday',
@@ -417,7 +427,7 @@ class RelayIntegrationTest extends TestCase
 
         $response = $this->postJson(route('nimbus.api.relay'), [
             'method' => 'GET',
-            'endpoint' => '/file',
+            'endpoint' => 'http://localhost/file',
         ]);
 
         // Assert
@@ -454,7 +464,7 @@ class RelayIntegrationTest extends TestCase
 
         // Act
 
-        $response = $this->postJson(route('nimbus.api.relay'), ['method' => 'GET', 'endpoint' => '/test']);
+        $response = $this->postJson(route('nimbus.api.relay'), ['method' => 'GET', 'endpoint' => 'http://localhost/test']);
 
         // Assert
 
@@ -486,7 +496,7 @@ class RelayIntegrationTest extends TestCase
 
         // Act
 
-        $response = $this->postJson(route('nimbus.api.relay'), ['method' => 'GET', 'endpoint' => '/test']);
+        $response = $this->postJson(route('nimbus.api.relay'), ['method' => 'GET', 'endpoint' => 'http://localhost/test']);
 
         // Assert
 
@@ -500,6 +510,8 @@ class RelayIntegrationTest extends TestCase
     public function test_it_accepts_bearer_authorization_on_a_other_environment(): void
     {
         // Arrange
+
+        $this->configureEnvironments();
 
         $requestRelayActionMock = $this->mock(RequestRelayAction::class);
 
@@ -539,10 +551,87 @@ class RelayIntegrationTest extends TestCase
         $response->assertOk();
     }
 
+    #[DataProvider('environmentProvider')]
+    public function test_it_accepts_the_environments_the_server_knows(string $environment, string $endpoint): void
+    {
+        // Arrange
+
+        $this->configureEnvironments();
+
+        $requestRelayActionMock = $this->mock(RequestRelayAction::class);
+
+        // Anticipate
+
+        $requestRelayActionMock
+            ->shouldReceive('execute')
+            ->andReturn($this->makeRelayedRequestResponseDataObject(null));
+
+        // Act
+
+        $response = $this->postJson(route('nimbus.api.relay'), [
+            'method' => 'GET',
+            'endpoint' => $endpoint,
+            'environment' => $environment,
+        ]);
+
+        // Assert
+
+        $response->assertOk();
+    }
+
+    public static function environmentProvider(): Generator
+    {
+        yield 'the current host' => [
+            'environment' => 'current',
+            'endpoint' => 'http://localhost/api/users',
+        ];
+
+        yield 'a custom environment of the browser' => [
+            'environment' => 'custom',
+            'endpoint' => 'https://anything.example.com/api/users',
+        ];
+
+        yield 'an enabled configured environment' => [
+            'environment' => 'staging',
+            'endpoint' => 'https://staging.example.com/api/users',
+        ];
+    }
+
+    public function test_it_returns_a_message_when_the_user_to_authorize_is_not_found(): void
+    {
+        // Arrange
+
+        $this->configureEnvironments();
+
+        $requestRelayActionMock = $this->mock(RequestRelayAction::class);
+
+        // Anticipate
+
+        $requestRelayActionMock
+            ->shouldReceive('execute')
+            ->andThrow(InvalidAuthorizationValueException::becauseUserIsNotFound());
+
+        // Act
+
+        $response = $this->postJson(route('nimbus.api.relay'), [
+            'method' => 'GET',
+            'endpoint' => 'http://localhost/api/users',
+            'authorization' => ['type' => 'impersonate', 'value' => '99999'],
+        ]);
+
+        // Assert
+
+        $response
+            ->assertUnprocessable()
+            ->assertJsonPath('message', "User ID didn't resolve to a user to impersonate.");
+    }
+
     #[DataProvider('validationFailureProvider')]
     public function test_it_validates_requests(array $payload, string $field): void
     {
         // Arrange
+
+        $this->configureEnvironments();
 
         $requestRelayActionSpy = $this->spy(RequestRelayAction::class);
 
@@ -566,7 +655,7 @@ class RelayIntegrationTest extends TestCase
     {
         yield 'missing method' => [
             'payload' => [
-                'endpoint' => '/test-endpoint',
+                'endpoint' => 'http://localhost/test-endpoint',
             ],
             'field' => 'method',
         ];
@@ -581,7 +670,7 @@ class RelayIntegrationTest extends TestCase
         yield 'current user authorization on a non current host environment' => [
             'payload' => [
                 'method' => 'GET',
-                'endpoint' => '/test-endpoint',
+                'endpoint' => 'https://staging.example.com/test-endpoint',
                 'environment' => 'staging',
                 'authorization' => ['type' => 'current-user'],
             ],
@@ -591,7 +680,7 @@ class RelayIntegrationTest extends TestCase
         yield 'impersonate authorization on a non current host environment' => [
             'payload' => [
                 'method' => 'GET',
-                'endpoint' => '/test-endpoint',
+                'endpoint' => 'https://example.com/test-endpoint',
                 'environment' => 'production',
                 'authorization' => ['type' => 'impersonate', 'value' => '1'],
             ],
@@ -601,7 +690,7 @@ class RelayIntegrationTest extends TestCase
         yield 'method is an array' => [
             'payload' => [
                 'method' => ['GET'],
-                'endpoint' => '/test-endpoint',
+                'endpoint' => 'http://localhost/test-endpoint',
             ],
             'field' => 'method',
         ];
@@ -609,7 +698,7 @@ class RelayIntegrationTest extends TestCase
         yield 'method is not a token' => [
             'payload' => [
                 'method' => 'GET /admin',
-                'endpoint' => '/test-endpoint',
+                'endpoint' => 'http://localhost/test-endpoint',
             ],
             'field' => 'method',
         ];
@@ -622,10 +711,89 @@ class RelayIntegrationTest extends TestCase
             'field' => 'endpoint',
         ];
 
+        yield 'headers is a string' => [
+            'payload' => [
+                'method' => 'GET',
+                'endpoint' => 'http://localhost/test-endpoint',
+                'headers' => 'X-Test: 1',
+            ],
+            'field' => 'headers',
+        ];
+
+        yield 'header value holds a line break' => [
+            'payload' => [
+                'method' => 'GET',
+                'endpoint' => 'http://localhost/test-endpoint',
+                'headers' => [['key' => 'X-Test', 'value' => "a\r\nX-Injected: 1"]],
+            ],
+            'field' => 'headers.0.value',
+        ];
+
+        yield 'header name holds a space' => [
+            'payload' => [
+                'method' => 'GET',
+                'endpoint' => 'http://localhost/test-endpoint',
+                'headers' => [['key' => 'bad name', 'value' => '1']],
+            ],
+            'field' => 'headers.0.key',
+        ];
+
+        yield 'endpoint without a host' => [
+            'payload' => [
+                'method' => 'GET',
+                'endpoint' => '/_demo/echo',
+            ],
+            'field' => 'endpoint',
+        ];
+
+        yield 'malformed endpoint' => [
+            'payload' => [
+                'method' => 'GET',
+                'endpoint' => 'http://[::1',
+            ],
+            'field' => 'endpoint',
+        ];
+
+        yield 'impersonate value is an array' => [
+            'payload' => [
+                'method' => 'GET',
+                'endpoint' => 'http://localhost/test-endpoint',
+                'authorization' => ['type' => 'impersonate', 'value' => ['1']],
+            ],
+            'field' => 'authorization.value',
+        ];
+
+        yield 'bearer value is an array' => [
+            'payload' => [
+                'method' => 'GET',
+                'endpoint' => 'http://localhost/test-endpoint',
+                'authorization' => ['type' => 'bearer', 'value' => ['1']],
+            ],
+            'field' => 'authorization.value',
+        ];
+
+        yield 'environment is not configured' => [
+            'payload' => [
+                'method' => 'GET',
+                'endpoint' => 'https://nowhere.example.com/test-endpoint',
+                'environment' => 'nowhere',
+            ],
+            'field' => 'environment',
+        ];
+
+        yield 'environment is disabled' => [
+            'payload' => [
+                'method' => 'GET',
+                'endpoint' => 'https://sleeping.example.com/test-endpoint',
+                'environment' => 'sleeping',
+            ],
+            'field' => 'environment',
+        ];
+
         yield 'invalid authorization type' => [
             'payload' => [
                 'method' => 'GET',
-                'endpoint' => '/test-endpoint',
+                'endpoint' => 'http://localhost/test-endpoint',
                 'authorization' => [
                     'type' => 'invalid-type',
                     'value' => 'test-value',
@@ -735,6 +903,149 @@ class RelayIntegrationTest extends TestCase
         $response->assertJsonStructure(['message', 'exception', 'trace']);
     }
 
+    public function test_it_sends_nimbus_credentials_to_the_current_host(): void
+    {
+        // Arrange
+
+        $this->configureEnvironments();
+
+        config()->set('nimbus.applications.main.auth', [
+            'guard' => 'web',
+            'special' => ['injector' => 'actor_header'],
+        ]);
+
+        $this->fakeAuthentication();
+
+        Http::fake(['localhost/*' => Http::response('{}', 200)]);
+
+        $this->withSession(['_token' => 'csrf-token']);
+
+        // Act
+
+        $response = $this
+            ->withHeader('X-Nimbus-Transaction-Mode', '1')
+            ->withHeader('X-Nimbus-Time-Travel', '2030-01-01')
+            ->postJson(route('nimbus.api.relay'), [
+                'method' => 'GET',
+                'endpoint' => 'http://localhost/api/users',
+                'authorization' => ['type' => 'impersonate', 'value' => '7'],
+            ]);
+
+        // Assert
+
+        $response->assertOk();
+
+        Http::assertSent(function (Request $request): bool {
+            $this->assertSame(['web:7'], $request->header('X-Nimbus-Actor'));
+            $this->assertSame(['csrf-token'], $request->header('X-CSRF-TOKEN'));
+            $this->assertSame(['1'], $request->header('x-nimbus-transaction-mode'));
+            $this->assertSame(['2030-01-01'], $request->header('x-nimbus-time-travel'));
+
+            return true;
+        });
+    }
+
+    public function test_it_keeps_nimbus_credentials_away_from_another_host_chosen_as_current(): void
+    {
+        // Arrange
+
+        $this->configureEnvironments();
+
+        Http::fake(['other.example.com/*' => Http::response('{}', 200)]);
+
+        $this->withSession(['_token' => 'csrf-token']);
+
+        // Act
+
+        $response = $this
+            ->withHeader('X-Nimbus-Transaction-Mode', '1')
+            ->withHeader('X-Nimbus-Time-Travel', '2030-01-01')
+            ->withHeader('X-Nimbus-Reset-Limiter', '1')
+            ->postJson(route('nimbus.api.relay'), [
+                'method' => 'GET',
+                'endpoint' => 'https://other.example.com/api/users',
+                'environment' => 'current',
+                'authorization' => ['type' => 'bearer', 'value' => 'typed-token'],
+                'headers' => [['key' => 'X-Typed', 'value' => 'typed']],
+            ]);
+
+        // Assert
+
+        $response->assertOk();
+
+        Http::assertSent(function (Request $request): bool {
+            $this->assertSame(['Bearer typed-token'], $request->header('Authorization'));
+            $this->assertSame(['typed'], $request->header('x-typed'));
+
+            $receivedNames = array_map(strtolower(...), array_keys($request->headers()));
+
+            foreach (['x-csrf-token', 'x-nimbus-actor', 'x-nimbus-transaction-mode', 'x-nimbus-time-travel', 'x-nimbus-reset-limiter', 'x-nimbus-insight'] as $name) {
+                $this->assertNotContains($name, $receivedNames, $name);
+            }
+
+            return true;
+        });
+    }
+
+    public function test_it_keeps_nimbus_credentials_away_from_a_configured_environment(): void
+    {
+        // Arrange
+
+        $this->configureEnvironments();
+
+        Http::fake(['staging.example.com/*' => Http::response('{}', 200)]);
+
+        $this->withSession(['_token' => 'csrf-token']);
+
+        // Act
+
+        $response = $this
+            ->withHeader('X-Nimbus-Transaction-Mode', '1')
+            ->postJson(route('nimbus.api.relay'), [
+                'method' => 'GET',
+                'endpoint' => 'https://staging.example.com/api/users',
+                'environment' => 'staging',
+            ]);
+
+        // Assert
+
+        $response->assertOk();
+
+        Http::assertSent(function (Request $request): bool {
+            $receivedNames = array_map(strtolower(...), array_keys($request->headers()));
+
+            $this->assertNotContains('x-csrf-token', $receivedNames);
+            $this->assertNotContains('x-nimbus-transaction-mode', $receivedNames);
+
+            return true;
+        });
+    }
+
+    public function test_it_refuses_a_user_authorization_for_another_host(): void
+    {
+        // Arrange
+
+        $this->configureEnvironments();
+
+        $this->fakeAuthentication();
+
+        // Act
+
+        $response = $this->postJson(route('nimbus.api.relay'), [
+            'method' => 'GET',
+            'endpoint' => 'https://other.example.com/api/users',
+            'authorization' => ['type' => 'impersonate', 'value' => '7'],
+        ]);
+
+        // Assert
+
+        $response
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('authorization.type');
+
+        Http::assertNothingSent();
+    }
+
     public function test_it_integrates(): void
     {
         // Arrange
@@ -744,7 +1055,7 @@ class RelayIntegrationTest extends TestCase
 
         $payload = [
             'method' => 'GET',
-            'endpoint' => '/test-endpoint',
+            'endpoint' => 'http://localhost/test-endpoint',
             'body' => ['test' => 'data'],
         ];
 
@@ -769,6 +1080,35 @@ class RelayIntegrationTest extends TestCase
             'duration',
             'timestamp',
         ]);
+    }
+
+    /*
+     * Helpers.
+     */
+
+    private function fakeAuthentication(): void
+    {
+        $userProvider = $this->mock(UserProvider::class);
+        $userProvider->shouldReceive('retrieveById')->with(7)->andReturn(new DummyAuthenticatable(id: 7));
+
+        $guard = $this->mock(Guard::class);
+        $guard->shouldReceive('getProvider')->andReturn($userProvider);
+
+        $authManager = $this->mock(AuthManager::class);
+        $authManager->shouldReceive('guard')->andReturn($guard);
+
+        app()->instance('auth', $authManager);
+    }
+
+    private function configureEnvironments(): void
+    {
+        config()->set('nimbus.environments', [
+            'staging' => ['name' => 'Staging', 'base_url' => 'https://staging.example.com', 'enabled' => true],
+            'production' => ['name' => 'Production', 'base_url' => 'https://example.com', 'enabled' => true],
+            'sleeping' => ['name' => 'Sleeping', 'base_url' => 'https://sleeping.example.com', 'enabled' => false],
+        ]);
+
+        config()->set('nimbus.base_url', 'http://localhost');
     }
 
     /*

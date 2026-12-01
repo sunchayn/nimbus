@@ -53,11 +53,11 @@ class AuthorizationHandlerFactory
     protected function buildImpersonateHandler(string|array|null $rawValue, ?string $guard = null): ImpersonateUserAuthorizationHandler
     {
         if ($rawValue === null) {
-            throw new \InvalidArgumentException('Impersonate user ID cannot be null.');
+            throw InvalidAuthorizationValueException::becauseUserIdIsMissing();
         }
 
         if (! is_string($rawValue) || $rawValue === '') {
-            throw new \InvalidArgumentException('Impersonate user ID must be a non empty string.');
+            throw InvalidAuthorizationValueException::becauseUserIdIsMissing();
         }
 
         // Numeric keys stay integers, any other key type (UUID, ULID) is passed as written.
@@ -72,7 +72,7 @@ class AuthorizationHandlerFactory
         $rawValue = $authorizationCredentials->value;
 
         if (! is_string($rawValue) || $rawValue === '') {
-            throw new \InvalidArgumentException('Token user ID must be a non empty string.');
+            throw InvalidAuthorizationValueException::becauseUserIdIsMissing();
         }
 
         return resolve(TokenForUserAuthorizationHandler::class, [
@@ -88,7 +88,7 @@ class AuthorizationHandlerFactory
     protected function buildBearerHandler(string|array|null $rawValue): BearerAuthorizationHandler
     {
         if (! is_string($rawValue)) {
-            throw new \InvalidArgumentException('Bearer token must be a string');
+            throw InvalidAuthorizationValueException::becauseBearerTokenValueIsNotString();
         }
 
         return resolve(BearerAuthorizationHandler::class, ['token' => $rawValue]);
@@ -100,7 +100,7 @@ class AuthorizationHandlerFactory
     protected function buildBasicHandler(string|array|null $rawValue): BasicAuthAuthorizationHandler
     {
         if (! is_array($rawValue)) {
-            throw new \InvalidArgumentException('Basic auth credentials must be an array');
+            throw InvalidAuthorizationValueException::becauseBasicAuthCredentialsAreInvalid();
         }
 
         return BasicAuthAuthorizationHandler::fromArray($rawValue);

@@ -26,7 +26,17 @@ Use the **Authorization** tab to send a request as a user, with a token, or with
 | Impersonate User with ID | Special | Act as any user without logging in. |
 | Token for user | Special | Send a real personal access token for a user. |
 
-The three special types run on the current host only. When another environment is active, they are disabled. See [Environments](/guide/send-requests/environments).
+The three special types run on the current host only. When another environment is active, they are disabled. The server also checks the host of the endpoint, so it refuses these types with a message when the endpoint points at another host. See [Environments](/guide/send-requests/environments).
+
+### What goes only to the current host
+
+Nimbus creates some credentials itself. It sends them only when the host and port of the endpoint match the base URL of the current host, which is `base_url` in `config/nimbus.php` or the host of the page.
+
+- The session cookies of the logged-in user, the `X-Nimbus-Actor` header, the remember me cookie, the JWT and the personal access token of the special types.
+- The `X-CSRF-TOKEN` header.
+- The Nimbus headers for transaction mode, time travel, the rate limiter reset and sandbox.
+
+A bearer token, basic auth and headers that you type are sent as you typed them, to any host. A redirect that leaves the current host can still carry them, so turn off **Follow redirects** when you do not trust the target.
 
 The default type for new requests is set in **Settings**. A new tab for a route that requires authentication starts with the last authorization you used when the current one is **None**.
 

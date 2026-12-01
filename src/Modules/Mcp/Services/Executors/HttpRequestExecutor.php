@@ -65,7 +65,7 @@ class HttpRequestExecutor implements RequestExecutor
             queryParameters: $executionRequest->query,
             transactionMode: $executionRequest->transactionMode,
             environment: $executionRequest->environment,
-            isCurrentHost: $executionRequest->environment === EnvironmentIdEnum::Current->value,
+            isCurrentHost: $this->activeApplicationResolver->isCurrentHost($endpoint),
         );
     }
 

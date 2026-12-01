@@ -18,11 +18,21 @@ class InvalidAuthorizationValueException extends RuntimeException
 
     public const USER_CANNOT_HAVE_TOKENS = 6;
 
+    public const USER_ID_IS_MISSING = 7;
+
     public static function becauseUserCannotHaveTokens(): self
     {
         return new self(
             message: 'The user model cannot create tokens. Use the `HasApiTokens` trait of Sanctum or Passport.',
             code: self::USER_CANNOT_HAVE_TOKENS,
+        );
+    }
+
+    public static function becauseUserIdIsMissing(): self
+    {
+        return new self(
+            message: 'The user ID is required for this authorization type.',
+            code: self::USER_ID_IS_MISSING,
         );
     }
 
