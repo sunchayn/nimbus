@@ -108,6 +108,83 @@ class GetConcreteValueFromAstExprActionFunctionalTest extends TestCase
             'expectedValueClass' => ScalarAstContextValue::class,
         ];
 
+        yield 'array union keeps the left keys' => [
+            'exprCode' => '$a + ["a" => 2, "b" => 3]',
+            'expectedValue' => ['a' => 1, 'b' => 3],
+            'expectedValueClass' => ArrayAstContextValue::class,
+            'context' => new VariablesContext([new ArrayAstContextValue(value: ['a' => 1], variableName: 'a')]),
+        ];
+
+        yield 'array union with an unknown side is unresolved' => [
+            'exprCode' => '$unknown + ["b" => 3]',
+            'expectedValue' => null,
+            'expectedValueClass' => ScalarAstContextValue::class,
+        ];
+
+        yield 'array_merge' => [
+            'exprCode' => 'array_merge($a, ["b" => 2])',
+            'expectedValue' => ['a' => 1, 'b' => 2],
+            'expectedValueClass' => ArrayAstContextValue::class,
+            'context' => new VariablesContext([new ArrayAstContextValue(value: ['a' => 1], variableName: 'a')]),
+        ];
+
+        yield 'array_merge with an unknown argument is unresolved' => [
+            'exprCode' => 'array_merge($unknown, ["b" => 2])',
+            'expectedValue' => null,
+            'expectedValueClass' => ScalarAstContextValue::class,
+        ];
+
+        yield 'array_merge with a spread argument is unresolved' => [
+            'exprCode' => 'array_merge(...$a)',
+            'expectedValue' => null,
+            'expectedValueClass' => ScalarAstContextValue::class,
+            'context' => new VariablesContext([new ArrayAstContextValue(value: [['a' => 1]], variableName: 'a')]),
+        ];
+
+        yield 'array spread keeps string keys' => [
+            'exprCode' => '[...$a, "b" => 2]',
+            'expectedValue' => ['a' => 1, 'b' => 2],
+            'expectedValueClass' => ArrayAstContextValue::class,
+            'context' => new VariablesContext([new ArrayAstContextValue(value: ['a' => 1], variableName: 'a')]),
+        ];
+
+        yield 'array spread renumbers integer keys' => [
+            'exprCode' => '["x", ...$a]',
+            'expectedValue' => ['x', 'y'],
+            'expectedValueClass' => ArrayAstContextValue::class,
+            'context' => new VariablesContext([new ArrayAstContextValue(value: [5 => 'y'], variableName: 'a')]),
+        ];
+
+        yield 'array spread of an unknown value is unresolved' => [
+            'exprCode' => '[...$unknown, "b" => 2]',
+            'expectedValue' => null,
+            'expectedValueClass' => ScalarAstContextValue::class,
+        ];
+
+        yield 'implode of literals' => [
+            'exprCode' => '"in:" . implode(",", ["x", "y"])',
+            'expectedValue' => 'in:x,y',
+            'expectedValueClass' => ScalarAstContextValue::class,
+        ];
+
+        yield 'implode with an unknown element is unresolved' => [
+            'exprCode' => 'implode(",", ["x", $unknown])',
+            'expectedValue' => null,
+            'expectedValueClass' => ScalarAstContextValue::class,
+        ];
+
+        yield 'concatenation with an unknown side is unresolved' => [
+            'exprCode' => '"max:" . $unknown',
+            'expectedValue' => null,
+            'expectedValueClass' => ScalarAstContextValue::class,
+        ];
+
+        yield 'unsupported function is unresolved' => [
+            'exprCode' => 'strtoupper("a")',
+            'expectedValue' => null,
+            'expectedValueClass' => ScalarAstContextValue::class,
+        ];
+
         yield 'new object instance' => [
             'exprCode' => 'new \stdClass()',
             'expectedValue' => 'stdClass',
@@ -312,6 +389,79 @@ class GetConcreteValueFromAstExprActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertNull($result->getValue());
+    }
+
+    #[DataProvider('classConstantProvider')]
+    public function test_it_resolves_constants_of_the_current_class(string $exprCode, mixed $expectedValue): void
+    {
+        // Arrange
+
+        $parser = (new ParserFactory)->createForNewestSupportedVersion();
+
+        $stmts = $parser->parse('<?php $val = '.$exprCode.';') ?? [];
+
+        $assignNode = (new NodeFinder)->findFirstInstanceOf($stmts, Node\Expr\Assign::class);
+
+        $classQuery = ClassQuery::from(ConstantsHelper::class);
+
+        // Act
+
+        $result = (new GetConcreteValueFromAstExprAction)->execute($assignNode->expr, classQuery: $classQuery);
+
+        // Assert
+
+        $this->assertSame($expectedValue, $result->getValue());
+    }
+
+    public static function classConstantProvider(): Generator
+    {
+        yield 'self scalar constant' => [
+            'exprCode' => 'self::RULE',
+            'expectedValue' => 'required|integer',
+        ];
+
+        yield 'static scalar constant' => [
+            'exprCode' => 'static::RULE',
+            'expectedValue' => 'required|integer',
+        ];
+
+        yield 'class name scalar constant' => [
+            'exprCode' => 'ConstantsHelper::RULE',
+            'expectedValue' => 'required|integer',
+        ];
+
+        yield 'fully qualified class name constant' => [
+            'exprCode' => '\\'.ConstantsHelper::class.'::RULE',
+            'expectedValue' => 'required|integer',
+        ];
+
+        yield 'array constant' => [
+            'exprCode' => 'self::RULES',
+            'expectedValue' => [
+                'required',
+                'integer',
+            ],
+        ];
+
+        yield 'constant used in concatenation' => [
+            'exprCode' => '"min:" . self::MIN',
+            'expectedValue' => 'min:3',
+        ];
+
+        yield 'unknown constant' => [
+            'exprCode' => 'self::MISSING',
+            'expectedValue' => null,
+        ];
+
+        yield 'constant of another class' => [
+            'exprCode' => '\\stdClass::RULE',
+            'expectedValue' => null,
+        ];
+
+        yield 'self class name' => [
+            'exprCode' => 'self::class',
+            'expectedValue' => ConstantsHelper::class,
+        ];
     }
 
     public function test_it_resolves_scalar_return_value_from_this_method_call(): void
@@ -609,4 +759,13 @@ class StaticCallHelper
     {
         return fopen('php://memory', 'r');
     }
+}
+
+class ConstantsHelper
+{
+    public const RULE = 'required|integer';
+
+    public const RULES = ['required', 'integer'];
+
+    public const MIN = 3;
 }

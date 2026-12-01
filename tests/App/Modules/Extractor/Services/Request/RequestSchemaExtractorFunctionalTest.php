@@ -13,6 +13,7 @@ use Sunchayn\Nimbus\Modules\Extractor\Services\Request\Strategies\InlineRequestV
 use Sunchayn\Nimbus\Modules\Extractor\Services\Request\Strategies\SpatieDataObjectStrategy;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\Schema;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\StringSchemaProperty;
+use Sunchayn\Nimbus\Tests\App\Modules\Extractor\Services\Request\Strategies\Stubs\InlineRulesFormsControllerStub;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(RequestSchemaExtractor::class)]
@@ -123,6 +124,35 @@ class RequestSchemaExtractorFunctionalTest extends TestCase
             ->with($routeMock);
 
         $this->assertTrue($actual->isEmpty());
+    }
+
+    public function test_it_keeps_the_hints_of_a_schema_when_it_adds_query_parameters(): void
+    {
+        // Arrange
+
+        $routeMock = $this->mock(Route::class);
+
+        // Anticipate
+
+        $routeMock->shouldReceive('methods')->andReturn(['GET']);
+        $routeMock->shouldReceive('getControllerClass')->andReturn(InlineRulesFormsControllerStub::class);
+        $routeMock->shouldReceive('getActionMethod')->andReturn('unreadableWithQuery');
+
+        $this->formRequestStrategyMock->shouldReceive('attempt')->andReturn(null);
+        $this->spatieDataObjectStrategyMock->shouldReceive('attempt')->andReturn(null);
+        $this->inlineRequestValidatorStrategyMock
+            ->shouldReceive('attempt')
+            ->andReturn(new Schema(properties: [], hints: ['Some rules could not be read']));
+
+        // Act
+
+        $actual = $this->extractor->extract($routeMock);
+
+        // Assert
+
+        $this->assertSame(['page'], array_keys($actual->toJsonSchema()['properties']));
+
+        $this->assertSame(['Some rules could not be read'], $actual->hints);
     }
 
     public function test_it_handles_null_route(): void

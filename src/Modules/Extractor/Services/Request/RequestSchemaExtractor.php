@@ -80,6 +80,6 @@ class RequestSchemaExtractor
             array_values(array_diff($this->readRequestQueryKeysAction->execute($controllerClass, $method), $known)),
         );
 
-        return $extra === [] ? $schema : new Schema([...$schema->properties, ...$extra], $schema->extractionError);
+        return $extra === [] ? $schema : new Schema([...$schema->properties, ...$extra], $schema->extractionError, $schema->hints);
     }
 }

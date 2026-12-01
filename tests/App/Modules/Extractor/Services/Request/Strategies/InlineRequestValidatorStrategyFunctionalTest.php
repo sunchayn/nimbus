@@ -201,10 +201,12 @@ class InlineRequestValidatorStrategyFunctionalTest extends TestCase
             'Route extraction must not execute static or instantiation side-effects in variable assignments.'
         );
 
-        if ($expectRules) {
-            $this->assertNotNull($schema);
-        } else {
-            $this->assertNull($schema);
+        $this->assertNotNull($schema);
+
+        if (! $expectRules) {
+            $this->assertTrue($schema->isEmpty());
+
+            $this->assertNotEmpty($schema->hints);
         }
     }
 
