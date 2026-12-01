@@ -39,7 +39,7 @@ The site is served from `/docs/`, so local pages open at `http://localhost:5173/
 
 ## Deployment
 
-The docs are built and deployed with the demo site. A release triggers the nimbus-dev deploy, which builds the docs from the tag that is installed and serves them under `/docs/`. The build output is `wiki/website/dist`. Page addresses have no `.html` ending, so the server must try the `.html` file for a path.
+The docs are built and deployed with the demo site. A release triggers the nimbus-dev deploy, which builds the docs from the tag that is installed and serves them under `/docs/`. It builds them from the `base` branch when that tag has no docs site. The build output is `wiki/website/dist`. Page addresses have no `.html` ending, so the server must try the `.html` file for a path.
 
 To publish docs changes without a release, run the nimbus-dev deploy workflow by hand and turn on `docs_from_base`. It builds the docs from the `base` branch.
 
@@ -49,7 +49,7 @@ The wiki searches in the browser until Algolia is set up. To use Algolia, copy `
 
 Run `npm run docs:sync-search` to update the index after the wiki changes. It builds the records from the pages and replaces the index with them. It needs a write key with the `addObject`, `editSettings` and `deleteIndex` permissions on the index and on its `_tmp` copy. Keep that key out of the repository.
 
-The deploy does not sync the index. It reads the app ID, the search key and the index name from the `production` environment of the nimbus-dev repository.
+The deploy syncs the index after the site is live. It reads the app ID, the search key and the index name from the variables of the `production` environment in the nimbus-dev repository. It reads the write key from the `ALGOLIA_WRITE_KEY` secret of the same environment.
 
 The empty search window suggests a few pages. Edit the list in `theme/components/SearchDiscover.vue`.
 

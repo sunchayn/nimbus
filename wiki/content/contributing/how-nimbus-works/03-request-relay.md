@@ -11,9 +11,9 @@ The SPA never calls the target API directly. It posts the request to the relay e
 <Flow label="Request relay">
     <FlowStep title="SPA" code="POST /nimbus/api/relay">Posts the built request. The prefix is configurable.</FlowStep>
     <FlowStep title="Validate" code="NimbusRelayController">Builds a RequestRelayData.</FlowStep>
-    <FlowStep title="Build the request" code="RequestRelayAction">Uses the Laravel Http client.</FlowStep>
+    <FlowStep title="Build the request" code="PendingRequestFactory">Uses the Laravel Http client.</FlowStep>
     <FlowStep title="Authorize" code="AuthorizationHandlerFactory">A created token is revoked after the response.</FlowStep>
-    <FlowStep title="Send">The target application handles the request.</FlowStep>
+    <FlowStep title="Send" code="SendPendingRequestAction">The target application handles the request.</FlowStep>
     <FlowBranch label="Response">
         <FlowStep title="Dump and die" code="DumpAndDieResponse">Shown in the dump viewer.</FlowStep>
         <FlowStep title="Any other response">Used as it is.</FlowStep>
@@ -47,6 +47,6 @@ Header names live in `NimbusHeaderEnum` and in the listener constants. Keep the 
 
 1. Add a listener in `src/Modules/Magic/Listeners` that reads a new header.
 2. Register it in `NimbusServiceProvider`.
-3. Set the header in `RequestRelayAction` from a new field on `RequestRelayData`.
+3. Set the header in `PendingRequestFactory` from a new field on `RequestRelayData`.
 4. Add the field to `NimbusRelayRequest` and the SPA request builder.
 5. Test the listener on its own and the relay with an integration test.
