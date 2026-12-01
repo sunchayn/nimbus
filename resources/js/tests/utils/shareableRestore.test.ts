@@ -62,6 +62,16 @@ describe('shareableRestore', () => {
         });
     });
 
+    describe('buildRequestFromPayload body', () => {
+        it('restores the body of the selected method and type', () => {
+            const request = buildRequestFromPayload(
+                createPayload({ body: { POST: { json: '{"a":1}' } } }),
+            );
+
+            expect(request.body).toBe('{"a":1}');
+        });
+    });
+
     describe('createSynthesizedLog', () => {
         it('marks the log as imported and uses the response duration', () => {
             const log = createSynthesizedLog(

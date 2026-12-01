@@ -51,11 +51,13 @@ export const buildRouteDefinition = (payload: ShareableLinkPayload): RouteDefini
  * Builds a Request object from the shared payload.
  */
 export const buildRequestFromPayload = (payload: ShareableLinkPayload): Request => {
+    const body = payload.body[payload.method]?.[payload.payloadType];
+
     return {
         method: payload.method,
         endpoint: payload.endpoint,
         headers: mapHeadersToParameterContract(payload.headers),
-        body: null,
+        body: typeof body === 'string' ? body : null,
         queryParameters: mapQueryParametersToParameterContract(payload.queryParameters),
         payloadType: payload.payloadType as RequestBodyTypeEnum,
         authorization: payload.authorization as AuthorizationContract,
