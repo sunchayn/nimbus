@@ -85,8 +85,9 @@ jobs:
     steps:
       - name: Check for breaking changes
         id: check-breaking
+        env:
+          BODY: ${{ needs.release-please.outputs.body }}
         run: |
-          BODY="${{ needs.release-please.outputs.body }}"
           if echo "$BODY" | grep -Ei "BREAKING[ -]CHANGE" > /dev/null; then
             echo "Breaking change detected in release notes. Skipping auto-deploy to demo."
             echo "is_breaking=true" >> $GITHUB_OUTPUT
