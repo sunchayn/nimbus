@@ -140,6 +140,31 @@ describe('useTabsStoreUnitTest', () => {
             expect(store.activeTabId).toBe(store.tabs[1].id);
         });
 
+        it('removes the stored cookies toggle of a closed tab and of stale tabs', async () => {
+            // Arrange
+
+            const store = useTabsStore();
+            store.openTab(baseRoute, [baseRoute]);
+            store.openTab(secondRoute, [secondRoute]);
+            const [first, second] = store.tabs.map(tab => tab.id);
+            const prefix = 'nimbus:response-viewer-cookies-decrypted-';
+
+            window.localStorage.setItem(prefix + first, 'true');
+            window.localStorage.setItem(prefix + second, 'true');
+            window.localStorage.setItem(prefix + 'stale-tab', 'true');
+
+            // Act
+
+            store.closeTab(second);
+            await nextTick();
+
+            // Assert
+
+            expect(window.localStorage.getItem(prefix + first)).toBe('true');
+            expect(window.localStorage.getItem(prefix + second)).toBeNull();
+            expect(window.localStorage.getItem(prefix + 'stale-tab')).toBeNull();
+        });
+
         it('closes a tab and updates active tab if necessary', () => {
             // Arrange
 

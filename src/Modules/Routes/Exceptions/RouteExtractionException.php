@@ -83,7 +83,7 @@ abstract class RouteExtractionException extends RuntimeException implements Rout
                     'message' => $previous->getMessage(),
                     'file' => $previous->getFile(),
                     'line' => $previous->getLine(),
-                    'trace' => Str::replace("\n", '<br/>', $previous->getTraceAsString()),
+                    'trace' => Str::replace("\n", '<br/>', e($previous->getTraceAsString())),
                 ] : null,
             ],
             'routeContext' => $this->getRouteContext(),

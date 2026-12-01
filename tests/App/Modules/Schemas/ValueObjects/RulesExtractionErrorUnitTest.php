@@ -45,4 +45,39 @@ class RulesExtractionErrorUnitTest extends TestCase
 
         $this->assertStringContainsString('<b>[no error message]</b>', $html);
     }
+
+    public function test_it_escapes_the_exception_values_and_keeps_its_own_tags(): void
+    {
+        // Arrange
+
+        $exception = new Exception('<img src=x onerror=alert(1)>boom');
+        $error = new RulesExtractionError($exception);
+
+        // Act
+
+        $html = $error->toHtml();
+
+        // Assert
+
+        $this->assertStringContainsString('<b>&lt;img src=x onerror=alert(1)&gt;boom</b><br />', $html);
+        $this->assertStringNotContainsString('<img', $html);
+        $this->assertStringContainsString('<p class="text-xs">', $html);
+        $this->assertStringContainsString('<br >', $html);
+    }
+
+    public function test_it_escapes_the_value_only_once(): void
+    {
+        // Arrange
+
+        $error = new RulesExtractionError(new Exception('a & b'));
+
+        // Act
+
+        $html = $error->toHtml();
+
+        // Assert
+
+        $this->assertStringContainsString('<b>a &amp; b</b>', $html);
+        $this->assertStringNotContainsString('&amp;amp;', $html);
+    }
 }

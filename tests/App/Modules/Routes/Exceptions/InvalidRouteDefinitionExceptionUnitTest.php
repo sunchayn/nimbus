@@ -102,4 +102,21 @@ class InvalidRouteDefinitionExceptionUnitTest extends TestCase
         $this->assertSame($controllerClass, $context['controllerClass']);
         $this->assertSame($controllerMethod, $context['controllerMethod']);
     }
+
+    public function test_it_escapes_the_names_in_the_suggested_solution(): void
+    {
+        // Arrange
+
+        $controllerClass = 'App\\<i>Controller';
+        $controllerMethod = '<img src=x>';
+
+        // Act
+
+        $exception = InvalidRouteDefinitionException::forRoute('/api/test', ['GET'], $controllerClass, $controllerMethod);
+
+        // Assert
+
+        $this->assertStringContainsString("method '&lt;img src=x&gt;' exists in the 'App\\&lt;i&gt;Controller' class", $exception->getSuggestedSolution());
+        $this->assertStringNotContainsString('<img', $exception->getSuggestedSolution());
+    }
 }

@@ -44,7 +44,7 @@ class OpenApiPackageNotInstalledException extends RuntimeException implements Ro
                     'message' => $previous->getMessage(),
                     'file' => $previous->getFile(),
                     'line' => $previous->getLine(),
-                    'trace' => Str::replace("\n", '<br/>', $previous->getTraceAsString()),
+                    'trace' => Str::replace("\n", '<br/>', e($previous->getTraceAsString())),
                 ] : null,
             ],
             'suggestedSolution' => self::SUGGESTED_SOLUTION,

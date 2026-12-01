@@ -18,7 +18,7 @@ import PanelSubHeader from '@/components/layout/PanelSubHeader/PanelSubHeader.vu
 import { type ResponseCookie } from '@/interfaces/http';
 import { useEnvironmentVariablesStore } from '@/stores/core/useEnvironmentVariablesStore';
 import { useTabsStore } from '@/stores/request/useTabsStore';
-import { singletonPersistenceKey } from '@/utils/stores/uniquePersistenceKey';
+import { cookiesDecryptedKey } from '@/utils/stores/tabPersistence';
 import { useClipboard, useStorage } from '@vueuse/core';
 import { computed } from 'vue';
 
@@ -55,12 +55,7 @@ const environmentStore = useEnvironmentVariablesStore();
 
 const isCurrentHost = computed(() => environmentStore.isCurrentHost);
 
-const decryptedCookies = useStorage(
-    singletonPersistenceKey(
-        'response-viewer-cookies-decrypted-' + tabsStore.activeTab?.id,
-    ),
-    false,
-);
+const decryptedCookies = useStorage(cookiesDecryptedKey(tabsStore.activeTab?.id), false);
 
 const { copy, copied } = useClipboard();
 

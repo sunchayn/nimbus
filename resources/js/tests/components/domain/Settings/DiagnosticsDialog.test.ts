@@ -48,6 +48,34 @@ describe('DiagnosticsDialog', () => {
         expect(document.body.textContent).toContain('Missing guard.');
     });
 
+    it('shows an escaped message as text and keeps the link of the server', async () => {
+        // Arrange
+
+        mockedAxios.get.mockResolvedValue({
+            data: [
+                {
+                    name: 'Config',
+                    status: 'failed',
+                    message:
+                        "&lt;img src=x onerror=alert(1)&gt; See <a href='https://example.com'>workaround</a>.",
+                },
+            ],
+        });
+
+        const wrapper = mountDialog();
+
+        // Act
+
+        await wrapper.get('[data-testid="diagnostics-button"]').trigger('click');
+        await flushPromises();
+
+        // Assert
+
+        expect(document.body.textContent).toContain('<img src=x onerror=alert(1)>');
+        expect(document.querySelector('img')).toBeNull();
+        expect(document.querySelector('a[href="https://example.com"]')).not.toBeNull();
+    });
+
     it('shows an error when the checks cannot run', async () => {
         // Arrange
 

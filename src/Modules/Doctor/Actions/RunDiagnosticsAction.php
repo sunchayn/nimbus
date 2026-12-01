@@ -57,7 +57,7 @@ class RunDiagnosticsAction
             $resolver->getRouteExtractionStrategy();
             $resolver->getEnvironments();
         } catch (Throwable $throwable) {
-            return $this->check('Config', DiagnosticStatusEnum::Failed, $throwable->getMessage());
+            return $this->check('Config', DiagnosticStatusEnum::Failed, e($throwable->getMessage()));
         }
 
         return $this->check('Config', DiagnosticStatusEnum::Ok, 'The configuration values are valid.');
@@ -72,7 +72,7 @@ class RunDiagnosticsAction
         try {
             $directory = $this->container->make(ManifestManager::class)->directory();
         } catch (Throwable $throwable) {
-            return $this->check('Snapshot folder', DiagnosticStatusEnum::Failed, $throwable->getMessage());
+            return $this->check('Snapshot folder', DiagnosticStatusEnum::Failed, e($throwable->getMessage()));
         }
 
         // The folder is created on the first save, so the closest existing parent must be writable.
@@ -83,8 +83,8 @@ class RunDiagnosticsAction
         }
 
         return is_writable($existing)
-            ? $this->check('Snapshot folder', DiagnosticStatusEnum::Ok, $directory.' is writable.')
-            : $this->check('Snapshot folder', DiagnosticStatusEnum::Failed, $directory.' is not writable.');
+            ? $this->check('Snapshot folder', DiagnosticStatusEnum::Ok, e($directory).' is writable.')
+            : $this->check('Snapshot folder', DiagnosticStatusEnum::Failed, e($directory).' is not writable.');
     }
 
     private function checkAppKey(): DiagnosticCheckData
@@ -99,22 +99,22 @@ class RunDiagnosticsAction
         try {
             $guard = $this->container->make(ActiveApplicationResolver::class)->getAuthGuard();
         } catch (Throwable $throwable) {
-            return $this->check('Guard', DiagnosticStatusEnum::Failed, $throwable->getMessage());
+            return $this->check('Guard', DiagnosticStatusEnum::Failed, e($throwable->getMessage()));
         }
 
         $guardConfig = $this->repository->get('auth.guards.'.$guard);
 
         if (! is_array($guardConfig)) {
-            return $this->check('Guard', DiagnosticStatusEnum::Failed, sprintf('The guard `%s` is not defined in config/auth.php.', $guard));
+            return $this->check('Guard', DiagnosticStatusEnum::Failed, sprintf('The guard `%s` is not defined in config/auth.php.', e($guard)));
         }
 
         $provider = $guardConfig['provider'] ?? null;
 
         if ($provider !== null && ! is_array($this->repository->get('auth.providers.'.$provider))) {
-            return $this->check('Guard', DiagnosticStatusEnum::Failed, sprintf('The provider `%s` of the guard `%s` is not defined in config/auth.php.', $provider, $guard));
+            return $this->check('Guard', DiagnosticStatusEnum::Failed, sprintf('The provider `%s` of the guard `%s` is not defined in config/auth.php.', e($provider), e($guard)));
         }
 
-        return $this->check('Guard', DiagnosticStatusEnum::Ok, sprintf('The guard `%s` and its provider are defined.', $guard));
+        return $this->check('Guard', DiagnosticStatusEnum::Ok, sprintf('The guard `%s` and its provider are defined.', e($guard)));
     }
 
     private function checkSingleThreadedServer(
@@ -144,10 +144,10 @@ class RunDiagnosticsAction
         try {
             Http::timeout(self::REACHABILITY_TIMEOUT_IN_SECONDS)->withOptions(['verify' => false])->get($baseUrl);
         } catch (ConnectionException $connectionException) {
-            return $this->check('Base URL', DiagnosticStatusEnum::Failed, sprintf('%s is not reachable. %s', $baseUrl, $connectionException->getMessage()));
+            return $this->check('Base URL', DiagnosticStatusEnum::Failed, sprintf('%s is not reachable. %s', e($baseUrl), e($connectionException->getMessage())));
         }
 
-        return $this->check('Base URL', DiagnosticStatusEnum::Ok, $baseUrl.' is reachable.');
+        return $this->check('Base URL', DiagnosticStatusEnum::Ok, e($baseUrl).' is reachable.');
     }
 
     private function check(string $name, DiagnosticStatusEnum $status, string $message): DiagnosticCheckData
