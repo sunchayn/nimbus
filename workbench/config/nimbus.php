@@ -4,7 +4,7 @@ return [
     'prefix' => 'demo',
     'display_app_name' => false,
     'default_application' => 'main',
-    'allowed_envs' => ['testing', 'local', 'staging', 'production'],
+    'allowed_envs' => explode(',', (string) env('NIMBUS_ALLOWED_ENVS', 'local')),
     'nested_folders' => true,
     'snapshot' => (bool) env('NIMBUS_SNAPSHOT', false),
 

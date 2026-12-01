@@ -14,6 +14,7 @@ Nimbus works without the file and uses the defaults below.
 | Option | Default | Description |
 |---|---|---|
 | `prefix` | `'nimbus'` | The URI prefix of the interface. With the default, Nimbus is at `/nimbus`. |
+| `domain` | `null` | Serves Nimbus on this domain only. When `null`, Nimbus answers on every domain of the application. |
 | `allowed_envs` | `['local']` | The application environments where Nimbus is enabled. |
 | `default_application` | `'main'` | The application loaded when none is chosen. |
 | `display_app_name` | `false` | Shows `config('app.name')` next to the Nimbus name in the top bar. |
@@ -30,8 +31,6 @@ Nimbus works without the file and uses the defaults below.
 | `mcp.rate_limit` | `60` | The most requests an agent can send in a minute. `0` turns it off. |
 | `mcp.body_limit` | `20000` | The longest response body returned to an agent, in characters. |
 | `applications` | one application named `main` | The applications Nimbus shows. See below. |
-
-To serve Nimbus on one domain only, add a `domain` key to the file.
 
 ## Allowed environments
 
