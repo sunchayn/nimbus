@@ -1,11 +1,11 @@
 import type { AuthorizationContract } from '@/interfaces';
 import type { RequestLog } from '@/interfaces/history/logs';
 import type { Request, RequestBodyTypeEnum } from '@/interfaces/http';
-import type { Response } from '@/interfaces/http/response';
 import type { RouteDefinition } from '@/interfaces/routes/routes';
 import type { ShareableLinkPayload } from '@/interfaces/share';
 import type { ParameterContract } from '@/interfaces/ui';
 import { ParameterType } from '@/interfaces/ui';
+import { reviveFormData } from '@/utils/stores/formDataSerializer';
 
 /**
  * Maps header objects to ParameterContract format.
@@ -48,6 +48,34 @@ export const buildRouteDefinition = (payload: ShareableLinkPayload): RouteDefini
 };
 
 /**
+ * Rebuilds the FormData values of a payload.
+ * A body that is not text or FormData, as older links hold, becomes null.
+ */
+export const reviveSharedPayload = (
+    payload: ShareableLinkPayload,
+): ShareableLinkPayload => {
+    const revived: ShareableLinkPayload = JSON.parse(
+        JSON.stringify(payload),
+        (_key, value) => reviveFormData(value),
+    );
+
+    // The backend turns an empty object into an array, which loses keys when saved.
+    if (Array.isArray(revived.body)) {
+        revived.body = {};
+    }
+
+    Object.values(revived.body).forEach(contents => {
+        Object.entries(contents ?? {}).forEach(([type, content]) => {
+            if (typeof content !== 'string' && !(content instanceof FormData)) {
+                contents![type] = null;
+            }
+        });
+    });
+
+    return revived;
+};
+
+/**
  * Builds a Request object from the shared payload.
  */
 export const buildRequestFromPayload = (payload: ShareableLinkPayload): Request => {
@@ -55,32 +83,11 @@ export const buildRequestFromPayload = (payload: ShareableLinkPayload): Request 
         method: payload.method,
         endpoint: payload.endpoint,
         headers: mapHeadersToParameterContract(payload.headers),
-        body: null,
+        body: payload.body[payload.method]?.[payload.payloadType] ?? null,
         queryParameters: mapQueryParametersToParameterContract(payload.queryParameters),
         payloadType: payload.payloadType as RequestBodyTypeEnum,
         authorization: payload.authorization as AuthorizationContract,
         routeDefinition: buildRouteDefinition(payload),
-    };
-};
-
-/**
- * Builds a Response object from the shared payload response data.
- */
-export const buildResponseFromPayload = (
-    responseData: NonNullable<ShareableLinkPayload['response']>,
-): Response => {
-    return {
-        status: responseData.status,
-        statusCode: responseData.statusCode,
-        statusText: responseData.statusText,
-        body: responseData.body,
-        sizeInBytes: responseData.sizeInBytes,
-        headers: responseData.headers.map(header => ({
-            key: header.key,
-            value: header.value,
-        })),
-        cookies: responseData.cookies,
-        timestamp: responseData.timestamp,
     };
 };
 
@@ -96,7 +103,31 @@ export const createSynthesizedLog = (payload: ShareableLinkPayload): RequestLog 
         durationInMs: payload.response.durationInMs,
         isProcessing: false,
         request: buildRequestFromPayload(payload),
-        response: buildResponseFromPayload(payload.response),
+        response: payload.response,
+        importedFromShare: true,
+    };
+};
+
+/**
+ * Builds the history log of a payload, or null when the request was never sent.
+ */
+export const buildHistoryLog = (payload: ShareableLinkPayload): RequestLog | null => {
+    const log = payload.requestLog;
+
+    if (!log) {
+        return payload.response ? createSynthesizedLog(payload) : null;
+    }
+
+    const { method, payloadType, body } = log.request;
+
+    return {
+        ...log,
+        request: {
+            ...log.request,
+            body:
+                body === undefined ? (payload.body[method]?.[payloadType] ?? null) : body,
+        },
+        response: log.response ?? payload.response,
         importedFromShare: true,
     };
 };

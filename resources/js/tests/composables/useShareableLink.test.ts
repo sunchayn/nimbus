@@ -1,4 +1,6 @@
 import { useShareableLink } from '@/composables/request/useShareableLink';
+import type { RequestLog } from '@/interfaces/history/logs';
+import { useRequestsHistoryStore } from '@/stores/request/useRequestsHistoryStore';
 import { createTestingPinia } from '@pinia/testing';
 import { setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,14 +22,20 @@ vi.mock('@/utils/shareableLinks', () => ({
     buildShareableUrl: (...args: unknown[]) => buildShareableUrl(...args),
 }));
 
-const setup = (withRequest = true) => {
+const setup = (withRequest = true, response: unknown = null) => {
     setActivePinia(
         createTestingPinia({
             createSpy: vi.fn,
             initialState: {
                 tabs: withRequest
                     ? {
-                          tabs: [{ id: 'tab1', request: { endpoint: 'api/users' } }],
+                          tabs: [
+                              {
+                                  id: 'tab1',
+                                  request: { endpoint: 'api/users' },
+                                  response: response,
+                              },
+                          ],
                           activeTabId: 'tab1',
                       }
                     : { tabs: [], activeTabId: null },
@@ -74,6 +82,26 @@ describe('useShareableLink', () => {
         });
         expect(shareableLink.value).toBe('https://nimbus.test/share#encoded');
         expect(showShareableLinkDialog.value).toBe(true);
+    });
+
+    it('shares the response of the active tab', () => {
+        // Arrange
+
+        const log = { durationInMs: 5, response: { statusCode: 201 } };
+        const { openShareableLinkDialog } = setup(true, log);
+
+        useRequestsHistoryStore().logs = [
+            { response: { statusCode: 500 } } as unknown as RequestLog,
+        ];
+
+        // Act
+
+        openShareableLinkDialog();
+
+        // Assert
+
+        expect(encodeShareablePayload.mock.calls[0][2]).toEqual(log.response);
+        expect(encodeShareablePayload.mock.calls[0][3]).toEqual(log);
     });
 
     it('does nothing without an active request', () => {

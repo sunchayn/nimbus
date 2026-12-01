@@ -1,8 +1,8 @@
 import { useAppToast } from '@/components/base/toast';
 import { useConfigStore } from '@/stores/core/useConfigStore';
 import { useEnvironmentVariablesStore } from '@/stores/core/useEnvironmentVariablesStore';
-import { useRequestsHistoryStore } from '@/stores/request/useRequestsHistoryStore';
 import { useRequestStore } from '@/stores/request/useRequestStore';
+import { useTabsStore } from '@/stores/request/useTabsStore';
 import { buildShareableUrl, encodeShareablePayload } from '@/utils/shareableLinks';
 import { shallowRef, type ShallowRef } from 'vue';
 
@@ -17,7 +17,7 @@ export const useShareableLink = (): {
     const toast = useAppToast();
     const requestStore = useRequestStore();
     const configStore = useConfigStore();
-    const historyStore = useRequestsHistoryStore();
+    const tabsStore = useTabsStore();
     const environmentVariablesStore = useEnvironmentVariablesStore();
 
     const showShareableLinkDialog = shallowRef(false);
@@ -29,13 +29,13 @@ export const useShareableLink = (): {
         }
 
         try {
-            const lastLog = historyStore.lastLog;
+            const activeLog = tabsStore.activeResponse;
 
             const encodedPayload = encodeShareablePayload(
                 requestStore.pendingRequestData,
                 environmentVariablesStore.resolve,
-                lastLog?.response,
-                lastLog ?? undefined,
+                activeLog?.response,
+                activeLog ?? undefined,
                 configStore.activeApplication ?? undefined,
             );
 

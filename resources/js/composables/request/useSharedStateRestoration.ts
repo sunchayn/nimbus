@@ -1,11 +1,16 @@
 import { useAppToast } from '@/components/base/toast';
-import type { RequestLog } from '@/interfaces/history/logs';
+import type { AuthorizationContract } from '@/interfaces/auth/authorization';
+import type { AuthorizationType } from '@/interfaces/generated';
+import type { PendingRequest, RequestBodyTypeEnum } from '@/interfaces/http';
 import type { ShareableLinkPayload, SharedState } from '@/interfaces/share';
+import { ParameterType } from '@/interfaces/ui';
+import type { Tab } from '@/interfaces/ui/tabs';
 import { useSharedStateStore } from '@/stores/core/useSharedStateStore';
 import { useRequestsHistoryStore } from '@/stores/request/useRequestsHistoryStore';
 import { useTabsStore } from '@/stores/request/useTabsStore';
 import { useRoutesStore } from '@/stores/routes/useRoutesStore';
-import { createSynthesizedLog } from '@/utils/shareableRestore';
+import { cloneParameters } from '@/utils/request/pendingRequestBuilders';
+import { buildHistoryLog, reviveSharedPayload } from '@/utils/shareableRestore';
 import { whenever } from '@vueuse/core';
 import { onMounted } from 'vue';
 
@@ -68,19 +73,11 @@ export const useSharedStateRestoration = (): UseSharedStateRestorationResult => 
     /**
      * Adds the shared response to history.
      */
-    const addSharedResponseToHistory = (
-        payload: ShareableLinkPayload,
-        historyStore: ReturnType<typeof useRequestsHistoryStore>,
-    ): void => {
-        if (payload.requestLog) {
-            const importedLog: RequestLog = {
-                ...payload.requestLog,
-                importedFromShare: true,
-            };
-            historyStore.addLog(importedLog);
-        } else if (payload.response) {
-            const synthesizedLog = createSynthesizedLog(payload);
-            historyStore.addLog(synthesizedLog);
+    const addSharedResponseToHistory = (payload: ShareableLinkPayload): void => {
+        const log = buildHistoryLog(payload);
+
+        if (log) {
+            historyStore.addLog(log);
         }
     };
 
@@ -109,9 +106,11 @@ export const useSharedStateRestoration = (): UseSharedStateRestorationResult => 
             return;
         }
 
-        tabsStore.restoreFromSharedPayload(sharedState.payload);
+        const payload = reviveSharedPayload(sharedState.payload);
 
-        addSharedResponseToHistory(sharedState.payload, historyStore);
+        tabsStore.openImportedTab(createTabFromShareableLinkPayload(payload));
+
+        addSharedResponseToHistory(payload);
 
         showRestorationNotification(sharedState);
 
@@ -133,5 +132,98 @@ export const useSharedStateRestoration = (): UseSharedStateRestorationResult => 
     return {
         // Actions
         restoreSharedState: restoreSharedState,
+    };
+};
+
+/*
+ * Helpers.
+ */
+
+/**
+ * Builds a pending request from a shared link payload.
+ */
+const createRequestFromShareableLinkPayload = (
+    payload: ShareableLinkPayload,
+): PendingRequest => {
+    const wasExecuted =
+        payload.response !== undefined && payload.response.durationInMs !== undefined;
+
+    return {
+        method: payload.method.toUpperCase(),
+        endpoint: payload.endpoint,
+        headers: payload.headers.map(
+            (header: { key: string; value: string | number | boolean | null }) => ({
+                key: header.key,
+                value: String(header.value ?? ''),
+                type: ParameterType.Text,
+                enabled: true,
+            }),
+        ),
+        body: payload.body,
+        payloadType: payload.payloadType as RequestBodyTypeEnum,
+        schema: {
+            shape: {},
+            extractionErrors: null,
+        },
+        queryParameters: payload.queryParameters.map(
+            (param: { key: string; value: string; type?: 'text' | 'file' }) => ({
+                key: param.key,
+                value: param.value,
+                type: param.type === 'file' ? ParameterType.File : ParameterType.Text,
+                enabled: true,
+            }),
+        ),
+        authorization: {
+            type: payload.authorization.type as AuthorizationType,
+            value: payload.authorization.value,
+        } as AuthorizationContract,
+        supportedRoutes: [],
+        routeDefinition: {
+            endpoint: payload.endpoint,
+            method: payload.method.toUpperCase(),
+            schema: {
+                shape: {},
+                extractionErrors: null,
+            },
+            shortEndpoint: payload.endpoint,
+        },
+        isProcessing: false,
+        wasExecuted: wasExecuted,
+        durationInMs: payload.response?.durationInMs ?? 0,
+        transactionMode: false,
+        sandbox: [],
+    };
+};
+
+/**
+ * Builds the tab of a shared link, with its response when the request was sent.
+ */
+const createTabFromShareableLinkPayload = (
+    payload: ShareableLinkPayload,
+): Omit<Tab, 'id'> => {
+    const request = createRequestFromShareableLinkPayload(payload);
+
+    return {
+        title: payload.endpoint,
+        method: payload.method,
+        request: request,
+        response:
+            request.wasExecuted && payload.response
+                ? {
+                      durationInMs: payload.response.durationInMs,
+                      isProcessing: false,
+                      request: {
+                          ...request,
+                          headers: cloneParameters(request.headers),
+                          queryParameters: cloneParameters(request.queryParameters),
+                          body: request.body
+                              ? (request.body[request.method]?.[request.payloadType] ??
+                                null)
+                              : null,
+                      },
+                      response: payload.response,
+                      importedFromShare: true,
+                  }
+                : null,
     };
 };

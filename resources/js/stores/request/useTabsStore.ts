@@ -9,7 +9,6 @@ import {
     type SourceGlobalHeaders,
 } from '@/interfaces/http';
 import type { RouteDefinition } from '@/interfaces/routes/routes';
-import type { ShareableLinkPayload } from '@/interfaces/share';
 import type { ParameterContract } from '@/interfaces/ui';
 import { ParameterType } from '@/interfaces/ui';
 import type { Tab } from '@/interfaces/ui/tabs';
@@ -22,7 +21,6 @@ import { HOST_ONLY_AUTHORIZATION_TYPES } from '@/utils/environment';
 import {
     cloneParameters,
     createDefaultAuthorization,
-    createRequestFromShareableLinkPayload,
     restoreResponseBody,
 } from '@/utils/request/pendingRequestBuilders';
 import { buildRequestUrl } from '@/utils/request/requestUrlBuilder';
@@ -715,39 +713,13 @@ export const useTabsStore = defineStore(
             };
         };
 
-        const restoreFromSharedPayload = (payload: ShareableLinkPayload) => {
-            const newRequest = createRequestFromShareableLinkPayload(payload);
-
+        /**
+         * Opens a new tab for a request that was built outside the store.
+         */
+        const openImportedTab = (tab: Omit<Tab, 'id'>) => {
             const id = uuidv4();
-            const newTab: Tab = {
-                id: id,
-                title: payload.endpoint,
-                method: payload.method,
-                request: newRequest,
-                response:
-                    newRequest.wasExecuted && payload.response
-                        ? {
-                              durationInMs: payload.response.durationInMs,
-                              isProcessing: false,
-                              request: {
-                                  ...newRequest,
-                                  headers: cloneParameters(newRequest.headers),
-                                  queryParameters: cloneParameters(
-                                      newRequest.queryParameters,
-                                  ),
-                                  body: newRequest.body
-                                      ? (newRequest.body[newRequest.method]?.[
-                                            newRequest.payloadType
-                                        ] ?? null)
-                                      : null,
-                              },
-                              response: payload.response,
-                              importedFromShare: true,
-                          }
-                        : null,
-            };
 
-            tabs.value.push(newTab);
+            tabs.value.push({ ...tab, id: id });
             activeTabId.value = id;
         };
 
@@ -818,7 +790,7 @@ export const useTabsStore = defineStore(
             restoreFromHistory: restoreFromHistory,
             openSavedRequest: openSavedRequest,
             reloadSavedRequest: reloadSavedRequest,
-            restoreFromSharedPayload: restoreFromSharedPayload,
+            openImportedTab: openImportedTab,
             syncGlobalHeadersWhenApplicable: syncGlobalHeadersWhenApplicable,
             discardUnusableTabs: discardUnusableTabs,
             getRequestUrl: getRequestUrl,
