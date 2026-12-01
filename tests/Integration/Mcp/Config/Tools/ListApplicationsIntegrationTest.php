@@ -48,7 +48,7 @@ class ListApplicationsIntegrationTest extends TestCase
 
         // Act
 
-        $response = $this->callTool(name: 'nimbus_list_applications');
+        $response = $this->callTool(name: 'list_applications');
 
         // Assert
 
@@ -96,7 +96,7 @@ class ListApplicationsIntegrationTest extends TestCase
 
         // Assert
 
-        $tools->assertRegistered('nimbus_list_applications');
+        $tools->assertRegistered('list_applications');
 
         $listApplicationsActionSpy->shouldNotHaveReceived('execute');
     }
@@ -120,7 +120,7 @@ class ListApplicationsIntegrationTest extends TestCase
 
         // Act
 
-        $response = $this->callTool(name: 'nimbus_list_applications');
+        $response = $this->callTool(name: 'list_applications');
 
         // Assert
 
@@ -133,7 +133,7 @@ class ListApplicationsIntegrationTest extends TestCase
     {
         // Act
 
-        $response = $this->callTool(name: 'nimbus_list_applications');
+        $response = $this->callTool(name: 'list_applications');
 
         // Assert
 

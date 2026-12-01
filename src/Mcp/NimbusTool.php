@@ -109,7 +109,7 @@ abstract class NimbusTool implements ToolHandlerInterface
      */
     protected static function applicationProperty(): array
     {
-        return self::stringProperty('An application key from nimbus_list_applications. Leave it out to search every application. Pass it when a route exists in more than one.');
+        return self::stringProperty('An application key from list_applications. Leave it out to search every application. Pass it when a route exists in more than one.');
     }
 
     /**

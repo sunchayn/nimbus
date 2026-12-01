@@ -95,7 +95,7 @@ class HttpRequestExecutor implements RequestExecutor
 
         throw McpToolException::becauseEnvironmentIsNotAllowed(
             message: sprintf('The environment `%s` does not exist or is disabled.', $environment),
-            hint: 'Call nimbus_list_environments to see the environments you can use.',
+            hint: 'Call list_environments to see the environments you can use.',
         );
     }
 }

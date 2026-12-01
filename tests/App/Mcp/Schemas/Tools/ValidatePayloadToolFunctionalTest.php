@@ -24,7 +24,7 @@ class ValidatePayloadToolFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'nimbus_validate_payload',
+            'validate_payload',
             $definition->name,
         );
 

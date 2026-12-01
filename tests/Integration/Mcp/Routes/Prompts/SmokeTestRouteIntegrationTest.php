@@ -30,6 +30,6 @@ class SmokeTestRouteIntegrationTest extends TestCase
         $response
             ->assertOk()
             ->assertSee('POST api/users')
-            ->assertSee('nimbus_send_request');
+            ->assertSee('send_request');
     }
 }

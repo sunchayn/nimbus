@@ -12,7 +12,7 @@ use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\SavedRequest;
 use Sunchayn\Nimbus\Modules\Workspace\Exceptions\WorkspaceException;
 
 /**
- * Sends a saved request through the same safe path as nimbus_send_request.
+ * Sends a saved request through the same safe path as send_request.
  *
  * @final
  */

@@ -24,20 +24,20 @@ class NimbusMcpServerFunctionalTest extends TestCase
     use InteractsWithMcpServer;
 
     private const READ_TOOLS = [
-        'nimbus_list_routes',
-        'nimbus_describe_route',
-        'nimbus_build_payload',
-        'nimbus_validate_payload',
-        'nimbus_decrypt_value',
-        'nimbus_list_applications',
-        'nimbus_list_environments',
-        'nimbus_list_saved_requests',
+        'list_routes',
+        'describe_route',
+        'build_payload',
+        'validate_payload',
+        'decrypt_value',
+        'list_applications',
+        'list_environments',
+        'list_saved_requests',
     ];
 
     private const SEND_TOOLS = [
-        'nimbus_send_request',
-        'nimbus_explain_response',
-        'nimbus_run_request',
+        'send_request',
+        'explain_response',
+        'run_request',
     ];
 
     /**
@@ -72,26 +72,49 @@ class NimbusMcpServerFunctionalTest extends TestCase
         yield 'read level' => [
             'level' => 'read',
             'registered' => self::READ_TOOLS,
-            'notRegistered' => [...self::SEND_TOOLS, 'nimbus_save_request'],
+            'notRegistered' => [...self::SEND_TOOLS, 'save_request'],
         ];
 
         yield 'send level' => [
             'level' => 'send',
             'registered' => [...self::READ_TOOLS, ...self::SEND_TOOLS],
-            'notRegistered' => ['nimbus_save_request'],
+            'notRegistered' => ['save_request'],
         ];
 
         yield 'write level' => [
             'level' => 'write',
-            'registered' => [...self::READ_TOOLS, ...self::SEND_TOOLS, 'nimbus_save_request'],
+            'registered' => [...self::READ_TOOLS, ...self::SEND_TOOLS, 'save_request'],
             'notRegistered' => [],
         ];
 
         yield 'unknown level falls back to read' => [
             'level' => 'unknown',
             'registered' => self::READ_TOOLS,
-            'notRegistered' => [...self::SEND_TOOLS, 'nimbus_save_request'],
+            'notRegistered' => [...self::SEND_TOOLS, 'save_request'],
         ];
+    }
+
+    public function test_it_names_the_tools_without_a_prefix(): void
+    {
+        // Arrange
+
+        config()->set('nimbus.mcp.level', 'write');
+
+        // Act
+
+        $names = $this->listTools()->names('tools');
+
+        // Assert
+
+        $this->assertEqualsCanonicalizing(
+            expected: [...self::READ_TOOLS, ...self::SEND_TOOLS, 'save_request'],
+            actual: $names,
+        );
+        $this->assertSame(expected: $names, actual: array_unique($names));
+
+        foreach ($names as $name) {
+            $this->assertStringStartsNotWith(prefix: 'nimbus_', string: $name);
+        }
     }
 
     public function test_it_registers_the_prompts(): void
@@ -136,17 +159,17 @@ class NimbusMcpServerFunctionalTest extends TestCase
 
         $this->assertSame(
             expected: [
-                'nimbus_list_routes' => true,
-                'nimbus_describe_route' => true,
-                'nimbus_build_payload' => true,
-                'nimbus_validate_payload' => true,
-                'nimbus_decrypt_value' => true,
-                'nimbus_list_applications' => true,
-                'nimbus_list_environments' => true,
-                'nimbus_list_saved_requests' => true,
-                'nimbus_send_request' => false,
-                'nimbus_explain_response' => true,
-                'nimbus_run_request' => false,
+                'list_routes' => true,
+                'describe_route' => true,
+                'build_payload' => true,
+                'validate_payload' => true,
+                'decrypt_value' => true,
+                'list_applications' => true,
+                'list_environments' => true,
+                'list_saved_requests' => true,
+                'send_request' => false,
+                'explain_response' => true,
+                'run_request' => false,
             ],
             actual: $readOnlyHints->all(),
         );
@@ -160,7 +183,7 @@ class NimbusMcpServerFunctionalTest extends TestCase
 
         // Assert
 
-        $inputSchema = collect($tools)->firstWhere('name', 'nimbus_build_payload')['inputSchema'];
+        $inputSchema = collect($tools)->firstWhere('name', 'build_payload')['inputSchema'];
 
         $this->assertSame(
             expected: [
@@ -168,7 +191,7 @@ class NimbusMcpServerFunctionalTest extends TestCase
                 'properties' => [
                     'route' => [
                         'type' => 'string',
-                        'description' => 'A route id from nimbus_list_routes, or a route name.',
+                        'description' => 'A route id from list_routes, or a route name.',
                     ],
                     'mode' => [
                         'type' => 'string',
@@ -181,7 +204,7 @@ class NimbusMcpServerFunctionalTest extends TestCase
                     ],
                     'application' => [
                         'type' => 'string',
-                        'description' => 'An application key from nimbus_list_applications. Leave it out to search every application. Pass it when a route exists in more than one.',
+                        'description' => 'An application key from list_applications. Leave it out to search every application. Pass it when a route exists in more than one.',
                     ],
                 ],
                 'required' => ['route'],
@@ -199,7 +222,7 @@ class NimbusMcpServerFunctionalTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_describe_route',
+            name: 'describe_route',
             arguments: [],
         );
 
@@ -229,7 +252,7 @@ class NimbusMcpServerFunctionalTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_describe_route',
+            name: 'describe_route',
             arguments: [
                 'route' => 'GET nowhere',
             ],
@@ -244,7 +267,7 @@ class NimbusMcpServerFunctionalTest extends TestCase
                 'error' => [
                     'code' => 'ROUTE_NOT_FOUND',
                     'message' => 'No route matches `GET nowhere`.',
-                    'hint' => 'Call nimbus_list_routes to find a route id.',
+                    'hint' => 'Call list_routes to find a route id.',
                 ],
             ],
             actual: $response->errorPayload(),
@@ -271,7 +294,7 @@ class NimbusMcpServerFunctionalTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_describe_route',
+            name: 'describe_route',
             arguments: [
                 'route' => 'GET nowhere',
             ],
@@ -302,7 +325,7 @@ class NimbusMcpServerFunctionalTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_describe_route',
+            name: 'describe_route',
             arguments: [
                 'route' => 'GET nowhere',
             ],
@@ -340,7 +363,7 @@ class NimbusMcpServerFunctionalTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_describe_route',
+            name: 'describe_route',
             arguments: [
                 'route' => 'GET nowhere',
             ],

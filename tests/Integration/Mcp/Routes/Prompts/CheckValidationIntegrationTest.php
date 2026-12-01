@@ -30,6 +30,6 @@ class CheckValidationIntegrationTest extends TestCase
         $response
             ->assertOk()
             ->assertSee('POST api/users')
-            ->assertSee('nimbus_validate_payload');
+            ->assertSee('validate_payload');
     }
 }

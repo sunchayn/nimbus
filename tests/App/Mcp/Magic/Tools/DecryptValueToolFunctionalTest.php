@@ -25,7 +25,7 @@ class DecryptValueToolFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'nimbus_decrypt_value',
+            'decrypt_value',
             $definition->name,
         );
 

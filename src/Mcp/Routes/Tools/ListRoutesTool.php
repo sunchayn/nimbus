@@ -19,7 +19,7 @@ class ListRoutesTool extends NimbusTool
     public function definition(): Tool
     {
         return self::defineTool(
-            name: 'nimbus_list_routes',
+            name: 'list_routes',
             description: 'Lists the routes Nimbus extracted from the application. Each route has an id such as `POST api/users` to use in the other tools.',
             properties: [
                 'search' => self::stringProperty('Text to look for in the route id, URI, or name.'),

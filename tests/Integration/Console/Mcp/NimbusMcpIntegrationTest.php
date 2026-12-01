@@ -302,7 +302,7 @@ class NimbusMcpIntegrationTest extends TestCase
         );
 
         $this->assertContains(
-            needle: 'nimbus_list_routes',
+            needle: 'list_routes',
             haystack: array_column($responses[1]['result']['tools'], 'name'),
         );
 

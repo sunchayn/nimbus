@@ -40,7 +40,7 @@ class ListEnvironmentsIntegrationTest extends TestCase
 
         // Act
 
-        $response = $this->callTool(name: 'nimbus_list_environments');
+        $response = $this->callTool(name: 'list_environments');
 
         // Assert
 
@@ -87,7 +87,7 @@ class ListEnvironmentsIntegrationTest extends TestCase
 
         // Act
 
-        $response = $this->callTool(name: 'nimbus_list_environments');
+        $response = $this->callTool(name: 'list_environments');
 
         // Assert
 
@@ -100,7 +100,7 @@ class ListEnvironmentsIntegrationTest extends TestCase
     {
         // Act
 
-        $response = $this->callTool(name: 'nimbus_list_environments');
+        $response = $this->callTool(name: 'list_environments');
 
         // Assert
 

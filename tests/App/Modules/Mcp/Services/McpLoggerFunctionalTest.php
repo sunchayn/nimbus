@@ -26,7 +26,7 @@ class McpLoggerFunctionalTest extends TestCase
 
         $mcpLogger->warning(
             'Something is off.',
-            ['tool' => 'nimbus_list_routes'],
+            ['tool' => 'list_routes'],
         );
 
         // Assert
@@ -37,7 +37,7 @@ class McpLoggerFunctionalTest extends TestCase
             ->with(
                 LogLevel::WARNING,
                 'Something is off.',
-                ['tool' => 'nimbus_list_routes'],
+                ['tool' => 'list_routes'],
             );
     }
 

@@ -24,7 +24,7 @@ class ListSavedRequestsToolFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'nimbus_list_saved_requests',
+            'list_saved_requests',
             $definition->name,
         );
 

@@ -41,7 +41,7 @@ class DescribeRouteIntegrationTest extends TestCase
         // Act
 
         $this->callTool(
-            name: 'nimbus_describe_route',
+            name: 'describe_route',
             arguments: [
                 'route' => 'users.store',
             ],
@@ -70,7 +70,7 @@ class DescribeRouteIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_describe_route',
+            name: 'describe_route',
             arguments: [
                 'route' => 'users.store',
             ],
@@ -118,7 +118,7 @@ class DescribeRouteIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_describe_route',
+            name: 'describe_route',
             arguments: [
                 'route' => 'users.store',
             ],
@@ -161,7 +161,7 @@ class DescribeRouteIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_describe_route',
+            name: 'describe_route',
             arguments: [
                 'route' => 'users.store',
             ],
@@ -202,7 +202,7 @@ class DescribeRouteIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_describe_route',
+            name: 'describe_route',
             arguments: [
                 'route' => 'GET nowhere',
             ],
@@ -217,7 +217,7 @@ class DescribeRouteIntegrationTest extends TestCase
                 'error' => [
                     'code' => 'ROUTE_NOT_FOUND',
                     'message' => 'No route matches `GET nowhere`.',
-                    'hint' => 'Call nimbus_list_routes to find a route id.',
+                    'hint' => 'Call list_routes to find a route id.',
                 ],
             ],
             actual: $response->errorPayload(),
@@ -233,7 +233,7 @@ class DescribeRouteIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_describe_route',
+            name: 'describe_route',
             arguments: [
                 'route' => 'users.store',
             ],

@@ -24,7 +24,7 @@ class ListRoutesToolFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'nimbus_list_routes',
+            'list_routes',
             $definition->name,
         );
 

@@ -77,7 +77,7 @@ class McpToolExceptionUnitTest extends TestCase
         // Assert
 
         $this->assertStringContainsString(
-            'nimbus_list_routes',
+            'list_routes',
             $hint,
         );
     }
@@ -138,7 +138,7 @@ class McpToolExceptionUnitTest extends TestCase
             'factory' => fn (): McpToolException => McpToolException::becauseRouteIsNotFound('GET nowhere', []),
             'code' => McpToolException::ROUTE_NOT_FOUND,
             'message' => 'No route matches `GET nowhere`.',
-            'hint' => 'Call nimbus_list_routes to find a route id.',
+            'hint' => 'Call list_routes to find a route id.',
         ];
 
         yield 'route is ambiguous' => [
@@ -152,7 +152,7 @@ class McpToolExceptionUnitTest extends TestCase
             'factory' => fn (): McpToolException => McpToolException::becauseApplicationIsUnknown('missing', ['admin', 'public']),
             'code' => McpToolException::INVALID_INPUT,
             'message' => 'The application `missing` is not configured.',
-            'hint' => 'Call nimbus_list_applications. The keys are `admin`, `public`.',
+            'hint' => 'Call list_applications. The keys are `admin`, `public`.',
         ];
 
         yield 'routes are unavailable' => [
@@ -201,7 +201,7 @@ class McpToolExceptionUnitTest extends TestCase
             'factory' => fn (): McpToolException => McpToolException::becauseSentRequestIsNotFound('abc'),
             'code' => McpToolException::SENT_REQUEST_NOT_FOUND,
             'message' => 'No sent request has the id `abc`.',
-            'hint' => 'Only the latest requests are kept. Send the request again with nimbus_send_request.',
+            'hint' => 'Only the latest requests are kept. Send the request again with send_request.',
         ];
 
         yield 'request failed' => [

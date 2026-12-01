@@ -24,7 +24,7 @@ class SendRequestToolFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'nimbus_send_request',
+            'send_request',
             $definition->name,
         );
 

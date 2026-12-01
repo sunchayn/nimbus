@@ -38,7 +38,7 @@ class DecryptValueIntegrationTest extends TestCase
         // Act
 
         $this->callTool(
-            name: 'nimbus_decrypt_value',
+            name: 'decrypt_value',
             arguments: [
                 'value' => 'encrypted',
                 'kind' => 'cookie',
@@ -91,7 +91,7 @@ class DecryptValueIntegrationTest extends TestCase
         // Act
 
         $this->callTool(
-            name: 'nimbus_decrypt_value',
+            name: 'decrypt_value',
             arguments: [
                 'value' => 'encrypted',
             ],
@@ -134,7 +134,7 @@ class DecryptValueIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_decrypt_value',
+            name: 'decrypt_value',
             arguments: [
                 'value' => 'encrypted',
                 'kind' => 'payload',
@@ -169,7 +169,7 @@ class DecryptValueIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_decrypt_value',
+            name: 'decrypt_value',
             arguments: [
                 'value' => 'garbage',
             ],
@@ -194,7 +194,7 @@ class DecryptValueIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_decrypt_value',
+            name: 'decrypt_value',
             arguments: [
                 'value' => $encryptedValue,
                 'kind' => 'payload',

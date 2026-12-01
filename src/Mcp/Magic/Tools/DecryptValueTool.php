@@ -17,7 +17,7 @@ class DecryptValueTool extends NimbusTool
     public function definition(): Tool
     {
         return self::defineTool(
-            name: 'nimbus_decrypt_value',
+            name: 'decrypt_value',
             description: 'Decrypts a value encrypted by this application, such as a cookie from a response, with the application key. A URL encoded value is accepted.',
             properties: [
                 'value' => self::stringProperty('The encrypted value.'),

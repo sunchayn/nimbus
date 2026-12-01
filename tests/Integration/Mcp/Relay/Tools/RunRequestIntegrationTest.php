@@ -60,7 +60,7 @@ class RunRequestIntegrationTest extends TestCase
         // Act
 
         $this->callTool(
-            name: 'nimbus_run_request',
+            name: 'run_request',
             arguments: [
                 'saved_request_id' => 'create-user.request.json',
                 'variables' => [
@@ -109,7 +109,7 @@ class RunRequestIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_run_request',
+            name: 'run_request',
             arguments: [
                 'saved_request_id' => 'create-user.request.json',
             ],
@@ -142,7 +142,7 @@ class RunRequestIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_run_request',
+            name: 'run_request',
             arguments: [
                 'saved_request_id' => 'show-user.request.json',
             ],
@@ -186,7 +186,7 @@ class RunRequestIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_run_request',
+            name: 'run_request',
             arguments: [
                 'saved_request_id' => 'request-1',
                 'variables' => [

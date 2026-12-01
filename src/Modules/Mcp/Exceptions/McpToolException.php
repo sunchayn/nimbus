@@ -48,7 +48,7 @@ class McpToolException extends Exception
             self::ROUTE_NOT_FOUND,
             sprintf('No route matches `%s`.', $reference),
             $suggestions === []
-                ? 'Call nimbus_list_routes to find a route id.'
+                ? 'Call list_routes to find a route id.'
                 : 'Did you mean '.implode(', ', array_map(fn (string $id): string => '`'.$id.'`', $suggestions)).'?',
         );
     }
@@ -75,7 +75,7 @@ class McpToolException extends Exception
         return new self(
             self::INVALID_INPUT,
             sprintf('The application `%s` is not configured.', $application),
-            'Call nimbus_list_applications. The keys are '.implode(', ', array_map(static fn (string $key): string => '`'.$key.'`', $known)).'.',
+            'Call list_applications. The keys are '.implode(', ', array_map(static fn (string $key): string => '`'.$key.'`', $known)).'.',
         );
     }
 
@@ -126,7 +126,7 @@ class McpToolException extends Exception
         return new self(
             self::SENT_REQUEST_NOT_FOUND,
             sprintf('No sent request has the id `%s`.', $sentRequestId),
-            'Only the latest requests are kept. Send the request again with nimbus_send_request.',
+            'Only the latest requests are kept. Send the request again with send_request.',
         );
     }
 
