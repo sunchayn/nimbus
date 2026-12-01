@@ -3,7 +3,17 @@
  */
 
 import type { RequestLog } from '@/interfaces/history/logs';
-import type { STATUS } from '@/interfaces/http/status';
+import type { Request } from '@/interfaces/http/request';
+import type { Response } from '@/interfaces/http/response';
+
+/**
+ * A request log as a link holds it.
+ * The body and the response are left out when the payload already holds them.
+ */
+export type SharedRequestLog = Omit<RequestLog, 'request' | 'response'> & {
+    request: Omit<Request, 'body'> & Partial<Pick<Request, 'body'>>;
+    response?: Response;
+};
 
 /**
  * The payload structure stored in a shareable link.
@@ -47,26 +57,10 @@ export interface ShareableLinkPayload {
     };
 
     /** The response data (if available) */
-    response?: {
-        status: STATUS;
-        statusCode: number;
-        statusText: string;
-        body: string;
-        sizeInBytes: number;
-        headers: Array<{ key: string; value: string | number | boolean | null }>;
-        cookies: Array<{
-            key: string;
-            value: {
-                raw: string;
-                decrypted: string | null;
-            };
-        }>;
-        timestamp: number;
-        durationInMs: number;
-    };
+    response?: Response & { durationInMs: number };
 
     /** Request log for history restoration */
-    requestLog?: RequestLog;
+    requestLog?: SharedRequestLog;
 
     /** Application key this request was created in */
     applicationKey?: string;

@@ -1,7 +1,6 @@
 import type { AuthorizationContract } from '@/interfaces';
 import type { RequestLog } from '@/interfaces/history/logs';
 import type { Request, RequestBodyTypeEnum } from '@/interfaces/http';
-import type { Response } from '@/interfaces/http/response';
 import type { RouteDefinition } from '@/interfaces/routes/routes';
 import type { ShareableLinkPayload } from '@/interfaces/share';
 import type { ParameterContract } from '@/interfaces/ui';
@@ -93,27 +92,6 @@ export const buildRequestFromPayload = (payload: ShareableLinkPayload): Request 
 };
 
 /**
- * Builds a Response object from the shared payload response data.
- */
-export const buildResponseFromPayload = (
-    responseData: NonNullable<ShareableLinkPayload['response']>,
-): Response => {
-    return {
-        status: responseData.status,
-        statusCode: responseData.statusCode,
-        statusText: responseData.statusText,
-        body: responseData.body,
-        sizeInBytes: responseData.sizeInBytes,
-        headers: responseData.headers.map(header => ({
-            key: header.key,
-            value: header.value,
-        })),
-        cookies: responseData.cookies,
-        timestamp: responseData.timestamp,
-    };
-};
-
-/**
  * Creates a synthesized RequestLog from payload data.
  */
 export const createSynthesizedLog = (payload: ShareableLinkPayload): RequestLog => {
@@ -125,7 +103,31 @@ export const createSynthesizedLog = (payload: ShareableLinkPayload): RequestLog 
         durationInMs: payload.response.durationInMs,
         isProcessing: false,
         request: buildRequestFromPayload(payload),
-        response: buildResponseFromPayload(payload.response),
+        response: payload.response,
+        importedFromShare: true,
+    };
+};
+
+/**
+ * Builds the history log of a payload, or null when the request was never sent.
+ */
+export const buildHistoryLog = (payload: ShareableLinkPayload): RequestLog | null => {
+    const log = payload.requestLog;
+
+    if (!log) {
+        return payload.response ? createSynthesizedLog(payload) : null;
+    }
+
+    const { method, payloadType, body } = log.request;
+
+    return {
+        ...log,
+        request: {
+            ...log.request,
+            body:
+                body === undefined ? (payload.body[method]?.[payloadType] ?? null) : body,
+        },
+        response: log.response ?? payload.response,
         importedFromShare: true,
     };
 };

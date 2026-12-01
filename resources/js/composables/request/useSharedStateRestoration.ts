@@ -1,7 +1,6 @@
 import { useAppToast } from '@/components/base/toast';
 import type { AuthorizationContract } from '@/interfaces/auth/authorization';
 import type { AuthorizationType } from '@/interfaces/generated';
-import type { RequestLog } from '@/interfaces/history/logs';
 import type { PendingRequest, RequestBodyTypeEnum } from '@/interfaces/http';
 import type { ShareableLinkPayload, SharedState } from '@/interfaces/share';
 import { ParameterType } from '@/interfaces/ui';
@@ -11,7 +10,7 @@ import { useRequestsHistoryStore } from '@/stores/request/useRequestsHistoryStor
 import { useTabsStore } from '@/stores/request/useTabsStore';
 import { useRoutesStore } from '@/stores/routes/useRoutesStore';
 import { cloneParameters } from '@/utils/request/pendingRequestBuilders';
-import { createSynthesizedLog, reviveSharedPayload } from '@/utils/shareableRestore';
+import { buildHistoryLog, reviveSharedPayload } from '@/utils/shareableRestore';
 import { whenever } from '@vueuse/core';
 import { onMounted } from 'vue';
 
@@ -74,19 +73,11 @@ export const useSharedStateRestoration = (): UseSharedStateRestorationResult => 
     /**
      * Adds the shared response to history.
      */
-    const addSharedResponseToHistory = (
-        payload: ShareableLinkPayload,
-        historyStore: ReturnType<typeof useRequestsHistoryStore>,
-    ): void => {
-        if (payload.requestLog) {
-            const importedLog: RequestLog = {
-                ...payload.requestLog,
-                importedFromShare: true,
-            };
-            historyStore.addLog(importedLog);
-        } else if (payload.response) {
-            const synthesizedLog = createSynthesizedLog(payload);
-            historyStore.addLog(synthesizedLog);
+    const addSharedResponseToHistory = (payload: ShareableLinkPayload): void => {
+        const log = buildHistoryLog(payload);
+
+        if (log) {
+            historyStore.addLog(log);
         }
     };
 
@@ -119,7 +110,7 @@ export const useSharedStateRestoration = (): UseSharedStateRestorationResult => 
 
         tabsStore.openImportedTab(createTabFromShareableLinkPayload(payload));
 
-        addSharedResponseToHistory(payload, historyStore);
+        addSharedResponseToHistory(payload);
 
         showRestorationNotification(sharedState);
 

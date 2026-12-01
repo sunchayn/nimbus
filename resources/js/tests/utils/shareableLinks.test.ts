@@ -194,6 +194,27 @@ describe('shareableLinks', () => {
             return decodePayload(encodeShareablePayload(request, String, response, log));
         };
 
+        it('leaves out the body and response the payload already holds', () => {
+            // Act
+
+            const payload = encodeWithLog('json');
+
+            // Assert
+
+            expect(payload.requestLog.request).not.toHaveProperty('body');
+            expect(payload.requestLog).not.toHaveProperty('response');
+        });
+
+        it('keeps the sent body when it differs from the shared one', () => {
+            // Act
+
+            const payload = encodeWithLog('sent before the edit');
+
+            // Assert
+
+            expect(payload.requestLog.request.body).toBe('sent before the edit');
+        });
+
         it('keeps form data fields and file names', () => {
             // Arrange
 

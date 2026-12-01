@@ -2,6 +2,7 @@ import { STATUS } from '@/interfaces/http';
 import type { ShareableLinkPayload } from '@/interfaces/share';
 import { ParameterType } from '@/interfaces/ui';
 import {
+    buildHistoryLog,
     buildRequestFromPayload,
     createSynthesizedLog,
     mapHeadersToParameterContract,
@@ -103,6 +104,42 @@ describe('shareableRestore', () => {
 
             expect(revived.body).toEqual({});
             expect(Array.isArray(revived.body)).toBe(false);
+        });
+    });
+
+    describe('buildHistoryLog', () => {
+        const response = {
+            status: STATUS.SUCCESS,
+            statusCode: 200,
+            statusText: 'OK',
+            body: '{}',
+            sizeInBytes: 2,
+            headers: [],
+            cookies: [],
+            timestamp: 1,
+            durationInMs: 42,
+        };
+
+        it('fills the left out body and response from the payload', () => {
+            const payload = createPayload({
+                body: { POST: { json: '{"a":1}' } },
+                response: response,
+            });
+            const { body, ...request } = buildRequestFromPayload(payload);
+
+            const log = buildHistoryLog({
+                ...payload,
+                requestLog: { durationInMs: 42, isProcessing: false, request: request },
+            });
+
+            expect(body).toBe('{"a":1}');
+            expect(log?.request.body).toBe('{"a":1}');
+            expect(log?.response).toEqual(response);
+            expect(log?.importedFromShare).toBe(true);
+        });
+
+        it('returns null when the request was never sent', () => {
+            expect(buildHistoryLog(createPayload())).toBeNull();
         });
     });
 

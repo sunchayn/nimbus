@@ -8,7 +8,7 @@ import type { AuthorizationContract } from '@/interfaces';
 import type { ResolverFn } from '@/interfaces/common/env-vars';
 import type { RequestLog } from '@/interfaces/history/logs';
 import type { PendingRequest, Response } from '@/interfaces/http';
-import type { ShareableLinkPayload } from '@/interfaces/share';
+import type { ShareableLinkPayload, SharedRequestLog } from '@/interfaces/share';
 import { tagFormData } from '@/utils/stores/formDataSerializer';
 import { deflate } from 'pako';
 
@@ -51,26 +51,13 @@ export function encodeShareablePayload(
 
     if (response) {
         payload.response = {
-            status: response.status,
-            statusCode: response.statusCode,
-            statusText: response.statusText,
-            body: response.body,
-            sizeInBytes: response.sizeInBytes,
-            headers: response.headers.map(header => ({
-                key: header.key,
-                value: header.value,
-            })),
-            cookies: response.cookies.map(cookie => ({
-                key: cookie.key,
-                value: cookie.value,
-            })),
-            timestamp: response.timestamp,
+            ...response,
             durationInMs: requestLog?.durationInMs ?? 0,
         };
     }
 
     if (requestLog) {
-        payload.requestLog = requestLog;
+        payload.requestLog = removeDuplicatedData(requestLog, payload, response);
     }
 
     const jsonString = JSON.stringify(payload, tagFormData);
@@ -108,6 +95,26 @@ function buildAuthorizationValue(
     }
 
     return resolverFn(value);
+}
+
+/**
+ * Leaves out the log body and response that the payload already holds.
+ */
+function removeDuplicatedData(
+    log: RequestLog,
+    payload: ShareableLinkPayload,
+    response?: Response,
+): SharedRequestLog {
+    const { body, ...request } = log.request;
+    const sharedBody = payload.body[request.method]?.[request.payloadType] ?? null;
+    const isSameBody =
+        JSON.stringify(body, tagFormData) === JSON.stringify(sharedBody, tagFormData);
+
+    return {
+        ...log,
+        request: isSameBody ? request : log.request,
+        response: log.response === response ? undefined : log.response,
+    };
 }
 
 /**
