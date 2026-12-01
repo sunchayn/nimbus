@@ -3,7 +3,39 @@ import type { PendingRequest, Response } from '@/interfaces/http';
 import { RequestBodyTypeEnum, STATUS } from '@/interfaces/http';
 import { ParameterType } from '@/interfaces/ui';
 import { buildShareableUrl, encodeShareablePayload } from '@/utils/shareableLinks';
+import { inflate } from 'pako';
 import { beforeEach, describe, expect, it } from 'vitest';
+
+const decodePayload = (encoded: string) => {
+    const binary = atob(encoded.replace(/-/g, '+').replace(/_/g, '/'));
+    const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+
+    return JSON.parse(inflate(bytes, { toText: true }) as string);
+};
+
+const createRequestWithBodies = (payloadType: RequestBodyTypeEnum): PendingRequest => ({
+    method: 'POST',
+    endpoint: '/api/users',
+    headers: [],
+    queryParameters: [],
+    body: {
+        POST: {
+            [RequestBodyTypeEnum.JSON]: 'json',
+            [RequestBodyTypeEnum.PLAIN_TEXT]: 'text',
+        },
+        PUT: { [RequestBodyTypeEnum.JSON]: 'other method' },
+    },
+    payloadType: payloadType,
+    schema: { shape: {}, extractionErrors: null },
+    authorization: { type: AuthorizationType.None },
+    supportedRoutes: [],
+    routeDefinition: {
+        endpoint: '/api/users',
+        method: 'POST',
+        schema: { shape: {}, extractionErrors: null },
+        shortEndpoint: '/users',
+    },
+});
 
 describe('shareableLinks', () => {
     describe('encodeShareablePayload', () => {
@@ -103,6 +135,38 @@ describe('shareableLinks', () => {
 
             expect(encoded).toBeDefined();
             expect(encoded.length).toBeGreaterThan(0);
+        });
+    });
+
+    describe('encodeShareablePayload body', () => {
+        it('keeps only the resolved body of the selected method and type', () => {
+            // Arrange
+
+            const request = createRequestWithBodies(RequestBodyTypeEnum.JSON);
+
+            // Act
+
+            const encoded = encodeShareablePayload(request, value => `resolved ${value}`);
+
+            // Assert
+
+            expect(decodePayload(encoded).body).toEqual({
+                POST: { [RequestBodyTypeEnum.JSON]: 'resolved json' },
+            });
+        });
+
+        it('shares no body when the selected type has none', () => {
+            // Arrange
+
+            const request = createRequestWithBodies(RequestBodyTypeEnum.EMPTY);
+
+            // Act
+
+            const encoded = encodeShareablePayload(request, value => String(value));
+
+            // Assert
+
+            expect(decodePayload(encoded).body).toEqual({});
         });
     });
 

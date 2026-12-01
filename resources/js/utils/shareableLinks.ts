@@ -39,7 +39,7 @@ export function encodeShareablePayload(
             value: resolver(param.value),
             type: param.type,
         })),
-        body: resolveBody(pendingRequest.body, resolver),
+        body: resolveSelectedBody(pendingRequest, resolver),
         payloadType: pendingRequest.payloadType,
         authorization: {
             type: pendingRequest.authorization.type,
@@ -109,34 +109,22 @@ function buildAuthorizationValue(
     return resolverFn(value);
 }
 
-function resolveBody(body: PendingRequest['body'], resolver: ResolverFn) {
-    const resolvedBody: Record<
-        string,
-        Record<string, FormData | string | null | undefined> | undefined
-    > = {};
+/**
+ * Keeps only the body of the selected method and payload type, in its nested shape.
+ */
+function resolveSelectedBody(
+    { body, method, payloadType }: PendingRequest,
+    resolver: ResolverFn,
+): ShareableLinkPayload['body'] {
+    const content = body[method]?.[payloadType];
 
-    for (const [method, contents] of Object.entries(body)) {
-        if (!contents) {
-            resolvedBody[method] = undefined;
-
-            continue;
-        }
-
-        const methodBody: Record<string, FormData | string | null | undefined> = {};
-
-        for (const [type, value] of Object.entries(contents)) {
-            if (value instanceof FormData) {
-                methodBody[type] = value;
-
-                continue;
-            }
-
-            methodBody[type] =
-                value !== null && value !== undefined ? resolver(value) : value;
-        }
-
-        resolvedBody[method] = methodBody;
+    if (content === undefined) {
+        return {};
     }
 
-    return resolvedBody;
+    const isResolvable = content !== null && !(content instanceof FormData);
+
+    return {
+        [method]: { [payloadType]: isResolvable ? resolver(content) : content },
+    };
 }

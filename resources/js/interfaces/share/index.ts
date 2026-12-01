@@ -31,7 +31,7 @@ export interface ShareableLinkPayload {
         type?: 'text' | 'file';
     }>;
 
-    /** Request body organized by method and payload type */
+    /** The selected request body, nested under its method and payload type */
     body: Record<
         string,
         Record<string, FormData | string | null | undefined> | undefined
