@@ -27,9 +27,16 @@ Nimbus opens a transaction on every connection in `database.connections` and rol
 
 You can also turn the mode on or off with **Toggle transaction mode** in the command palette. The setting belongs to the request tab.
 
+## Every configured connection is opened
+
+Transaction mode does not look at which connection the request uses.
+It opens a transaction on every connection listed in `database.connections`, including connections your route never touches.
+
 ## If a connection cannot be reached
 
 Nimbus skips that connection and lists it in the `X-Nimbus-Transaction-Skipped` response header. Check the header when you need to be sure all data was covered.
+
+Each unreachable connection can delay the request, because Nimbus waits for the connection attempt to fail before it skips it. Remove connections you do not use from `database.connections` in the environment where you test, so the request starts faster.
 
 ## What is not rolled back
 

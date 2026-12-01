@@ -39,7 +39,7 @@ Click a request in the Workspace tab. Nimbus opens it in a tab, or switches to t
 
 ## Organize requests
 
-- Click **New folder** to create a folder. Use a slash to nest folders.
+- Click **New folder** to create a folder. Use a slash to nest folders. Names that Windows reserves, such as `con`, `nul`, `aux`, `com1` and `lpt1`, are rejected, with or without an extension like `con.txt`.
 - Drag a request onto a folder to move it. Drop it on the empty area of the list to move it to the top level.
 - Drag a request or a folder next to its siblings to change the order.
 - Right click a request or a folder to rename or delete it. You can also double click a request to rename it.
