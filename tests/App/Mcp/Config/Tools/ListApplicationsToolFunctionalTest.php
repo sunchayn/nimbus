@@ -24,7 +24,7 @@ class ListApplicationsToolFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'nimbus_list_applications',
+            'list_applications',
             $definition->name,
         );
 

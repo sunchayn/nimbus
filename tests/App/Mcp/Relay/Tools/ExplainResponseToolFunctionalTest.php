@@ -24,7 +24,7 @@ class ExplainResponseToolFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'nimbus_explain_response',
+            'explain_response',
             $definition->name,
         );
 

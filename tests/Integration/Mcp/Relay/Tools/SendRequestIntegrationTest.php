@@ -53,7 +53,7 @@ class SendRequestIntegrationTest extends TestCase
         // Act
 
         $this->callTool(
-            name: 'nimbus_send_request',
+            name: 'send_request',
             arguments: [
                 'route' => 'PUT api/posts/{post}',
                 'params' => [
@@ -137,7 +137,7 @@ class SendRequestIntegrationTest extends TestCase
         // Act
 
         $this->callTool(
-            name: 'nimbus_send_request',
+            name: 'send_request',
             arguments: [
                 'method' => 'GET',
                 'uri' => '/api/users',
@@ -196,7 +196,7 @@ class SendRequestIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_send_request',
+            name: 'send_request',
             arguments: [
                 'route' => 'POST api/users',
                 'body' => $body,
@@ -254,7 +254,7 @@ class SendRequestIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_send_request',
+            name: 'send_request',
             arguments: [
                 'route' => 'POST api/users',
             ],
@@ -282,7 +282,7 @@ class SendRequestIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_send_request',
+            name: 'send_request',
             arguments: [
                 'route' => 'POST api/users',
             ],
@@ -312,7 +312,7 @@ class SendRequestIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_send_request',
+            name: 'send_request',
             arguments: [
                 'route' => 'POST api/users',
                 'body' => [

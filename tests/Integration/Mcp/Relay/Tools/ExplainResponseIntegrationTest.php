@@ -43,7 +43,7 @@ class ExplainResponseIntegrationTest extends TestCase
         // Act
 
         $this->callTool(
-            name: 'nimbus_explain_response',
+            name: 'explain_response',
             arguments: [
                 'sent_request_id' => 'sent-1',
             ],
@@ -72,7 +72,7 @@ class ExplainResponseIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_explain_response',
+            name: 'explain_response',
             arguments: [
                 'sent_request_id' => 'sent-1',
             ],
@@ -109,7 +109,7 @@ class ExplainResponseIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_explain_response',
+            name: 'explain_response',
             arguments: [
                 'sent_request_id' => 'missing',
             ],
@@ -152,7 +152,7 @@ class ExplainResponseIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_explain_response',
+            name: 'explain_response',
             arguments: [
                 'sent_request_id' => $sentRequestId,
             ],

@@ -24,7 +24,7 @@ class DescribeRouteToolFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'nimbus_describe_route',
+            'describe_route',
             $definition->name,
         );
 

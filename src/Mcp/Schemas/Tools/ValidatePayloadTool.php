@@ -17,10 +17,10 @@ class ValidatePayloadTool extends NimbusTool
     public function definition(): Tool
     {
         return self::defineTool(
-            name: 'nimbus_validate_payload',
+            name: 'validate_payload',
             description: 'Checks a request body against the schema of a route. It does not call the application.',
             properties: [
-                'route' => self::stringProperty('A route id from nimbus_list_routes, or a route name.'),
+                'route' => self::stringProperty('A route id from list_routes, or a route name.'),
                 'body' => self::objectProperty('The request body to check.'),
                 'application' => self::applicationProperty(),
             ],

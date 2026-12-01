@@ -17,10 +17,10 @@ class BuildPayloadTool extends NimbusTool
     public function definition(): Tool
     {
         return self::defineTool(
-            name: 'nimbus_build_payload',
+            name: 'build_payload',
             description: 'Builds a sample request body for a route from its schema. It does not call the application.',
             properties: [
-                'route' => self::stringProperty('A route id from nimbus_list_routes, or a route name.'),
+                'route' => self::stringProperty('A route id from list_routes, or a route name.'),
                 'mode' => self::stringProperty(
                     description: '`valid` fills every field, `minimal` fills required fields only, `invalid` breaks one rule.',
                     enum: BuildPayloadAction::MODES,

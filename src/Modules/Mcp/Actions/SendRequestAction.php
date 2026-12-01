@@ -244,7 +244,7 @@ class SendRequestAction
         if ($method === '' || $uri === '') {
             throw McpToolException::becauseInputIsInvalid(
                 message: 'Give a `route`, or a `method` and a `uri`.',
-                hint: 'Use a route id from nimbus_list_routes.',
+                hint: 'Use a route id from list_routes.',
             );
         }
 

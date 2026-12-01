@@ -54,7 +54,7 @@ class ListSavedRequestsIntegrationTest extends TestCase
         // Act
 
         $this->callTool(
-            name: 'nimbus_list_saved_requests',
+            name: 'list_saved_requests',
             arguments: [
                 'folder' => 'users',
             ],
@@ -92,7 +92,7 @@ class ListSavedRequestsIntegrationTest extends TestCase
 
         // Act
 
-        $response = $this->callTool(name: 'nimbus_list_saved_requests');
+        $response = $this->callTool(name: 'list_saved_requests');
 
         // Assert
 
@@ -132,7 +132,7 @@ class ListSavedRequestsIntegrationTest extends TestCase
 
         // Act
 
-        $response = $this->callTool(name: 'nimbus_list_saved_requests');
+        $response = $this->callTool(name: 'list_saved_requests');
 
         // Assert
 
@@ -157,7 +157,7 @@ class ListSavedRequestsIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_list_saved_requests',
+            name: 'list_saved_requests',
             arguments: [
                 'folder' => 'users',
             ],

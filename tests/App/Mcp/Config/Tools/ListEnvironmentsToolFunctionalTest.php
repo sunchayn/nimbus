@@ -24,7 +24,7 @@ class ListEnvironmentsToolFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'nimbus_list_environments',
+            'list_environments',
             $definition->name,
         );
 

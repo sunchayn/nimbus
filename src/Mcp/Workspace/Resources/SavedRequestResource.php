@@ -22,7 +22,7 @@ class SavedRequestResource implements ResourceTemplateHandlerInterface
         return new ResourceTemplate(
             uriTemplate: 'nimbus://workspace/requests/{id}',
             name: 'saved_request',
-            description: 'A request file saved in the Nimbus workspace. Use the request id from nimbus_list_saved_requests.',
+            description: 'A request file saved in the Nimbus workspace. Use the request id from list_saved_requests.',
             mimeType: 'application/json',
         );
     }

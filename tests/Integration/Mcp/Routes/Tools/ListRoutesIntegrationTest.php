@@ -47,7 +47,7 @@ class ListRoutesIntegrationTest extends TestCase
         // Act
 
         $this->callTool(
-            name: 'nimbus_list_routes',
+            name: 'list_routes',
             arguments: [
                 'search' => 'users.store',
                 'method' => 'POST',
@@ -98,7 +98,7 @@ class ListRoutesIntegrationTest extends TestCase
 
         // Act
 
-        $response = $this->callTool(name: 'nimbus_list_routes');
+        $response = $this->callTool(name: 'list_routes');
 
         // Assert
 
@@ -137,7 +137,7 @@ class ListRoutesIntegrationTest extends TestCase
 
         // Act
 
-        $response = $this->callTool(name: 'nimbus_list_routes');
+        $response = $this->callTool(name: 'list_routes');
 
         // Assert
 
@@ -179,7 +179,7 @@ class ListRoutesIntegrationTest extends TestCase
 
         // Act
 
-        $response = $this->callTool(name: 'nimbus_list_routes');
+        $response = $this->callTool(name: 'list_routes');
 
         // Assert
 
@@ -204,7 +204,7 @@ class ListRoutesIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_list_routes',
+            name: 'list_routes',
             arguments: [
                 'method' => 'POST',
             ],

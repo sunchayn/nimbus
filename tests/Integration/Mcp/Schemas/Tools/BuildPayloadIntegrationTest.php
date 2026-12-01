@@ -33,7 +33,7 @@ class BuildPayloadIntegrationTest extends TestCase
         // Act
 
         $this->callTool(
-            name: 'nimbus_build_payload',
+            name: 'build_payload',
             arguments: [
                 'route' => 'POST api/users',
                 'mode' => 'minimal',
@@ -83,7 +83,7 @@ class BuildPayloadIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_build_payload',
+            name: 'build_payload',
             arguments: [
                 'route' => 'POST api/users',
             ],
@@ -113,7 +113,7 @@ class BuildPayloadIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_build_payload',
+            name: 'build_payload',
             arguments: [
                 'route' => 'POST api/users',
                 'mode' => 'minimal',

@@ -29,18 +29,18 @@ It accepts requests from the local machine only, and it follows the `allowed_env
 
 | Tool | What it does |
 |---|---|
-| `nimbus_list_applications` | Lists the applications and their settings. |
-| `nimbus_list_routes` | Lists and filters routes. |
-| `nimbus_describe_route` | Returns the request schema and the required fields of a route. |
-| `nimbus_build_payload` | Builds a valid, minimal or invalid sample body. |
-| `nimbus_validate_payload` | Checks a body against the schema of a route. |
-| `nimbus_decrypt_value` | Decrypts a cookie or a value made by `encrypt()` with the application key. |
-| `nimbus_list_environments` | Lists the environments requests can be sent to. |
-| `nimbus_send_request` | Sends a request and returns the response. Global headers that use a generator such as `$uuid` are not added, so the agent has to provide them. |
-| `nimbus_list_saved_requests` | Lists the requests saved in the [workspace](/guide/organize-and-share/workspaces). |
-| `nimbus_run_request` | Sends a saved request. It uses the same safety rules as `nimbus_send_request`. |
-| `nimbus_save_request` | Saves a new request file. Credential headers are refused, and an existing file is never replaced. |
-| `nimbus_explain_response` | Reports the likely cause of a response, with evidence such as the exception, the validation errors and the logs. |
+| `list_applications` | Lists the applications and their settings. |
+| `list_routes` | Lists and filters routes. |
+| `describe_route` | Returns the request schema and the required fields of a route. |
+| `build_payload` | Builds a valid, minimal or invalid sample body. |
+| `validate_payload` | Checks a body against the schema of a route. |
+| `decrypt_value` | Decrypts a cookie or a value made by `encrypt()` with the application key. |
+| `list_environments` | Lists the environments requests can be sent to. |
+| `send_request` | Sends a request and returns the response. Global headers that use a generator such as `$uuid` are not added, so the agent has to provide them. |
+| `list_saved_requests` | Lists the requests saved in the [workspace](/guide/organize-and-share/workspaces). |
+| `run_request` | Sends a saved request. It uses the same safety rules as `send_request`. |
+| `save_request` | Saves a new request file. Credential headers are refused, and an existing file is never replaced. |
+| `explain_response` | Reports the likely cause of a response, with evidence such as the exception, the validation errors and the logs. |
 
 ## Resources and prompts
 

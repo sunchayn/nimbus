@@ -18,7 +18,7 @@ class ListApplicationsTool extends NimbusTool
     public function definition(): Tool
     {
         return self::defineTool(
-            name: 'nimbus_list_applications',
+            name: 'list_applications',
             description: 'Lists the applications Nimbus knows, with their routes prefix, auth guard, route extraction strategy, and global headers. Headers under `generated` map a name to a generator alias. Use a key as `application` in the route tools.',
             properties: [],
             annotations: self::readOnly(),

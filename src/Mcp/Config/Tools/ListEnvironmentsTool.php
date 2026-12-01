@@ -18,7 +18,7 @@ class ListEnvironmentsTool extends NimbusTool
     public function definition(): Tool
     {
         return self::defineTool(
-            name: 'nimbus_list_environments',
+            name: 'list_environments',
             description: 'Lists the environments that requests can be sent to, with their base URLs.',
             properties: [],
             annotations: self::readOnly(),

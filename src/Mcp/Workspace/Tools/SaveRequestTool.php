@@ -18,13 +18,13 @@ class SaveRequestTool extends NimbusTool
     public function definition(): Tool
     {
         return self::defineTool(
-            name: 'nimbus_save_request',
+            name: 'save_request',
             description: 'Saves a new request file in the Nimbus workspace. It cannot save credentials, so use {{variables}} for secrets. It never replaces a file.',
             properties: [
                 'name' => self::stringProperty('The request name. It also gives the file name.'),
                 'method' => self::stringProperty('The HTTP method.'),
                 'endpoint' => self::stringProperty('The path, such as `/api/users`.'),
-                'route' => self::stringProperty('A route id from nimbus_list_routes.'),
+                'route' => self::stringProperty('A route id from list_routes.'),
                 'headers' => self::objectProperty('Request headers. Credential headers are refused.'),
                 'query' => self::objectProperty('Query string values.'),
                 'body' => self::bodyProperty(),

@@ -25,7 +25,7 @@ class BuildPayloadToolFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'nimbus_build_payload',
+            'build_payload',
             $definition->name,
         );
 

@@ -40,7 +40,7 @@ class McpIntegrationTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSee('nimbus_list_routes');
+            ->assertSee('list_routes');
     }
 
     public function test_it_answers_an_ipv6_loopback_request(): void
@@ -77,7 +77,7 @@ class McpIntegrationTest extends TestCase
         $response->assertHeaderMissing('Mcp-Session-Id');
 
         $this->assertContains(
-            needle: 'nimbus_describe_route',
+            needle: 'describe_route',
             haystack: array_column($response->json('result.tools'), 'name'),
         );
     }
@@ -278,7 +278,7 @@ class McpIntegrationTest extends TestCase
             'jsonrpc' => '2.0',
             'id' => 1,
             'method' => 'tools/call',
-            'params' => ['name' => 'nimbus_list_environments', 'arguments' => (object) []],
+            'params' => ['name' => 'list_environments', 'arguments' => (object) []],
         ];
     }
 }

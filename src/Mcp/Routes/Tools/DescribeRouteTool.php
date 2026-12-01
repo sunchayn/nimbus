@@ -19,10 +19,10 @@ class DescribeRouteTool extends NimbusTool
     public function definition(): Tool
     {
         return self::defineTool(
-            name: 'nimbus_describe_route',
+            name: 'describe_route',
             description: 'Returns the request body schema of a route, its required fields, and any extraction error.',
             properties: [
-                'route' => self::stringProperty('A route id from nimbus_list_routes, or a route name.'),
+                'route' => self::stringProperty('A route id from list_routes, or a route name.'),
                 'application' => self::applicationProperty(),
             ],
             required: ['route'],

@@ -57,7 +57,7 @@ class SaveRequestIntegrationTest extends TestCase
         // Act
 
         $this->callTool(
-            name: 'nimbus_save_request',
+            name: 'save_request',
             arguments: [
                 'name' => 'Create user',
                 'method' => 'post',
@@ -127,7 +127,7 @@ class SaveRequestIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_save_request',
+            name: 'save_request',
             arguments: [
                 'name' => 'Create user',
                 'method' => 'POST',
@@ -184,7 +184,7 @@ class SaveRequestIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_save_request',
+            name: 'save_request',
             arguments: [
                 'name' => 'Create user',
                 'method' => 'POST',
@@ -225,7 +225,7 @@ class SaveRequestIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_save_request',
+            name: 'save_request',
             arguments: [
                 'name' => 'Secret',
                 'method' => 'GET',
@@ -248,7 +248,7 @@ class SaveRequestIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_save_request',
+            name: 'save_request',
             arguments: [
                 'name' => 'Create user',
                 'method' => 'POST',

@@ -24,7 +24,7 @@ class RunRequestToolFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            'nimbus_run_request',
+            'run_request',
             $definition->name,
         );
 

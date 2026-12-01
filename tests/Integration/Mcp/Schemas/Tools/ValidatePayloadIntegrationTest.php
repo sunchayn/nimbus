@@ -39,7 +39,7 @@ class ValidatePayloadIntegrationTest extends TestCase
         // Act
 
         $this->callTool(
-            name: 'nimbus_validate_payload',
+            name: 'validate_payload',
             arguments: [
                 'route' => 'POST api/users',
                 'body' => [
@@ -94,7 +94,7 @@ class ValidatePayloadIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_validate_payload',
+            name: 'validate_payload',
             arguments: [
                 'route' => 'POST api/users',
                 'body' => [
@@ -143,7 +143,7 @@ class ValidatePayloadIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_validate_payload',
+            name: 'validate_payload',
             arguments: [
                 'route' => 'GET nowhere',
                 'body' => [
@@ -168,7 +168,7 @@ class ValidatePayloadIntegrationTest extends TestCase
         // Act
 
         $response = $this->callTool(
-            name: 'nimbus_validate_payload',
+            name: 'validate_payload',
             arguments: [
                 'route' => 'POST api/users',
                 'body' => [
