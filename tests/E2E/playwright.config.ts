@@ -23,6 +23,7 @@ const workbenchServer = (port: number) => ({
  */
 export default defineConfig({
     testDir: "./tests",
+    globalSetup: './global-setup.ts',
     timeout: 160_000,
     // The CI runner has few cores, so the app can take several seconds to load.
     expect: { timeout: process.env.CI ? 15_000 : 5_000 },

@@ -7,8 +7,10 @@ Eloquent models or migrations of its own.
 
 ## Conventions
 
-- Never execute host application code during extraction. Read source through the AST
-  modules.
+- Extraction reads source through the AST modules first. It runs only the `rules()` method
+  of form requests and the database reads listed in
+  `wiki/content/guide/concepts/01-how-routes-are-read.md`. It never runs controllers or
+  middleware. New extraction code must not add more runtime execution without a reason.
 - Support the matrix in `.github/workflows/php-tests.yml`. Reproduce one cell with
   `composer switch:lNN && composer test`, and keep every `switch:lNN` script.
 - The `nesbot/carbon` package spans two majors. The `spatie/laravel-data` and

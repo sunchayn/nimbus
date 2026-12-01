@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Sunchayn\Nimbus\Tests\App\Modules\Workspace\ValueObjects;
 
+use Generator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Sunchayn\Nimbus\Modules\Workspace\Exceptions\WorkspaceException;
 use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\FolderPath;
@@ -59,6 +61,63 @@ class FolderPathUnitTest extends TestCase
             '',
             (string) FolderPath::root(),
         );
+    }
+
+    #[DataProvider('reservedNameProvider')]
+    public function test_it_refuses_a_name_that_windows_reserves(string $folder): void
+    {
+        // Assert
+
+        $this->expectException(WorkspaceException::class);
+        $this->expectExceptionMessage('reserved by Windows');
+
+        // Act
+
+        FolderPath::from($folder);
+    }
+
+    /**
+     * @return Generator<string, array{folder: string}>
+     */
+    public static function reservedNameProvider(): Generator
+    {
+        yield 'con' => ['folder' => 'con'];
+        yield 'nul in upper case' => ['folder' => 'NUL'];
+        yield 'aux inside a path' => ['folder' => 'users/aux'];
+        yield 'com1' => ['folder' => 'com1'];
+        yield 'lpt1 with a trailing dot' => ['folder' => 'lpt1.'];
+    }
+
+    public function test_it_keeps_a_reserved_name_with_an_extension_as_a_safe_slug(): void
+    {
+        // Act
+
+        $path = FolderPath::from('con.txt');
+
+        // Assert
+
+        $this->assertSame(
+            'contxt',
+            (string) $path,
+        );
+    }
+
+    #[DataProvider('reservedExtensionNameProvider')]
+    public function test_it_detects_a_reserved_name_with_an_extension(string $name): void
+    {
+        // Assert
+
+        $this->assertTrue(FolderPath::isReservedName($name));
+    }
+
+    /**
+     * @return Generator<string, array{name: string}>
+     */
+    public static function reservedExtensionNameProvider(): Generator
+    {
+        yield 'con.txt' => ['name' => 'con.txt'];
+        yield 'Nul.tar.gz' => ['name' => 'Nul.tar.gz'];
+        yield 'com9 with a space' => ['name' => 'com9 .log'];
     }
 
     public function test_it_limits_the_length_of_a_segment(): void

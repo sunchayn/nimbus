@@ -140,6 +140,11 @@ class CreateWorkspaceFolderIntegrationTest extends TestCase
             'field' => 'folder',
         ];
 
+        yield 'folder is a reserved Windows name' => [
+            'payload' => ['folder' => 'users/nul'],
+            'field' => 'folder',
+        ];
+
         yield 'a folder name is too long' => [
             'payload' => ['folder' => 'users/'.str_repeat('a', 61)],
             'field' => 'folder',

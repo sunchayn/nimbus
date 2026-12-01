@@ -66,6 +66,11 @@ class WorkspaceFolderRule implements ValidationRule
             if ($this->hasNoLetterOrNumber($name)) {
                 return 'Each folder name in the :attribute needs at least one letter or number.';
             }
+
+            // Windows cannot create files or folders with these names, even with an extension.
+            if (FolderPath::isReservedName($name)) {
+                return "The folder name `{$name}` in the :attribute is reserved by Windows. Choose another name.";
+            }
         }
 
         return null;

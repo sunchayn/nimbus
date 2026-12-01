@@ -70,6 +70,14 @@ class WorkspaceException extends RuntimeException
         );
     }
 
+    public static function reservedFolderName(string $name): self
+    {
+        return new self(
+            "The folder name `{$name}` is reserved by Windows. Choose another name.",
+            422,
+        );
+    }
+
     public static function folderNotFound(string $folder): self
     {
         return new self(

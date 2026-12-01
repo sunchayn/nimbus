@@ -17,12 +17,24 @@ class FolderPath implements Stringable
 {
     public const MAX_SEGMENT_LENGTH = 60;
 
+    private const WINDOWS_RESERVED_NAME_PATTERN = '/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i';
+
     /**
      * @param  list<string>  $segments
      */
     private function __construct(
         private readonly array $segments,
     ) {}
+
+    /**
+     * Whether Windows reserves the name, with or without an extension part such as `.txt`.
+     */
+    public static function isReservedName(string $name): bool
+    {
+        $stem = explode('.', trim($name), 2)[0];
+
+        return preg_match(self::WINDOWS_RESERVED_NAME_PATTERN, rtrim($stem)) === 1;
+    }
 
     public static function root(): self
     {
@@ -48,9 +60,15 @@ class FolderPath implements Stringable
                 '',
             );
 
-            if ($slug !== '') {
-                $segments[] = $slug;
+            if ($slug === '') {
+                continue;
             }
+
+            if (self::isReservedName($slug)) {
+                throw WorkspaceException::reservedFolderName($slug);
+            }
+
+            $segments[] = $slug;
         }
 
         if (count($segments) > SavedRequest::MAX_FOLDER_DEPTH) {

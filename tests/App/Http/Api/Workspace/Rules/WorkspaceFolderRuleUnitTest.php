@@ -66,6 +66,16 @@ class WorkspaceFolderRuleUnitTest extends TestCase
             'nested' => true,
         ];
 
+        yield 'a name that only starts like a reserved one' => [
+            'value' => 'console',
+            'nested' => true,
+        ];
+
+        yield 'a device name with a zero' => [
+            'value' => 'com0',
+            'nested' => true,
+        ];
+
         yield 'a single name' => [
             'value' => 'People',
             'nested' => false,
@@ -128,6 +138,36 @@ class WorkspaceFolderRuleUnitTest extends TestCase
             'value' => '!!!',
             'nested' => true,
             'message' => 'at least one letter or number',
+        ];
+
+        yield 'a reserved name' => [
+            'value' => 'con',
+            'nested' => true,
+            'message' => 'reserved by Windows',
+        ];
+
+        yield 'a reserved name in upper case' => [
+            'value' => 'users/NUL',
+            'nested' => true,
+            'message' => 'reserved by Windows',
+        ];
+
+        yield 'a reserved name with an extension' => [
+            'value' => 'aux.txt',
+            'nested' => true,
+            'message' => 'reserved by Windows',
+        ];
+
+        yield 'a reserved device name with a number' => [
+            'value' => 'users/com1',
+            'nested' => true,
+            'message' => 'reserved by Windows',
+        ];
+
+        yield 'a reserved printer name with an extension' => [
+            'value' => 'lpt9.log',
+            'nested' => false,
+            'message' => 'reserved by Windows',
         ];
 
         yield 'six levels' => [
