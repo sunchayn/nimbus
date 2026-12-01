@@ -1,7 +1,7 @@
 /**
  * Records the Nimbus demo against the running demo app and converts it to a GIF.
  *
- * Run it with `node .ai/skills/record-demo-video/record.mjs`.
+ * Run it with `node .ai/skills/record-demo-video/record.mjs`, once for each color scheme.
  * Options are `--out <gif>`, `--base <url>`, `--scheme <dark|light>` (dark by default), and `--keep-video` to also save the raw webm next to the GIF.
  * The storyline is the list of steps inside `play`, keep it in sync with SKILL.md.
  */
@@ -20,13 +20,15 @@ const option = (name, fallback) => {
 };
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const OUT = path.resolve(option('out', path.join(root, 'art/nimbus-demo-video.gif')));
 const BASE = option('base', 'http://127.0.0.1:8000/demo');
 const KEEP_VIDEO = args.includes('--keep-video');
 const SCHEME = option('scheme', 'dark');
+const OUT = path.resolve(option('out', path.join(root, `art/nimbus-demo-video-${SCHEME}.gif`)));
 
 const VIEWPORT = { width: 1280, height: 800 };
 const FPS = 11;
+// GitHub strips CSS from a README, so the border is drawn into the GIF.
+const BORDER_COLOR = SCHEME === 'dark' ? '0x30363d' : '0xd0d7de';
 
 /*
  * Playwright does not draw the pointer, so a dot follows the mouse events inside the page.
@@ -154,7 +156,7 @@ if (KEEP_VIDEO) {
 }
 
 const filter = [
-    `fps=${FPS},scale=${VIEWPORT.width}:-1:flags=lanczos,split[a][b]`,
+    `fps=${FPS},scale=${VIEWPORT.width}:-1:flags=lanczos,drawbox=w=iw:h=ih:color=${BORDER_COLOR}:t=2,split[a][b]`,
     '[a]palettegen=stats_mode=diff[p]',
     '[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle',
 ].join(';');
