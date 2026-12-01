@@ -63,6 +63,12 @@ const requiresAuth = computed(() => props.route.metadata?.auth === 'required');
 
 const throttleHint = computed(() => describeThrottle(props.route.metadata?.throttle));
 
+const domainHint = computed(() => {
+    const domain = props.route.metadata?.domain;
+
+    return domain ? `Only on the domain ${domain}` : null;
+});
+
 const showUndocumented = computed(() => routesStore.isUndocumented(props.route));
 
 const showMissingImplementation = computed(() =>
@@ -95,6 +101,12 @@ const showMissingImplementation = computed(() =>
             <AppTooltip v-if="throttleHint" :text="throttleHint">
                 <span class="justify-self-end" data-testid="route-throttle-badge">
                     <AppIcon name="i-hugeicons-timer-01" class="size-icon-xs" />
+                </span>
+            </AppTooltip>
+
+            <AppTooltip v-if="domainHint" :text="domainHint">
+                <span class="justify-self-end" data-testid="route-domain-badge">
+                    <AppIcon name="i-hugeicons-globe-02" class="size-icon-xs" />
                 </span>
             </AppTooltip>
 

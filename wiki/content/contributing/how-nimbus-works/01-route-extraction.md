@@ -28,7 +28,7 @@ The rule that shapes this flow is simple. Nimbus reads the source of the host ap
     <FlowStep title="Extracted route" code="ExtractedRoute" />
 </Flow>
 
-A broken route definition throws `InvalidRouteDefinitionException`. A failure during extraction is logged and rethrown as `RouteExtractionInternalException`.
+A broken route definition throws `InvalidRouteDefinitionException`. A failure while reading one route is logged and does not stop the list. The route stays in it with an empty schema and a `RulesExtractionError`, which the UI shows as the extraction error of that route.
 
 ## Where the AST fits
 

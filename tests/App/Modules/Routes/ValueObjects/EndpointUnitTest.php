@@ -167,6 +167,29 @@ class EndpointUnitTest extends TestCase
         ];
     }
 
+    public function test_it_names_the_resource_of_a_fallback_route(): void
+    {
+        // Act
+
+        $endpoint = Endpoint::fromRaw('api/{fallbackPlaceholder}', routesPrefix: 'api', isVersioned: false);
+
+        // Assert
+
+        $this->assertSame('fallback', $endpoint->resource);
+        $this->assertSame(['fallback'], $endpoint->getFolders());
+    }
+
+    public function test_it_keeps_a_real_fallback_resource(): void
+    {
+        // Act
+
+        $endpoint = Endpoint::fromRaw('api/fallback/{id}', routesPrefix: 'api', isVersioned: false);
+
+        // Assert
+
+        $this->assertSame('/fallback/{id}', $endpoint->getShortUri());
+    }
+
     #[DataProvider('shortUriProvider')]
     public function test_it_returns_short_uri_correctly(
         string $version,
@@ -191,6 +214,20 @@ class EndpointUnitTest extends TestCase
 
     public static function shortUriProvider(): Generator
     {
+        yield 'a resource that starts the prefix is not confused with it' => [
+            'version' => 'n/a',
+            'resource' => 'a',
+            'value' => 'api/a/{b}',
+            'expectedShortUri' => '/a/{b}',
+        ];
+
+        yield 'fallback route' => [
+            'version' => 'n/a',
+            'resource' => '{fallbackPlaceholder}',
+            'value' => 'api/{fallbackPlaceholder}',
+            'expectedShortUri' => '/{fallbackPlaceholder}',
+        ];
+
         yield 'versioned uri with prefix removes prefix and version' => [
             'version' => 'v1',
             'resource' => 'users',

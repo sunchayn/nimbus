@@ -11,7 +11,19 @@ readonly class Endpoint
 {
     public const ROOT_RESOURCE = '<root>';
 
+    public const FALLBACK_RESOURCE = 'fallback';
+
+    /**
+     * The URI segment that Laravel gives to `Route::fallback()`.
+     */
+    private const FALLBACK_SEGMENT = '{fallbackPlaceholder}';
+
     public string $resource;
+
+    /**
+     * The URI segment the resource comes from, which differs from the resource for a fallback route.
+     */
+    private string $resourceSegment;
 
     public function __construct(
         public string $version,
@@ -19,9 +31,13 @@ readonly class Endpoint
         public string $value,
         public ?string $shortUriOverride = null,
     ) {
-        $this->resource = blank($resource)
-            ? self::ROOT_RESOURCE
-            : $resource;
+        $this->resourceSegment = $resource;
+
+        $this->resource = match (true) {
+            blank($resource) => self::ROOT_RESOURCE,
+            $resource === self::FALLBACK_SEGMENT => self::FALLBACK_RESOURCE,
+            default => $resource,
+        };
     }
 
     public static function fromRaw(string $uri, string $routesPrefix, bool $isVersioned, ?string $shortUriOverride = null): self
@@ -48,13 +64,12 @@ readonly class Endpoint
             return '/';
         }
 
-        // We try to find the resource segment by checking if it is the beginning of a string,
-        // or looking for it with a leading slash, which is common for prefixed or versioned routes.
-        $resourcePos = str_starts_with($this->value, $this->resource)
-            ? 0
-            : strpos($this->value, '/'.$this->resource);
+        // Whole segments are compared, so the prefix `api` never matches the resource `a`.
+        $segments = explode('/', $this->value);
 
-        if ($resourcePos === false) {
+        $resourcePosition = array_search($this->resourceSegment, $segments, true);
+
+        if ($resourcePosition === false) {
             throw new RuntimeException('Invalid ValueObject. The `resource` MUST exist in the URI.');
         }
 
@@ -63,7 +78,7 @@ readonly class Endpoint
         // @example /rest-api/v1/users/{user} -> /users/{user}
         // @example users/{user} -> /users/{user}
         // @example / -> /
-        return Str::start(substr($this->value, $resourcePos), '/');
+        return Str::start(implode('/', array_slice($segments, $resourcePosition)), '/');
     }
 
     /**

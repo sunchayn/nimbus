@@ -46,17 +46,17 @@ class FormRequestStrategy implements RequestSchemaStrategyContract
         /** @var class-string $requestClassName */
         $requestClassName = $type->getName();
 
-        $instance = new $requestClassName;
-
-        if (! method_exists($instance, 'rules')) {
+        if (! method_exists($requestClassName, 'rules')) {
             return null;
         }
 
         try {
+            $instance = new $requestClassName;
+
             $rules = Ruleset::fromLaravelRules($instance->rules());
             $error = null;
         } catch (Throwable $throwable) {
-            // rules() can fail when it calls $this->user() or other context-dependent methods.
+            // The request can fail to build, or rules() can fail on $this->user() or other context-dependent calls.
             // Fall back to static AST analysis to extract the rules' array shape without runtime context.
             $rules = $this->attemptGettingRulesShape($requestClassName);
             $error = new RulesExtractionError($throwable);
@@ -71,8 +71,8 @@ class FormRequestStrategy implements RequestSchemaStrategyContract
             hints: $formRequestHooksData->authorizeReturnsFalse ? ['authorize() always returns false, so this request is rejected'] : [],
         );
 
-        return $schema->isEmpty() ? null : $schema;
-
+        // A failed extraction is kept even when it found no rules, so the error is shown.
+        return $schema->isEmpty() && ! $error instanceof RulesExtractionError ? null : $schema;
     }
 
     /**

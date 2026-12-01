@@ -20,7 +20,11 @@ const createRoute = (metadata?: RouteMetadata): RouteDefinition =>
 
 const createWrapper = (metadata?: RouteMetadata) =>
     mount(RoutesListItem, {
-        props: { route: createRoute(metadata), resource: 'api', isActive: false },
+        props: {
+            route: createRoute(metadata),
+            resource: 'api',
+            isActive: false,
+        },
     });
 
 describe('RoutesListItem', () => {
@@ -49,6 +53,32 @@ describe('RoutesListItem', () => {
             // Assert
 
             expect(wrapper.find('[data-testid="route-throttle-badge"]').exists()).toBe(
+                false,
+            );
+        });
+    });
+
+    describe('Domain', () => {
+        it('shows a domain icon when the route belongs to a domain', () => {
+            // Act
+
+            const wrapper = createWrapper({ domain: '{tenant}.example.test' });
+
+            // Assert
+
+            expect(wrapper.find('[data-testid="route-domain-badge"]').exists()).toBe(
+                true,
+            );
+        });
+
+        it('shows no domain icon without a domain', () => {
+            // Act
+
+            const wrapper = createWrapper({});
+
+            // Assert
+
+            expect(wrapper.find('[data-testid="route-domain-badge"]').exists()).toBe(
                 false,
             );
         });
