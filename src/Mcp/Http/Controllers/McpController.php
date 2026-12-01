@@ -45,10 +45,11 @@ class McpController
 
     /**
      * Only requests from the machine itself may reach the MCP endpoint.
+     * The address of the connection is used, since a forwarded header is set by the client.
      */
     private function abortUnlessLocal(Request $request): void
     {
-        $isLocal = in_array($request->ip(), self::LOCAL_ADDRESSES, true);
+        $isLocal = in_array($request->server->get('REMOTE_ADDR'), self::LOCAL_ADDRESSES, true);
 
         abort_unless(
             boolean: $isLocal,

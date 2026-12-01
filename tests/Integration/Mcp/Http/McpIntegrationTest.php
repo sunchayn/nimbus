@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sunchayn\Nimbus\Tests\Integration\Mcp\Http;
 
+use Illuminate\Http\Middleware\TrustProxies;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Sunchayn\Nimbus\Mcp\Http\Controllers\McpController;
 use Sunchayn\Nimbus\Mcp\Http\PsrHttpBridge;
@@ -205,6 +206,38 @@ class McpIntegrationTest extends TestCase
             ->postJson(
                 route('nimbus.mcp'),
                 $this->listEnvironmentsMessage(),
+            );
+
+        // Assert
+
+        $response->assertForbidden();
+
+        $activeApplicationResolverSpy->shouldNotHaveReceived('getEnvironments');
+    }
+
+    public function test_it_refuses_a_remote_request_that_claims_a_local_address_in_a_forwarded_header(): void
+    {
+        // Arrange
+
+        // Laravel 10 reads the trusted proxies from the config, the later versions from the middleware.
+        if (method_exists(TrustProxies::class, 'at')) {
+            TrustProxies::at('*');
+
+            $this->beforeApplicationDestroyed(fn () => TrustProxies::flushState());
+        } else {
+            config()->set('trustedproxy.proxies', '*');
+        }
+
+        $activeApplicationResolverSpy = $this->spy(ActiveApplicationResolver::class);
+
+        // Act
+
+        $response = $this
+            ->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
+            ->postJson(
+                route('nimbus.mcp'),
+                $this->listEnvironmentsMessage(),
+                ['X-Forwarded-For' => '127.0.0.1'],
             );
 
         // Assert

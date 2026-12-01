@@ -49,18 +49,14 @@ class NimbusServiceProvider extends ServiceProvider
 {
     private const NAME = 'nimbus';
 
-    private bool $enabled;
-
-    public function __construct($app)
-    {
-        parent::__construct($app);
-
-        $this->enabled = $this->app->environment(config('nimbus.allowed_envs', ['testing', 'local']));
-    }
+    private bool $enabled = false;
 
     public function register(): void
     {
         $this->mergeConfigFrom($this->packagePath('config/nimbus.php'), self::NAME);
+
+        // The gate reads the merged config, so the file default applies when the app has no override.
+        $this->enabled = $this->app->environment(config('nimbus.allowed_envs'));
 
         if (! $this->enabled) {
             return;
@@ -192,6 +188,9 @@ class NimbusServiceProvider extends ServiceProvider
 
         $prefix = trim((string) config('nimbus.prefix'), '/');
 
-        Route::any("/{$prefix}/mcp", McpController::class)->name('nimbus.mcp');
+        Route::group(
+            ['domain' => config('nimbus.domain')],
+            fn () => Route::any("/{$prefix}/mcp", McpController::class)->name('nimbus.mcp'),
+        );
     }
 }

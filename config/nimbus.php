@@ -17,6 +17,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Nimbus Domain
+    |--------------------------------------------------------------------------
+    |
+    | Set a domain to serve Nimbus on that domain only, such as nimbus.example.test.
+    | Leave it null to serve Nimbus on every domain.
+    | It applies to the interface, the API and the MCP HTTP endpoint.
+    |
+    */
+
+    'domain' => null,
+
+    /*
+    |--------------------------------------------------------------------------
     | Display Application Name
     |--------------------------------------------------------------------------
     |

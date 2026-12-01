@@ -20,6 +20,17 @@ class TestCase extends BaseTestCase
         $this->withHeader(NimbusHeaderEnum::Client->value, 'web');
     }
 
+    /**
+     * Testbench registers the providers before it runs the environment setup.
+     * The provider reads the gate while registering, so the gate is set here.
+     */
+    protected function resolveApplicationConfiguration($app): void
+    {
+        parent::resolveApplicationConfiguration($app);
+
+        $app['config']->set('nimbus.allowed_envs', ['testing']);
+    }
+
     protected function getEnvironmentSetUp($app): void
     {
         $app['config']->set('app.key', 'base64:'.base64_encode(random_bytes(32)));

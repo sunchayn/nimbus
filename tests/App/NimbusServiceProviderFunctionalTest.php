@@ -62,6 +62,51 @@ class NimbusServiceProviderFunctionalTest extends TestCase
         $this->assertFalse($app['events']->hasListeners(RouteMatched::class));
     }
 
+    public function test_it_is_disabled_outside_local_when_the_app_has_no_override(): void
+    {
+        // Arrange
+
+        $app = new Application(__DIR__);
+
+        $app['env'] = 'testing';
+
+        $app['config'] = new Repository;
+
+        $provider = new NimbusServiceProvider($app);
+
+        // Act
+
+        $provider->register();
+        $provider->boot();
+
+        // Assert
+
+        $this->assertSame(['local'], $app['config']->get('nimbus.allowed_envs'));
+
+        $this->assertFalse($app->bound(IgnoredRoutesService::class));
+    }
+
+    public function test_it_is_enabled_in_local_when_the_app_has_no_override(): void
+    {
+        // Arrange
+
+        $app = new Application(__DIR__);
+
+        $app['env'] = 'local';
+
+        $app['config'] = new Repository;
+
+        $provider = new NimbusServiceProvider($app);
+
+        // Act
+
+        $provider->register();
+
+        // Assert
+
+        $this->assertTrue($app->bound(IgnoredRoutesService::class));
+    }
+
     public function test_it_listens_for_matched_routes_when_enabled(): void
     {
         // Act & Assert

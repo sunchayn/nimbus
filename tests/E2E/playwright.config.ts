@@ -15,7 +15,7 @@ const workbenchServer = (port: number) => ({
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     // The Dump and Die demo adds the app container dump only in the testing environment.
-    env: { APP_ENV: 'testing' },
+    env: { APP_ENV: 'testing', NIMBUS_ALLOWED_ENVS: 'testing' },
 });
 
 /**
