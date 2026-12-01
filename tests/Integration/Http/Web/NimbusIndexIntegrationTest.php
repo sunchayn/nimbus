@@ -17,8 +17,6 @@ use Sunchayn\Nimbus\Modules\Magic\Actions\ListActorsAction;
 use Sunchayn\Nimbus\Modules\Routes\Actions\BuildCurrentUserAction;
 use Sunchayn\Nimbus\Modules\Routes\Actions\BuildGlobalHeadersAction;
 use Sunchayn\Nimbus\Modules\Routes\Actions\DisableThirdPartyUiAction;
-use Sunchayn\Nimbus\Modules\Routes\Actions\IgnoreRouteErrorAction;
-use Sunchayn\Nimbus\Modules\Routes\Services\IgnoredRoutesService;
 use Sunchayn\Nimbus\Modules\Routes\Services\RoutesProcessors\Strategies\RoutesProcessorContract;
 use Sunchayn\Nimbus\Tests\TestCase;
 
@@ -51,8 +49,6 @@ class NimbusIndexIntegrationTest extends TestCase
 
         $viteSpy = $this->spy(Vite::class);
         $disableThirdPartyUiActionSpy = $this->spy(DisableThirdPartyUiAction::class);
-        $ignoreRouteErrorActionSpy = $this->spy(IgnoreRouteErrorAction::class);
-        $ignoredRoutesServiceSpy = $this->spy(IgnoredRoutesService::class);
         $buildGlobalHeadersActionMock = $this->mock(BuildGlobalHeadersAction::class);
         $buildCurrentUserActionMock = $this->mock(BuildCurrentUserAction::class);
         $listActorsActionMock = $this->mock(ListActorsAction::class);
@@ -93,10 +89,6 @@ class NimbusIndexIntegrationTest extends TestCase
         // Assert
 
         $disableThirdPartyUiActionSpy->shouldHaveReceived('execute')->once();
-
-        $ignoreRouteErrorActionSpy->shouldNotHaveReceived('execute');
-
-        $ignoredRoutesServiceSpy->shouldNotHaveReceived('execute');
 
         $routesProcessorContractMock->shouldNotHaveReceived('process');
 
@@ -165,52 +157,6 @@ class NimbusIndexIntegrationTest extends TestCase
             'applicationCookie' => null,
             'expectedApplicationKey' => 'main',
         ];
-    }
-
-    public function test_it_ignores_routes(): void
-    {
-        // Arrange
-
-        $ignoreData = urlencode(json_encode([
-            'uri' => '/api/test',
-            'methods' => ['POST'],
-            'reason' => 'Test ignore',
-        ]));
-
-        $ignoreRouteErrorActionSpy = $this->spy(IgnoreRouteErrorAction::class);
-        $disableThirdPartyUiActionSpy = $this->spy(DisableThirdPartyUiAction::class);
-        $buildGlobalHeadersActionSpy = $this->spy(BuildGlobalHeadersAction::class);
-        $buildCurrentUserActionSpy = $this->spy(BuildCurrentUserAction::class);
-        $listActorsActionSpy = $this->spy(ListActorsAction::class);
-        $detectEphemeralRateLimiterActionSpy = $this->spy(DetectEphemeralRateLimiterAction::class);
-
-        // Act
-
-        $response = $this->get(route('nimbus.index', ['ignore' => $ignoreData]));
-
-        // Assert
-
-        $ignoreRouteErrorActionSpy
-            ->shouldHaveReceived('execute')
-            ->once()
-            ->withArgs(function (string $givenIgnoreData) use ($ignoreData): bool {
-                $this->assertSame(
-                    expected: $ignoreData,
-                    actual: $givenIgnoreData,
-                );
-
-                return true;
-            });
-
-        $disableThirdPartyUiActionSpy->shouldNotHaveReceived('execute');
-        $buildGlobalHeadersActionSpy->shouldNotHaveReceived('execute');
-        $buildCurrentUserActionSpy->shouldNotHaveReceived('execute');
-        $listActorsActionSpy->shouldNotHaveReceived('guards');
-        $detectEphemeralRateLimiterActionSpy->shouldNotHaveReceived('execute');
-
-        $response
-            ->assertStatus(302)
-            ->assertRedirect('/nimbus');
     }
 
     public function test_it_tells_the_view_when_the_workspace_is_enabled(): void
@@ -282,7 +228,6 @@ class NimbusIndexIntegrationTest extends TestCase
         // Arrange
 
         $disableThirdPartyUiActionSpy = $this->spy(DisableThirdPartyUiAction::class);
-        $ignoreRouteErrorActionSpy = $this->spy(IgnoreRouteErrorAction::class);
         $buildGlobalHeadersActionSpy = $this->spy(BuildGlobalHeadersAction::class);
         $buildCurrentUserActionSpy = $this->spy(BuildCurrentUserAction::class);
         $listActorsActionSpy = $this->spy(ListActorsAction::class);
@@ -297,7 +242,6 @@ class NimbusIndexIntegrationTest extends TestCase
         // Assert
 
         $disableThirdPartyUiActionSpy->shouldNotHaveReceived('execute');
-        $ignoreRouteErrorActionSpy->shouldNotHaveReceived('execute');
         $buildGlobalHeadersActionSpy->shouldNotHaveReceived('execute');
         $buildCurrentUserActionSpy->shouldNotHaveReceived('execute');
         $listActorsActionSpy->shouldNotHaveReceived('guards');
@@ -435,7 +379,6 @@ class NimbusIndexIntegrationTest extends TestCase
         $encoded = base64_encode(json_encode($payload)); // <- this is dummy payload, we are mocking the interaction.
 
         $disableThirdPartyUiActionSpy = $this->spy(DisableThirdPartyUiAction::class);
-        $ignoreRouteErrorActionSpy = $this->spy(IgnoreRouteErrorAction::class);
         $buildGlobalHeadersActionSpy = $this->spy(BuildGlobalHeadersAction::class);
         $buildCurrentUserActionSpy = $this->spy(BuildCurrentUserAction::class);
         $listActorsActionSpy = $this->spy(ListActorsAction::class);
@@ -470,7 +413,6 @@ class NimbusIndexIntegrationTest extends TestCase
             ->with($encoded);
 
         $disableThirdPartyUiActionSpy->shouldNotHaveReceived('execute');
-        $ignoreRouteErrorActionSpy->shouldNotHaveReceived('execute');
         $buildGlobalHeadersActionSpy->shouldNotHaveReceived('execute');
         $buildCurrentUserActionSpy->shouldNotHaveReceived('execute');
         $listActorsActionSpy->shouldNotHaveReceived('guards');
@@ -642,7 +584,6 @@ class NimbusIndexIntegrationTest extends TestCase
     private function mockViewActions(): void
     {
         $this->spy(DisableThirdPartyUiAction::class);
-        $this->spy(IgnoreRouteErrorAction::class);
 
         $this->mock(BuildGlobalHeadersAction::class)
             ->shouldReceive('execute')

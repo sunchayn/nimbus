@@ -20,6 +20,7 @@ describe('useActors', () => {
         await search('api', 'ada');
 
         expect(fetchMock.mock.calls[0][0]).toContain('/api/actors?guard=api&q=ada');
+        expect(fetchMock.mock.calls[0][1].headers['X-Nimbus-Client']).toBe('web');
         expect(actors.value).toHaveLength(1);
     });
 

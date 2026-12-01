@@ -19,9 +19,23 @@ export const httpClientConfig = {
      * Developers would know a new request happened.
      */
     MINIMUM_DELAY: 200,
+
+    /**
+     * Name of the header that tells the Nimbus API the call comes from the web client.
+     *
+     * A page on another origin cannot add it to a form post, so the backend refuses such calls.
+     */
+    CLIENT_HEADER: 'X-Nimbus-Client',
+
+    /**
+     * Value of the client header for the web client.
+     */
+    CLIENT_HEADER_VALUE: 'web',
 } satisfies HttpClientConfig;
 
 export interface HttpClientConfig {
     TIMEOUT: number;
     MINIMUM_DELAY: number;
+    CLIENT_HEADER: string;
+    CLIENT_HEADER_VALUE: string;
 }

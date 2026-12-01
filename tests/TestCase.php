@@ -5,6 +5,7 @@ namespace Sunchayn\Nimbus\Tests;
 use Illuminate\Support\Facades\Http;
 use Mockery;
 use Orchestra\Testbench\TestCase as BaseTestCase;
+use Sunchayn\Nimbus\Modules\Magic\Enums\NimbusHeaderEnum;
 use Sunchayn\Nimbus\NimbusServiceProvider;
 
 class TestCase extends BaseTestCase
@@ -14,6 +15,9 @@ class TestCase extends BaseTestCase
         parent::setUp();
 
         Http::preventStrayRequests();
+
+        // The API routes need this header, as the web client sends it.
+        $this->withHeader(NimbusHeaderEnum::Client->value, 'web');
     }
 
     protected function getEnvironmentSetUp($app): void

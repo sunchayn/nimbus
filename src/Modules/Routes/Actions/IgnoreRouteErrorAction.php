@@ -10,7 +10,7 @@ use Sunchayn\Nimbus\Modules\Routes\Services\Snapshot\ManifestManager;
  *
  * @example
  * Input:  "api/users|GET,POST"
- * Output: Redirects to clean URL after adding route to ignored list
+ * Output: The route is added to the ignored list and the snapshots are cleared.
  *
  * @final
  */

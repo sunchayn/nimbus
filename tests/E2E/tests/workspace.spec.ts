@@ -698,6 +698,7 @@ test.describe('External changes', () => {
         // Act - A teammate's file arrives through git.
 
         const response = await page.request.put(`/demo/api/workspace/requests/${id}`, {
+            headers: { 'X-Nimbus-Client': 'web' },
             data: {
                 name,
                 method: 'GET',
