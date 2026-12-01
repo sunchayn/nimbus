@@ -83,6 +83,7 @@ class ListWorkspaceIntegrationTest extends TestCase
                         'hash' => 'a1b2c3d4e5f6a7b8',
                     ],
                 ],
+                'unreadable' => [],
             ]);
 
         $scanWorkspaceActionMock->shouldHaveReceived('execute')->once();
@@ -116,6 +117,7 @@ class ListWorkspaceIntegrationTest extends TestCase
             ->assertExactJson([
                 'folders' => [],
                 'requests' => [],
+                'unreadable' => [],
             ]);
 
         $scanWorkspaceActionMock->shouldHaveReceived('execute')->once();
@@ -274,6 +276,51 @@ class ListWorkspaceIntegrationTest extends TestCase
                         'hash' => $requestFile->hash,
                     ],
                 ],
+                'unreadable' => [],
             ]);
+    }
+
+    public function test_it_reports_a_request_file_of_a_newer_format_without_failing(): void
+    {
+        // Arrange
+
+        $this->enableWorkspace();
+
+        $this->saveRequest(
+            $this->savedRequest(),
+            hash: null,
+        );
+
+        $newerFile = "{$this->workspacePath}/requests/newer.request.json";
+
+        file_put_contents(
+            $newerFile,
+            json_encode(['version' => 2, 'id' => 'newer', 'name' => 'Newer']),
+        );
+
+        // Act
+
+        $response = $this->getJson(route('nimbus.api.workspace.index'));
+
+        // Assert
+
+        $response->assertOk();
+
+        $this->assertSame(
+            expected: ['request-1234'],
+            actual: $response->json('requests.*.id'),
+        );
+
+        $this->assertSame(
+            expected: [
+                [
+                    'file' => 'requests/newer.request.json',
+                    'message' => 'The request file uses format version 2, which this version of Nimbus cannot read. Update Nimbus to use it.',
+                ],
+            ],
+            actual: $response->json('unreadable'),
+        );
+
+        $this->assertFileExists($newerFile);
     }
 }

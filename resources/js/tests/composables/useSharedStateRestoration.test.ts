@@ -13,8 +13,10 @@ import { defineComponent } from 'vue';
  * Fixtures.
  */
 
+const toast = vi.hoisted(() => ({ success: vi.fn(), warning: vi.fn(), error: vi.fn() }));
+
 vi.mock('@/components/base/toast', () => ({
-    useAppToast: () => ({ success: vi.fn(), warning: vi.fn(), error: vi.fn() }),
+    useAppToast: () => toast,
 }));
 
 const payload: ShareableLinkPayload = {
@@ -43,14 +45,12 @@ describe('useSharedStateRestoration', () => {
 
     afterEach(() => {
         window.Nimbus = originalNimbus;
+
+        vi.clearAllMocks();
     });
 
-    it('opens a tab with the shared request once mounted', () => {
-        // Arrange
-
+    const mountRestoration = () => {
         useRoutesStore().isLoading = false;
-
-        // Act
 
         mount(
             defineComponent({
@@ -62,6 +62,14 @@ describe('useSharedStateRestoration', () => {
             }),
             { global: { plugins: [pinia] } },
         );
+    };
+
+    it('opens a tab with the shared request once mounted', () => {
+        // Arrange
+
+        // Act
+
+        mountRestoration();
 
         // Assert
 
@@ -75,5 +83,47 @@ describe('useSharedStateRestoration', () => {
             body: payload.body,
         });
         expect(store.tabs[0].response).toBeNull();
+    });
+
+    it('restores a payload that carries the current version', () => {
+        // Arrange
+
+        window.Nimbus = {
+            ...window.Nimbus,
+            sharedState: { payload: { ...payload, version: 1 }, routeExists: true },
+        };
+
+        // Act
+
+        mountRestoration();
+
+        // Assert
+
+        expect(useTabsStore().tabs).toHaveLength(1);
+        expect(toast.success).toHaveBeenCalledOnce();
+    });
+
+    it('shows the message of the backend and opens no tab for a newer version', () => {
+        // Arrange
+
+        const message =
+            'This link uses format version 2, which this version of Nimbus cannot read. Update Nimbus to open it.';
+
+        window.Nimbus = {
+            ...window.Nimbus,
+            sharedState: { payload: null, routeExists: false, error: message },
+        };
+
+        // Act
+
+        mountRestoration();
+
+        // Assert
+
+        expect(useTabsStore().tabs).toHaveLength(0);
+        expect(toast.error).toHaveBeenCalledWith(
+            'Failed to Restore Shareable Link',
+            expect.objectContaining({ description: message }),
+        );
     });
 });

@@ -87,6 +87,7 @@ describe('requestFile', () => {
 
     it('restores the parts of a request from a file', () => {
         const restored = fromRequestFile({
+            version: 1,
             id: 'request-1234',
             name: 'Create user',
             method: 'post',

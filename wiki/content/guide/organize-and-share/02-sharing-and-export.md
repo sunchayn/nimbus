@@ -39,6 +39,8 @@ Nimbus resolves environment variables before it builds the link. The real values
 
 When someone opens the link, Nimbus restores the request. A restored response shows an **Imported** badge. Files are not part of the link, only their names.
 
+A link holds a `version` field, which is `1` today. Links made before the field existed are read as version 1. If a link has a higher version, it was made with a newer Nimbus. Nimbus shows a message that asks you to update Nimbus and does not restore the request.
+
 ## Export to cURL
 
 <Steps>

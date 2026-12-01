@@ -13,6 +13,7 @@ use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\ManifestFile;
 use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\RequestFile;
 use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\SavedRequest;
 use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\WorkspaceEntry;
+use Sunchayn\Nimbus\Modules\Workspace\Exceptions\WorkspaceException;
 use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\FolderPath;
 
 #[CoversClass(ManifestFile::class)]
@@ -64,6 +65,32 @@ class ManifestFileUnitTest extends TestCase
         );
     }
 
+    public function test_it_reads_a_file_without_a_version_as_version_one(): void
+    {
+        // Act
+
+        $manifest = ManifestFile::fromRaw('{"folders": {"": ["users"]}, "requests": {}}');
+
+        // Assert
+
+        $this->assertSame(
+            ['version' => 1, 'folders' => ['' => ['users']], 'requests' => []],
+            $manifest->toArray(),
+        );
+    }
+
+    public function test_it_refuses_a_file_of_a_newer_version(): void
+    {
+        // Assert
+
+        $this->expectException(WorkspaceException::class);
+        $this->expectExceptionMessage('The workspace manifest uses format version 2, which this version of Nimbus cannot read. Update Nimbus to use it.');
+
+        // Act
+
+        ManifestFile::fromRaw('{"version": 2, "folders": {}, "requests": {}}');
+    }
+
     #[DataProvider('unreadableContents')]
     public function test_it_reads_a_missing_or_invalid_file_as_empty(?string $json): void
     {
@@ -74,7 +101,7 @@ class ManifestFileUnitTest extends TestCase
         // Assert
 
         $this->assertSame(
-            ['folders' => [], 'requests' => []],
+            ['version' => 1, 'folders' => [], 'requests' => []],
             $manifest->toArray(),
         );
     }
@@ -589,6 +616,7 @@ class ManifestFileUnitTest extends TestCase
 
         $expected = <<<'JSON'
 {
+  "version": 1,
   "folders": {
     "": [
       "users"

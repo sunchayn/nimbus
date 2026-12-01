@@ -204,7 +204,7 @@ class ScanWorkspaceActionFunctionalTest extends TestCase
         // Assert
 
         $this->assertSame(
-            expected: ['folders' => ['' => ['users']], 'requests' => []],
+            expected: ['version' => 1, 'folders' => ['' => ['users']], 'requests' => []],
             actual: $this->readManifest(),
         );
     }
@@ -322,6 +322,121 @@ class ScanWorkspaceActionFunctionalTest extends TestCase
             expected: [],
             actual: $workspace->entries->folderPaths()->all(),
         );
+    }
+
+    public function test_it_loads_a_file_without_a_version_and_keeps_its_hash(): void
+    {
+        // Arrange
+
+        mkdir("{$this->workspacePath}/requests", recursive: true);
+
+        $contents = '{"id": "old-request", "name": "Old", "method": "GET", "endpoint": "/api/old"}';
+
+        file_put_contents("{$this->workspacePath}/requests/old.request.json", $contents);
+
+        $action = resolve(ScanWorkspaceAction::class);
+
+        // Act
+
+        $workspace = $action->execute();
+
+        // Assert
+
+        $this->assertSame(
+            expected: ['old-request'],
+            actual: $this->requestIdsOf($workspace),
+        );
+
+        $this->assertSame(
+            expected: hash('xxh3', $contents),
+            actual: $workspace->entries->requestFiles()->first()->hash,
+        );
+
+        $this->assertSame(
+            expected: [],
+            actual: $workspace->unreadable,
+        );
+
+        $this->assertSame(
+            expected: $contents,
+            actual: file_get_contents("{$this->workspacePath}/requests/old.request.json"),
+        );
+    }
+
+    public function test_it_reports_a_request_file_of_a_newer_version_and_keeps_it(): void
+    {
+        // Arrange
+
+        $this->saveRequest(
+            $this->savedRequest(),
+            hash: null,
+        );
+
+        $contents = '{"version": 2, "id": "newer", "name": "Newer"}';
+
+        file_put_contents("{$this->workspacePath}/requests/newer.request.json", $contents);
+
+        $action = resolve(ScanWorkspaceAction::class);
+
+        // Act
+
+        $workspace = $action->execute();
+
+        // Assert
+
+        $this->assertSame(
+            expected: ['request-1234'],
+            actual: $this->requestIdsOf($workspace),
+        );
+
+        $this->assertCount(
+            expectedCount: 1,
+            haystack: $workspace->unreadable,
+        );
+
+        $this->assertSame(
+            expected: 'requests/newer.request.json',
+            actual: $workspace->unreadable[0]->relativeFilepath,
+        );
+
+        $this->assertStringContainsString(
+            needle: 'format version 2',
+            haystack: $workspace->unreadable[0]->message,
+        );
+
+        $this->assertSame(
+            expected: $contents,
+            actual: file_get_contents("{$this->workspacePath}/requests/newer.request.json"),
+        );
+    }
+
+    public function test_it_refuses_a_manifest_of_a_newer_version_and_does_not_overwrite_it(): void
+    {
+        // Arrange
+
+        $this->createFolder('users');
+
+        $contents = '{"version": 2, "folders": {}, "requests": {}}';
+
+        file_put_contents("{$this->workspacePath}/nimbus.json", $contents);
+
+        $action = resolve(ScanWorkspaceAction::class);
+
+        // Assert
+
+        $this->expectException(WorkspaceException::class);
+        $this->expectExceptionMessage('The workspace manifest uses format version 2');
+
+        // Act
+
+        try {
+            $action->execute();
+        } finally {
+            $this->assertSame(
+                expected: $contents,
+                actual: file_get_contents("{$this->workspacePath}/nimbus.json"),
+            );
+        }
     }
 
     public function test_it_skips_a_file_that_is_not_a_request_file(): void

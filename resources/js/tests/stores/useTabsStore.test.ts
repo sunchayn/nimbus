@@ -705,6 +705,7 @@ describe('useTabsStoreUnitTest', () => {
 
     describe('Saved requests', () => {
         const file = {
+            version: 1,
             id: 'request-1234',
             name: 'Create post',
             method: 'POST',

@@ -6,6 +6,7 @@ namespace Sunchayn\Nimbus\Http\Api\Workspace\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\UnreadableRequestFile;
 use Sunchayn\Nimbus\Modules\Workspace\DataTransferObjects\WorkspaceScanResult;
 use Sunchayn\Nimbus\Modules\Workspace\ValueObjects\FolderPath;
 
@@ -22,7 +23,7 @@ class WorkspaceResource extends JsonResource
     public static $wrap;
 
     /**
-     * @return array{folders: array<int, string>, requests: mixed}
+     * @return array{folders: array<int, string>, requests: mixed, unreadable: list<array{file: string, message: string}>}
      */
     public function toArray(Request $request): array
     {
@@ -36,6 +37,13 @@ class WorkspaceResource extends JsonResource
         return [
             'folders' => $folders,
             'requests' => WorkspaceRequestResource::collection($this->resource->entries->requestFiles()),
+            'unreadable' => array_map(
+                static fn (UnreadableRequestFile $file): array => [
+                    'file' => $file->relativeFilepath,
+                    'message' => $file->message,
+                ],
+                $this->resource->unreadable,
+            ),
         ];
     }
 }

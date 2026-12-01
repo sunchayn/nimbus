@@ -59,6 +59,61 @@ class ShareableLinkProcessorServiceFunctionalTest extends TestCase
         );
     }
 
+    public function test_it_reads_a_payload_without_a_version_as_version_one(): void
+    {
+        // Arrange
+
+        $processor = $this->createProcessor($this->encodePayload([
+            ...$this->basePayload(),
+            'method' => 'GET',
+            'endpoint' => '/api/test',
+        ]));
+
+        // Assert
+
+        $this->assertTrue($processor->hasPayload());
+        $this->assertNull($processor->getError());
+    }
+
+    public function test_it_reads_a_payload_with_the_current_version(): void
+    {
+        // Arrange
+
+        $processor = $this->createProcessor($this->encodePayload([
+            ...$this->basePayload(),
+            'version' => ShareableLinkProcessorService::SUPPORTED_VERSION,
+            'method' => 'GET',
+            'endpoint' => '/api/test',
+        ]));
+
+        // Assert
+
+        $this->assertTrue($processor->hasPayload());
+        $this->assertNull($processor->getError());
+        $this->assertTrue($processor->routeExists());
+    }
+
+    public function test_it_refuses_a_payload_of_a_newer_version_even_when_its_shape_differs(): void
+    {
+        // Arrange
+
+        $processor = $this->createProcessor($this->encodePayload([
+            'version' => 2,
+            'request' => ['method' => 'GET', 'endpoint' => '/api/test'],
+        ]));
+
+        // Assert
+
+        $this->assertFalse($processor->hasPayload());
+
+        $this->assertSame(
+            expected: 'This link uses format version 2, which this version of Nimbus cannot read. Update Nimbus to open it.',
+            actual: $processor->getError(),
+        );
+
+        $this->assertNull($processor->toFrontendState()['payload']);
+    }
+
     public function test_it_handles_invalid_base64_gracefully(): void
     {
         // Arrange

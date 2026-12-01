@@ -49,6 +49,12 @@ Click a request in the Workspace tab. Nimbus opens it in a tab, or switches to t
 
 Commit the workspace folder like any other file. When a teammate pulls it, their Workspace tab shows the same requests. Nimbus can update `nimbus.json` when you open the tab, for example to add a request a teammate created. Commit that change too.
 
+## File format versions
+
+Every request file and `nimbus.json` holds a `version` field. It is `1` today. Nimbus reads a file without the field as version 1, and adds the field the next time it saves the file.
+
+A file with a higher version was written by a newer Nimbus. Nimbus does not read it, and it does not change it. A request file with a higher version is left out of the list, and the Workspace tab names the file and asks you to update Nimbus. A `nimbus.json` with a higher version makes the whole workspace fail to load with the same message.
+
 ## Move your open tabs into the workspace
 
 Click the **Move my tabs here** button at the top of the Workspace tab. Nimbus saves every open tab that is not saved yet. Tabs with form data are skipped, and a message lists them.

@@ -328,6 +328,21 @@ const moveTo = (id: string, folder: string) =>
                 />
             </div>
 
+            <div
+                v-if="workspaceStore.listing?.unreadable?.length"
+                class="border-default bg-elevated mt-tight gap-hair px-base py-hair flex shrink-0 flex-col rounded-sm border text-xs"
+                data-testid="workspace-unreadable-notice"
+            >
+                <p>Some request files could not be read.</p>
+                <p
+                    v-for="item in workspaceStore.listing.unreadable"
+                    :key="item.file"
+                    class="text-muted break-words"
+                >
+                    {{ item.file }}: {{ item.message }}
+                </p>
+            </div>
+
             <WorkspaceEmptyState v-if="isEmpty" :is-loading="workspaceStore.isLoading" />
 
             <p
