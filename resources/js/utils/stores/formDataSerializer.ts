@@ -8,32 +8,58 @@ export const STORED_BODY_MAX_CHARS = 262_144;
 
 type StoredEntry = string | { file: string };
 
-const revive = (key: string, value: unknown): unknown => {
-    if (value === null || typeof value !== 'object') {
+/**
+ * A JSON replacer that tags FormData, because JSON turns it into an empty object.
+ * File contents are not kept, only the file names.
+ */
+export const tagFormData = (_key: string, value: unknown): unknown => {
+    if (!(value instanceof FormData)) {
         return value;
     }
 
-    if (FORM_DATA_TAG in value) {
-        const formData = new FormData();
+    const entries: [string, StoredEntry][] = Array.from(value.entries()).map(
+        ([key, entry]) => [key, entry instanceof File ? { file: entry.name } : entry],
+    );
 
-        (value[FORM_DATA_TAG] as [string, StoredEntry][]).forEach(([name, entry]) => {
-            formData.append(
-                name,
-                typeof entry === 'string' ? entry : new File([], entry.file),
-            );
-        });
+    return { [FORM_DATA_TAG]: entries };
+};
 
-        return formData;
+/**
+ * Rebuilds a tagged FormData value, with an empty file for each file name.
+ */
+export const reviveFormData = (value: unknown): unknown => {
+    if (value === null || typeof value !== 'object' || !(FORM_DATA_TAG in value)) {
+        return value;
     }
 
+    const formData = new FormData();
+
+    (value[FORM_DATA_TAG] as [string, StoredEntry][]).forEach(([name, entry]) => {
+        formData.append(
+            name,
+            typeof entry === 'string' ? entry : new File([], entry.file),
+        );
+    });
+
+    return formData;
+};
+
+const revive = (key: string, value: unknown): unknown => {
+    const revived = reviveFormData(value);
+
     // Older versions saved form data as an empty object.
-    return key === RequestBodyTypeEnum.FORM_DATA && !Array.isArray(value) ? null : value;
+    const isLegacyFormData =
+        key === RequestBodyTypeEnum.FORM_DATA &&
+        revived !== null &&
+        typeof revived === 'object' &&
+        !(revived instanceof FormData) &&
+        !Array.isArray(revived);
+
+    return isLegacyFormData ? null : revived;
 };
 
 /**
  * Persists a store state as JSON while keeping FormData values.
- * JSON turns FormData into an empty object, so it is tagged and rebuilt on load.
- * File contents are not kept, a file is restored as an empty file with the same name.
  */
 export const formDataSerializer = {
     serialize: (state: unknown): string =>
@@ -52,18 +78,7 @@ export const formDataSerializer = {
                 };
             }
 
-            if (!(value instanceof FormData)) {
-                return value;
-            }
-
-            const entries: [string, StoredEntry][] = Array.from(value.entries()).map(
-                ([key, entry]) => [
-                    key,
-                    entry instanceof File ? { file: entry.name } : entry,
-                ],
-            );
-
-            return { [FORM_DATA_TAG]: entries };
+            return tagFormData(_key, value);
         }),
 
     deserialize: (raw: string): StateTree => {

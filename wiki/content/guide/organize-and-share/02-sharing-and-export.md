@@ -26,9 +26,9 @@ The link holds:
 
 - The method and the endpoint.
 - The headers and the query parameters.
-- The body and its type.
+- The selected body and its type.
 - The authorization settings.
-- The last response, with its status, headers, cookies and body.
+- The last response of the request tab, with its status, headers, cookies and body.
 - The application the route belongs to.
 
 ![Shareable link example](../../assets/shareable-link-2.png)

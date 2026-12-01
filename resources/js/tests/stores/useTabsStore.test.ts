@@ -650,29 +650,27 @@ describe('useTabsStoreUnitTest', () => {
             expect(store.tabs).toHaveLength(2);
         });
 
-        it('restores from a shared payload into a new tab', () => {
+        it('opens an imported tab and activates it', () => {
             // Arrange
 
             const store = useTabsStore();
-            const payload = {
-                method: 'GET',
-                endpoint: 'shared-route',
-                headers: [{ key: 'X-Shared', value: 'val' }],
-                body: {},
-                payloadType: RequestBodyTypeEnum.JSON,
-                queryParameters: [],
-                authorization: { type: AuthorizationType.None },
-            };
+            store.restoreFromHistory(makeLog(baseRoute));
+            const { title, method, request, response } = store.tabs[0];
 
             // Act
 
-            store.restoreFromSharedPayload(payload);
+            store.openImportedTab({
+                title: title,
+                method: method,
+                request: request,
+                response: response,
+            });
 
             // Assert
 
-            expect(store.tabs).toHaveLength(1);
-            expect(store.activeTabId).toMatch(/^[0-9a-f-]{36}$/);
-            expect(store.activeRequest?.endpoint).toEqual('shared-route');
+            expect(store.tabs).toHaveLength(2);
+            expect(store.activeTabId).toBe(store.tabs[1].id);
+            expect(store.tabs[1].id).not.toBe(store.tabs[0].id);
         });
     });
 
