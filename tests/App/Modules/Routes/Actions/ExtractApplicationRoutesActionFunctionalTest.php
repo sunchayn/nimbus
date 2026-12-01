@@ -9,12 +9,10 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Route as RouteFacade;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
-use RuntimeException;
 use Sunchayn\Nimbus\Modules\Config\ActiveApplicationResolver;
 use Sunchayn\Nimbus\Modules\Extractor\Services\Request\RequestSchemaExtractor;
 use Sunchayn\Nimbus\Modules\Routes\Actions\ExtractApplicationRoutesAction;
 use Sunchayn\Nimbus\Modules\Routes\DataTransferObjects\ExtractedRoute;
-use Sunchayn\Nimbus\Modules\Routes\Exceptions\RouteExtractionInternalException;
 use Sunchayn\Nimbus\Modules\Routes\Factories\ExtractableRouteFactory;
 use Sunchayn\Nimbus\Modules\Routes\Services\IgnoredRoutesService;
 use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\Schema;
@@ -22,7 +20,6 @@ use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\StringSchemaProperty;
 use Sunchayn\Nimbus\Tests\TestCase;
 
 #[CoversClass(ExtractApplicationRoutesAction::class)]
-#[CoversClass(RouteExtractionInternalException::class)]
 class ExtractApplicationRoutesActionFunctionalTest extends TestCase
 {
     public function test_it_processes_routes_properly(): void
@@ -226,71 +223,6 @@ class ExtractApplicationRoutesActionFunctionalTest extends TestCase
         $this->assertNotNull(
             $customRouteWithinResult,
             'Should include routes with custom prefix',
-        );
-    }
-
-    public function test_it_handles_extraction_errors_gracefully(): void
-    {
-        // Anticipate
-
-        $this->mock(ActiveApplicationResolver::class, function (MockInterface $mock) {
-            $mock->shouldReceive('getRoutesPrefix')->andReturn('api');
-            $mock->shouldReceive('isVersioned')->andReturn(fake()->boolean());
-        });
-
-        $dummyFailingException = new RuntimeException(message: $dummyFailingExceptionMessage = fake()->sentence());
-
-        $this->mock(RequestSchemaExtractor::class, function (MockInterface $mock) use ($dummyFailingException) {
-            $mock
-                ->shouldReceive('extract')
-                ->withAnyArgs()
-                ->andThrow($dummyFailingException);
-        });
-
-        // Arrange
-
-        $routeExtractorService = resolve(ExtractApplicationRoutesAction::class);
-
-        $routes = RouteFacade::getRoutes()->getRoutes();
-
-        // Act
-
-        $exception = null;
-
-        try {
-            $result = $routeExtractorService->execute($routes);
-        } catch (RouteExtractionInternalException $e) {
-            $exception = $e;
-        }
-
-        // Assert
-
-        $this->assertNotNull($exception);
-
-        $this->assertSame(
-            $dummyFailingException,
-            $exception->getPrevious(),
-        );
-
-        $this->assertEquals(
-            [
-                'uri' => 'api/users', // <- First route from the list self::defineRoutes.
-                'methods' => ['POST'],
-                'controllerClass' => '[unspecified]',
-                'controllerMethod' => 'Closure',
-            ],
-            $exception->getRouteContext()
-        );
-
-        $this->assertEquals(
-            "Failed to extract route information for 'api/users' due to an unexpected error: {$dummyFailingExceptionMessage}",
-            $exception->getMessage(),
-        );
-
-        $this->assertEquals(
-            'Check the application logs for more details and ensure all dependencies are properly installed.'
-            .'<br />In case of internal errors, please open an issue: <a class="hover:underline" href="https://github.com/sunchayn/nimbus/issues/new/choose">https://github.com/sunchayn/nimbus/issues/new/choose</a>',
-            $exception->getSuggestedSolution()
         );
     }
 

@@ -5,6 +5,8 @@ export interface RouteMetadata {
     operationId?: string;
     isMissingImplementation?: boolean;
     isUndocumented?: boolean;
+    /** The host pattern of the route, such as `{tenant}.example.com`. */
+    domain?: string;
     /** Resolved middleware class names. */
     middleware?: string[];
     /** Whether the route needs a signed in caller, only known middleware names count. */

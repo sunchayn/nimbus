@@ -25,11 +25,14 @@ From these files it learns:
 Nimbus reads most details from your source files.
 To get validation rules and field types, it also creates form requests, calls their `rules()` method and reads your database table columns.
 Avoid side effects in these places.
+A slow `rules()` method slows the route list, because Nimbus waits for it and has no timeout.
+The [routes snapshot](/guide/organize-and-share/routes-snapshot) saves the result, so the list is read only once.
 
 ## What this means for you
 
 - Rules that depend on the current request, such as the signed in user, may be missing.
-- A rule that Nimbus does not know is ignored and never breaks the list.
+- A route that Nimbus cannot read stays in the list and shows an extraction error. The other routes load as usual. Examples are a missing controller method, an abstract form request, or a form request that needs constructor arguments.
+- When `rules()` throws, Nimbus reads the rules from the source file instead. It shows the error and keeps the rules it found.
 - Rules written inline with `validate()` in the controller are detected too.
 - If you use OpenAPI files, Nimbus reads those instead. See [OpenAPI](/guide/organize-and-share/openapi).
 

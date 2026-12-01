@@ -159,7 +159,7 @@ class ExtractedRoutesCollection extends Collection
                         static fn (ExtractedRoute $extractedRoute): array => [
                             'uri' => $extractedRoute->uri->value,
                             'shortUri' => Str::replaceStart('/', '', $extractedRoute->uri->getShortUri()),
-                            'methods' => $extractedRoute->methods,
+                            'methods' => array_values($extractedRoute->methods),
                             'schema' => $extractedRoute->schema->toJsonSchema(),
                             'extractionError' => $extractedRoute->schema->extractionError?->toHtml(),
                             'metadata' => $extractedRoute->metadata,

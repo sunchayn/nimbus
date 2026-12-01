@@ -59,6 +59,7 @@ class ExtractRouteMetadataAction
 
     /**
      * Keys without a value are left out, only `auth` is always present.
+     * The domain is the host pattern of the route, such as `{tenant}.example.com`.
      *
      * @return array<string, mixed>
      */
@@ -69,6 +70,7 @@ class ExtractRouteMetadataAction
         $authHints = $this->middlewareMatching($middleware, self::AUTH_HINT_NAMES);
 
         $metadata = [
+            'domain' => $route->getDomain(),
             'middleware' => $middleware,
             'auth' => match (true) {
                 $this->middlewareMatching($middleware, self::AUTH_NAMES) !== [] => 'required',

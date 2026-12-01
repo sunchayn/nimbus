@@ -12,11 +12,11 @@ use Sunchayn\Nimbus\Modules\Config\ActiveApplicationResolver;
 use Sunchayn\Nimbus\Modules\Extractor\Services\Request\RequestSchemaExtractor;
 use Sunchayn\Nimbus\Modules\Routes\Collections\ExtractedRoutesCollection;
 use Sunchayn\Nimbus\Modules\Routes\DataTransferObjects\ExtractedRoute;
-use Sunchayn\Nimbus\Modules\Routes\Exceptions\RouteExtractionException;
-use Sunchayn\Nimbus\Modules\Routes\Exceptions\RouteExtractionInternalException;
 use Sunchayn\Nimbus\Modules\Routes\Factories\ExtractableRouteFactory;
 use Sunchayn\Nimbus\Modules\Routes\Services\IgnoredRoutesService;
 use Sunchayn\Nimbus\Modules\Routes\ValueObjects\Endpoint;
+use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\RulesExtractionError;
+use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\Schema;
 use Throwable;
 
 /**
@@ -24,6 +24,7 @@ use Throwable;
  *
  * Filters routes by prefix, excludes ignored routes, and transforms each
  * route into a structured configuration with extracted validation schemas.
+ * A route that cannot be read stays in the list with an empty schema and its error.
  *
  * @final
  */
@@ -65,39 +66,16 @@ class ExtractApplicationRoutesAction
 
     /**
      * Transforms a Laravel route into a RouteConfig with extracted schema.
-     *
-     * @throws RouteExtractionException
      */
     protected function transformRoute(Route $route): ExtractedRoute
     {
-        try {
-            // The factory returns null for closure-based or non-analysable routes.
-            // The schema extractor handles null gracefully by returning Schema::empty().
-            $extractableRoute = $this->routeFactory->fromLaravelRoute($route);
+        $schema = $this->extractSchema($route);
 
-            $schema = $this->schemaExtractor->extract($extractableRoute);
-        } catch (Throwable $throwable) {
-            $this->logger->error(
-                $throwable->getMessage(),
-                context: [
-                    'trace' => $throwable->getTraceAsString(),
-                ],
-            );
-
-            throw RouteExtractionInternalException::forRoute(
-                throwable: $throwable,
-                routeUri: $route->uri(),
-                routeMethods: $route->methods(),
-                controllerClass: $route->getControllerClass(),
-                controllerMethod: $route->getActionMethod(),
-            );
-        }
-
-        $methods = Arr::where(
+        $methods = array_values(Arr::where(
             $route->methods(),
             // We exclude the `HEAD` methods as they don't carry request bodies.
             fn (string $method): bool => $method !== 'HEAD',
-        );
+        ));
 
         $endpoint = Endpoint::fromRaw(
             $route->uri(),
@@ -121,5 +99,32 @@ class ExtractApplicationRoutesAction
             ]),
             keywords: $keywords,
         );
+    }
+
+    /**
+     * A route that fails gets an empty schema that carries the error, so the other routes still load.
+     */
+    private function extractSchema(Route $route): Schema
+    {
+        try {
+            // The factory returns null for closure-based or non-analysable routes.
+            // The schema extractor handles null gracefully by returning Schema::empty().
+            $extractableRoute = $this->routeFactory->fromLaravelRoute($route);
+
+            return $this->schemaExtractor->extract($extractableRoute);
+        } catch (Throwable $throwable) {
+            $this->logger->error(
+                $throwable->getMessage(),
+                context: [
+                    'route' => $route->uri(),
+                    'trace' => $throwable->getTraceAsString(),
+                ],
+            );
+
+            return new Schema(
+                properties: [],
+                extractionError: new RulesExtractionError($throwable),
+            );
+        }
     }
 }

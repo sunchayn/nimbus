@@ -279,8 +279,8 @@ class ExtractedRoutesCollectionUnitTest extends TestCase
                 new ExtractedRoute(
                     uri: new Endpoint(
                         version: 'v1',
-                        resource: '/',
-                        value: '/_shouldnt_be_first',
+                        resource: '!',
+                        value: '/!/_shouldnt_be_first',
                     ),
                     methods: ['GET'],
                     schema: Schema::empty(),
@@ -322,12 +322,12 @@ class ExtractedRoutesCollectionUnitTest extends TestCase
                         'children' => [],
                     ],
                     [
-                        'name' => '/',
-                        'path' => '/',
+                        'name' => '!',
+                        'path' => '!',
                         'routes' => [ // <- This is just to test the order is preferring <root> over anything else.
                             [
-                                'uri' => '/_shouldnt_be_first',
-                                'shortUri' => '_shouldnt_be_first',
+                                'uri' => '/!/_shouldnt_be_first',
+                                'shortUri' => '!/_shouldnt_be_first',
                                 'methods' => ['GET'],
                                 'schema' => [
                                     '$schema' => 'https://json-schema.org/draft/2020-12/schema',
@@ -573,6 +573,27 @@ class ExtractedRoutesCollectionUnitTest extends TestCase
     /*
      * Generators.
      */
+
+    public function test_it_sends_the_methods_as_a_list(): void
+    {
+        // Arrange
+
+        $collection = new ExtractedRoutesCollection([
+            new ExtractedRoute(
+                uri: new Endpoint(version: 'v1', resource: 'any', value: '/api/any'),
+                methods: [0 => 'GET', 2 => 'POST', 5 => 'DELETE'],
+                schema: Schema::empty(),
+            ),
+        ]);
+
+        // Act
+
+        $output = $collection->toFrontendArray();
+
+        // Assert
+
+        $this->assertSame(['GET', 'POST', 'DELETE'], $output['v1'][0]['routes'][0]['methods']);
+    }
 
     private function usersCollection(): ExtractedRoutesCollection
     {
