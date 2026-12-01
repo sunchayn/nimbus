@@ -7,12 +7,15 @@ namespace Sunchayn\Nimbus\Modules\Ast\Queries;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\AssignOp;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\NodeFinder;
 use Sunchayn\Nimbus\Modules\Ast\Actions\GetConcreteValueFromAstExprAction;
+use Sunchayn\Nimbus\Modules\Ast\ValueObjects\ArrayAstContextValue;
+use Sunchayn\Nimbus\Modules\Ast\ValueObjects\ScalarAstContextValue;
 use Sunchayn\Nimbus\Modules\Ast\ValueObjects\VariablesContext;
 
 /**
@@ -154,19 +157,20 @@ class MethodQuery
     /**
      * Gathers all local variable assignments defined in the method body into a VariablesContext.
      */
-    public function getLocalContext(): VariablesContext
+    public function getLocalContext(?ClassQuery $classQuery = null): VariablesContext
     {
-        $assignments = (new NodeFinder)->findInstanceOf($this->methodNode->stmts ?? [], Assign::class);
+        $assignments = (new NodeFinder)->find(
+            $this->methodNode->stmts ?? [],
+            fn (Node $node): bool => $node instanceof Assign || $node instanceof AssignOp\Plus,
+        );
 
         $context = VariablesContext::empty();
 
         foreach ($assignments as $assignment) {
-            // Skip method calls, static calls, and new instance assignments to avoid side effects or unresolvable AST expressions.
-            if (
-                $assignment->expr instanceof MethodCall ||
-                $assignment->expr instanceof Expr\StaticCall ||
-                $assignment->expr instanceof Expr\New_
-            ) {
+            /** @var Assign|AssignOp\Plus $assignment */
+            if ($assignment->var instanceof Expr\ArrayDimFetch) {
+                $context = $this->applyDimensionAssignment($assignment, $context, $classQuery);
+
                 continue;
             }
 
@@ -174,15 +178,131 @@ class MethodQuery
                 continue;
             }
 
-            $varName = $assignment->var->name;
+            $expr = $assignment instanceof AssignOp\Plus
+                ? new Expr\BinaryOp\Plus($assignment->var, $assignment->expr)
+                : $assignment->expr;
+
+            // Skip method calls, static calls, and new instance assignments to avoid side effects or unresolvable AST expressions.
+            if ($this->hasSideEffects($expr)) {
+                continue;
+            }
 
             $variable = resolve(GetConcreteValueFromAstExprAction::class)
-                ->execute(node: $assignment->expr, context: $context, variableName: $varName);
+                ->execute(node: $expr, context: $context, variableName: $assignment->var->name, classQuery: $classQuery);
 
             $context = $context->add($variable);
         }
 
         return $context;
+    }
+
+    private function hasSideEffects(Expr $expr): bool
+    {
+        return $expr instanceof MethodCall
+            || $expr instanceof Expr\StaticCall
+            || $expr instanceof Expr\New_;
+    }
+
+    /**
+     * Applies an assignment such as $rules['name'] = 'string' to a variable that holds an array.
+     * When the target or the key cannot be resolved, the variable becomes unresolved.
+     */
+    private function applyDimensionAssignment(
+        Assign|AssignOp\Plus $assignment,
+        VariablesContext $context,
+        ?ClassQuery $classQuery,
+    ): VariablesContext {
+        $dimensions = [];
+
+        $target = $assignment->var;
+
+        while ($target instanceof Expr\ArrayDimFetch) {
+            array_unshift($dimensions, $target->dim);
+
+            $target = $target->var;
+        }
+
+        if (! $target instanceof Variable || ! is_string($target->name)) {
+            return $context;
+        }
+
+        $name = $target->name;
+
+        $action = resolve(GetConcreteValueFromAstExprAction::class);
+
+        $current = $context->get($name);
+
+        $keys = [];
+
+        foreach ($dimensions as $dimension) {
+            if (! $dimension instanceof Expr) {
+                $keys[] = null;
+
+                continue;
+            }
+
+            $key = $action->execute(node: $dimension, context: $context, classQuery: $classQuery)->getValue();
+
+            if (! is_string($key) && ! is_int($key)) {
+                return $context->add(new ScalarAstContextValue(value: null, variableName: $name));
+            }
+
+            $keys[] = $key;
+        }
+
+        $value = $assignment instanceof Assign && ! $this->hasSideEffects($assignment->expr)
+            ? $action->execute(node: $assignment->expr, context: $context, classQuery: $classQuery)->getValue()
+            : null;
+
+        $updated = $current instanceof ArrayAstContextValue
+            ? $this->setValueAtPath($current->getValue(), $keys, $value)
+            : null;
+
+        return $context->add(
+            $updated === null
+                ? new ScalarAstContextValue(value: null, variableName: $name)
+                : new ArrayAstContextValue(value: $updated, variableName: $name),
+        );
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $array
+     * @param  array<int, string|int|null>  $keys  A null key appends to the array.
+     * @return array<array-key, mixed>|null
+     */
+    private function setValueAtPath(array $array, array $keys, mixed $value): ?array
+    {
+        $key = array_shift($keys);
+
+        if ($keys === []) {
+            if ($key === null) {
+                $array[] = $value;
+            } else {
+                $array[$key] = $value;
+            }
+
+            return $array;
+        }
+
+        $child = $key === null ? [] : ($array[$key] ?? []);
+
+        if (! is_array($child)) {
+            return null;
+        }
+
+        $updatedChild = $this->setValueAtPath($child, $keys, $value);
+
+        if ($updatedChild === null) {
+            return null;
+        }
+
+        if ($key === null) {
+            $array[] = $updatedChild;
+        } else {
+            $array[$key] = $updatedChild;
+        }
+
+        return $array;
     }
 
     /**

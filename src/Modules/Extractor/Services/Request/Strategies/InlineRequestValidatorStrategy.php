@@ -24,6 +24,8 @@ use Sunchayn\Nimbus\Modules\Schemas\ValueObjects\Schema;
  */
 class InlineRequestValidatorStrategy implements RequestSchemaStrategyContract
 {
+    private const UNREADABLE_RULES_HINT = 'Some validation rules could not be read from the code, so they are missing here';
+
     public function __construct(
         private readonly SchemaBuilder $schemaBuilder,
         private readonly GetConcreteValueFromAstExprAction $getConcreteValueFromAstExprAction,
@@ -54,19 +56,30 @@ class InlineRequestValidatorStrategy implements RequestSchemaStrategyContract
     {
         $nodes = $this->collectValidationNodes($routeActionMethod);
 
+        $unreadableNodes = false;
+
         $rulesArray = $this->extractRulesFromNodes(
             nodes: $nodes,
             classQuery: $controllerClassQuery,
             methodQuery: $routeActionMethod,
+            unreadableNodes: $unreadableNodes,
         );
 
+        $hints = $unreadableNodes ? [self::UNREADABLE_RULES_HINT] : [];
+
         if ($rulesArray === []) {
-            return null;
+            return $unreadableNodes ? new Schema(properties: [], hints: $hints) : null;
         }
 
         $schema = $this->schemaBuilder->buildSchemaFromRuleset(Ruleset::fromLaravelRules($rulesArray));
 
-        return $schema->isEmpty() ? null : $schema;
+        if ($schema->isEmpty()) {
+            return $unreadableNodes ? new Schema(properties: [], hints: $hints) : null;
+        }
+
+        return $unreadableNodes
+            ? new Schema($schema->properties, $schema->extractionError, [...$schema->hints, ...$hints])
+            : $schema;
     }
 
     /**
@@ -136,36 +149,46 @@ class InlineRequestValidatorStrategy implements RequestSchemaStrategyContract
 
     /**
      * Extracts rules from all validation nodes in the controller method.
+     * A node that cannot be read is left out, and the flag tells the caller about it.
      *
      * @param  Node[]  $nodes
      * @return array<string, mixed>
      */
-    private function extractRulesFromNodes(array $nodes, ClassQuery $classQuery, MethodQuery $methodQuery): array
-    {
+    private function extractRulesFromNodes(
+        array $nodes,
+        ClassQuery $classQuery,
+        MethodQuery $methodQuery,
+        bool &$unreadableNodes,
+    ): array {
         $rules = [];
 
+        $variablesContext = $methodQuery->getLocalContext($classQuery);
+
         foreach ($nodes as $node) {
-            $rules = array_merge(
-                $rules,
-                $this->resolveRulesFromNode($node, $classQuery, $methodQuery)
-            );
+            $resolved = $this->resolveRulesFromNode($node, $classQuery, $variablesContext);
+
+            if ($resolved === null) {
+                $unreadableNodes = true;
+
+                continue;
+            }
+
+            $rules = array_merge($rules, $resolved);
         }
 
         return $rules;
     }
 
     /**
-     * Resolves the rules' array from a validation rules AST node.
+     * Resolves the rules' array from a validation rules AST node, or null when it cannot be read.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed>|null
      */
     private function resolveRulesFromNode(
         Node $node,
         ClassQuery $classQuery,
-        MethodQuery $methodQuery,
-    ): array {
-        $variablesContext = $methodQuery->getLocalContext();
-
+        VariablesContext $variablesContext,
+    ): ?array {
         $resolved = match (true) {
             // If rules are defined in a separate method (e.g. $this->rules()),
             // resolve that method's return value using its own local context.
@@ -178,7 +201,7 @@ class InlineRequestValidatorStrategy implements RequestSchemaStrategyContract
             default => $this->getConcreteValueFromAstExprAction->execute($node, $variablesContext, classQuery: $classQuery)->getValue(),
         };
 
-        return is_array($resolved) ? $resolved : [];
+        return is_array($resolved) ? $resolved : null;
     }
 
     private function resolveStaticRulesCall(

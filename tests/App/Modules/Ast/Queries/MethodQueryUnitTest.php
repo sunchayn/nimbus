@@ -50,6 +50,42 @@ class MethodQueryUnitTest extends TestCase
 
     public static function methodQueryScenariosProvider(): Generator
     {
+        yield 'dimension assignment adds a key' => [
+            'methodCode' => 'public function run() { $v = ["a" => "x"]; $v["b"] = "y"; return $v; }',
+            'expectedReturnValue' => ['a' => 'x', 'b' => 'y'],
+            'expectedContext' => ['v' => ['a' => 'x', 'b' => 'y']],
+        ];
+
+        yield 'dimension assignment replaces and appends' => [
+            'methodCode' => 'public function run() { $v = ["a" => "x"]; $v["a"] = "z"; $v[] = "w"; return $v; }',
+            'expectedReturnValue' => ['a' => 'z', 0 => 'w'],
+            'expectedContext' => ['v' => ['a' => 'z', 0 => 'w']],
+        ];
+
+        yield 'nested dimension assignment' => [
+            'methodCode' => 'public function run() { $v = []; $v["a"]["b"] = "x"; return $v; }',
+            'expectedReturnValue' => ['a' => ['b' => 'x']],
+            'expectedContext' => ['v' => ['a' => ['b' => 'x']]],
+        ];
+
+        yield 'dimension assignment with an unknown key makes the variable unresolved' => [
+            'methodCode' => 'public function run($k) { $v = ["a" => "x"]; $v[$k] = "y"; return $v; }',
+            'expectedReturnValue' => null,
+            'expectedContext' => ['v' => null],
+        ];
+
+        yield 'dimension assignment on an unknown variable stays unresolved' => [
+            'methodCode' => 'public function run() { $v = $this->base(); $v["b"] = "y"; return $v; }',
+            'expectedReturnValue' => null,
+            'expectedContext' => ['v' => null],
+        ];
+
+        yield 'plus assignment merges arrays' => [
+            'methodCode' => 'public function run() { $v = ["a" => "x"]; $v += ["a" => "no", "b" => "y"]; return $v; }',
+            'expectedReturnValue' => ['a' => 'x', 'b' => 'y'],
+            'expectedContext' => ['v' => ['a' => 'x', 'b' => 'y']],
+        ];
+
         yield 'simple literal return' => [
             'methodCode' => 'public function run() { return 42; }',
             'expectedReturnValue' => 42,

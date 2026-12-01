@@ -55,7 +55,9 @@ class GetConcreteValueFromAstExprAction
             $node instanceof Node\Scalar\String_ => new ScalarAstContextValue(value: $node->value, variableName: $this->variableName),
             $node instanceof Node\Scalar\Int_ => new ScalarAstContextValue(value: $node->value, variableName: $this->variableName),
             $node instanceof Node\Scalar\Float_ => new ScalarAstContextValue(value: $node->value, variableName: $this->variableName),
-            $node instanceof Expr\Array_ => new ArrayAstContextValue(value: $this->resolveArray($node), variableName: $this->variableName),
+            $node instanceof Expr\Array_ => $this->wrapArrayOrUnresolved($this->resolveArray($node)),
+            $node instanceof Expr\BinaryOp\Plus => $this->wrapArrayOrUnresolved($this->resolveArrayUnion($node)),
+            $node instanceof Expr\FuncCall => $this->resolveFunctionCall($node),
             $node instanceof Expr\Variable => $this->resolveVariable($node),
             $node instanceof Expr\MethodCall => $this->resolveMethodCall($node),
             $node instanceof Expr\StaticCall => $this->resolveStaticCall($node),
@@ -64,19 +66,41 @@ class GetConcreteValueFromAstExprAction
             $node instanceof Expr\BinaryOp\Concat => new ScalarAstContextValue(value: $this->resolveConcatenation($node), variableName: $this->variableName),
             $node instanceof Node\Scalar\InterpolatedString => new ScalarAstContextValue(value: $this->resolveInterpolatedString($node), variableName: $this->variableName),
             $node instanceof Node\InterpolatedStringPart => new ScalarAstContextValue(value: $node->value, variableName: $this->variableName),
-            $node instanceof Expr\ClassConstFetch && $node->class instanceof Name => new ScalarAstContextValue(value: $node->class->name, variableName: $this->variableName),
+            $node instanceof Expr\ClassConstFetch => $this->resolveClassConstant($node),
             default => new ScalarAstContextValue(value: null, variableName: $this->variableName),
         };
     }
 
     /**
-     * @return array<array-key, mixed>
+     * Returns null when an item cannot be evaluated, so a wrong array is never produced.
+     *
+     * @return array<array-key, mixed>|null
      */
-    private function resolveArray(Expr\Array_ $array): array
+    private function resolveArray(Expr\Array_ $array): ?array
     {
         $result = [];
 
         foreach ($array->items as $item) {
+            if ($item->unpack) {
+                $spread = $this->process($item->value)->getValue();
+
+                if (! is_array($spread)) {
+                    return null;
+                }
+
+                foreach ($spread as $spreadKey => $spreadValue) {
+                    if (is_int($spreadKey)) {
+                        $result[] = $spreadValue;
+
+                        continue;
+                    }
+
+                    $result[$spreadKey] = $spreadValue;
+                }
+
+                continue;
+            }
+
             $value = $this->process($item->value)->getValue();
 
             if ($item->key === null) {
@@ -93,6 +117,146 @@ class GetConcreteValueFromAstExprAction
         }
 
         return $result;
+    }
+
+    /**
+     * @param  array<array-key, mixed>|null  $value
+     */
+    private function wrapArrayOrUnresolved(?array $value): AstContextValueContract
+    {
+        if ($value === null) {
+            return new ScalarAstContextValue(value: null, variableName: $this->variableName);
+        }
+
+        return new ArrayAstContextValue(value: $value, variableName: $this->variableName);
+    }
+
+    /**
+     * The array union operator, which keeps the keys of the left side.
+     *
+     * @return array<array-key, mixed>|null
+     */
+    private function resolveArrayUnion(Expr\BinaryOp\Plus $plus): ?array
+    {
+        $left = $this->process($plus->left)->getValue();
+
+        $right = $this->process($plus->right)->getValue();
+
+        if (! is_array($left) || ! is_array($right)) {
+            return null;
+        }
+
+        return $left + $right;
+    }
+
+    private function resolveFunctionCall(Expr\FuncCall $call): AstContextValueContract
+    {
+        $unresolved = new ScalarAstContextValue(value: null, variableName: $this->variableName);
+
+        if (! $call->name instanceof Name) {
+            return $unresolved;
+        }
+
+        $arguments = [];
+
+        foreach ($call->args as $argument) {
+            if (! $argument instanceof Arg || $argument->unpack || $argument->name instanceof Identifier) {
+                return $unresolved;
+            }
+
+            $arguments[] = $this->process($argument->value)->getValue();
+        }
+
+        return match ($call->name->toLowerString()) {
+            'array_merge' => $this->wrapArrayOrUnresolved($this->mergeArrays($arguments)),
+            'implode' => new ScalarAstContextValue(value: $this->implodeValues($arguments), variableName: $this->variableName),
+            default => $unresolved,
+        };
+    }
+
+    /**
+     * @param  array<int, mixed>  $arrays
+     * @return array<array-key, mixed>|null
+     */
+    private function mergeArrays(array $arrays): ?array
+    {
+        if ($arrays === []) {
+            return null;
+        }
+
+        foreach ($arrays as $array) {
+            if (! is_array($array)) {
+                return null;
+            }
+        }
+
+        /** @var array<int, array<array-key, mixed>> $arrays */
+        return array_merge(...$arrays);
+    }
+
+    /**
+     * @param  array<int, mixed>  $arguments
+     */
+    private function implodeValues(array $arguments): ?string
+    {
+        if (count($arguments) !== 2 || ! is_string($arguments[0]) || ! is_array($arguments[1])) {
+            return null;
+        }
+
+        foreach ($arguments[1] as $piece) {
+            if (! is_scalar($piece)) {
+                return null;
+            }
+        }
+
+        return implode($arguments[0], $arguments[1]);
+    }
+
+    private function resolveClassConstant(Expr\ClassConstFetch $fetch): AstContextValueContract
+    {
+        $unresolved = new ScalarAstContextValue(value: null, variableName: $this->variableName);
+
+        if (! $fetch->class instanceof Name || ! $fetch->name instanceof Identifier) {
+            return $unresolved;
+        }
+
+        $className = $this->resolveCurrentClassName($fetch->class);
+
+        $constantName = $fetch->name->toString();
+
+        if ($constantName === 'class') {
+            return new ScalarAstContextValue(value: $className ?? $fetch->class->name, variableName: $this->variableName);
+        }
+
+        if ($className === null || ! defined($className.'::'.$constantName)) {
+            return $unresolved;
+        }
+
+        $value = constant($className.'::'.$constantName);
+
+        return match (true) {
+            is_array($value) => new ArrayAstContextValue(value: $value, variableName: $this->variableName),
+            is_scalar($value) => new ScalarAstContextValue(value: $value, variableName: $this->variableName),
+            default => $unresolved,
+        };
+    }
+
+    /**
+     * Only the class under analysis is trusted, so constants of other classes stay unresolved.
+     */
+    private function resolveCurrentClassName(Name $name): ?string
+    {
+        if (! $this->classQuery instanceof ClassQuery) {
+            return null;
+        }
+
+        $isCurrentClass = in_array(
+            needle: ltrim($name->toString(), '\\'),
+            haystack: ['self', 'static', $this->classQuery->className(), $this->classQuery->classShortName()],
+            strict: true,
+        );
+
+        return $isCurrentClass ? $this->classQuery->className() : null;
     }
 
     private function resolveVariable(Expr\Variable $variable): AstContextValueContract
@@ -165,18 +329,34 @@ class GetConcreteValueFromAstExprAction
         return constant($constFetch->name->toString());
     }
 
-    private function resolveConcatenation(Expr\BinaryOp\Concat $concat): string
+    private function resolveConcatenation(Expr\BinaryOp\Concat $concat): ?string
     {
-        return $this->process($concat->left)->getValue().$this->process($concat->right)->getValue();
+        $left = $this->process($concat->left)->getValue();
+
+        $right = $this->process($concat->right)->getValue();
+
+        if (! is_scalar($left) || ! is_scalar($right)) {
+            return null;
+        }
+
+        return $left.$right;
     }
 
-    private function resolveInterpolatedString(Node\Scalar\InterpolatedString $interpolatedString): string
+    private function resolveInterpolatedString(Node\Scalar\InterpolatedString $interpolatedString): ?string
     {
-        return array_reduce(
-            $interpolatedString->parts,
-            fn ($carry, Node $current): string => $carry.$this->process($current)->getValue(),
-            initial: '',
-        );
+        $result = '';
+
+        foreach ($interpolatedString->parts as $part) {
+            $value = $this->process($part)->getValue();
+
+            if (! is_scalar($value)) {
+                return null;
+            }
+
+            $result .= $value;
+        }
+
+        return $result;
     }
 
     private function resolveMethodCall(Expr\MethodCall $methodCall): AstContextValueContract
