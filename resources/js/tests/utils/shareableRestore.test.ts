@@ -6,6 +6,7 @@ import {
     createSynthesizedLog,
     mapHeadersToParameterContract,
     mapQueryParametersToParameterContract,
+    reviveSharedPayload,
 } from '@/utils/shareableRestore';
 import { describe, expect, it } from 'vitest';
 
@@ -69,6 +70,39 @@ describe('shareableRestore', () => {
             );
 
             expect(request.body).toBe('{"a":1}');
+        });
+    });
+
+    describe('reviveSharedPayload', () => {
+        it('rebuilds form data and drops bodies of older links', () => {
+            const revived = reviveSharedPayload(
+                createPayload({
+                    body: {
+                        POST: {
+                            'form-data': {
+                                __formData: [['avatar', { file: 'me.png' }]],
+                            } as unknown as FormData,
+                            binary: [] as unknown as FormData,
+                        },
+                    },
+                }),
+            );
+
+            const body = revived.body.POST;
+
+            expect((body?.['form-data'] as FormData).get('avatar')).toBeInstanceOf(File);
+            expect(body?.binary).toBeNull();
+        });
+    });
+
+    describe('reviveSharedPayload empty body', () => {
+        it('turns the empty array of the backend into an empty map', () => {
+            const revived = reviveSharedPayload(
+                createPayload({ body: [] as unknown as ShareableLinkPayload['body'] }),
+            );
+
+            expect(revived.body).toEqual({});
+            expect(Array.isArray(revived.body)).toBe(false);
         });
     });
 

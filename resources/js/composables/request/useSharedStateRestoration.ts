@@ -11,7 +11,7 @@ import { useRequestsHistoryStore } from '@/stores/request/useRequestsHistoryStor
 import { useTabsStore } from '@/stores/request/useTabsStore';
 import { useRoutesStore } from '@/stores/routes/useRoutesStore';
 import { cloneParameters } from '@/utils/request/pendingRequestBuilders';
-import { createSynthesizedLog } from '@/utils/shareableRestore';
+import { createSynthesizedLog, reviveSharedPayload } from '@/utils/shareableRestore';
 import { whenever } from '@vueuse/core';
 import { onMounted } from 'vue';
 
@@ -115,9 +115,11 @@ export const useSharedStateRestoration = (): UseSharedStateRestorationResult => 
             return;
         }
 
-        tabsStore.openImportedTab(createTabFromShareableLinkPayload(sharedState.payload));
+        const payload = reviveSharedPayload(sharedState.payload);
 
-        addSharedResponseToHistory(sharedState.payload, historyStore);
+        tabsStore.openImportedTab(createTabFromShareableLinkPayload(payload));
+
+        addSharedResponseToHistory(payload, historyStore);
 
         showRestorationNotification(sharedState);
 

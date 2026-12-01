@@ -6,6 +6,7 @@ import type { RouteDefinition } from '@/interfaces/routes/routes';
 import type { ShareableLinkPayload } from '@/interfaces/share';
 import type { ParameterContract } from '@/interfaces/ui';
 import { ParameterType } from '@/interfaces/ui';
+import { reviveFormData } from '@/utils/stores/formDataSerializer';
 
 /**
  * Maps header objects to ParameterContract format.
@@ -48,16 +49,42 @@ export const buildRouteDefinition = (payload: ShareableLinkPayload): RouteDefini
 };
 
 /**
+ * Rebuilds the FormData values of a payload.
+ * A body that is not text or FormData, as older links hold, becomes null.
+ */
+export const reviveSharedPayload = (
+    payload: ShareableLinkPayload,
+): ShareableLinkPayload => {
+    const revived: ShareableLinkPayload = JSON.parse(
+        JSON.stringify(payload),
+        (_key, value) => reviveFormData(value),
+    );
+
+    // The backend turns an empty object into an array, which loses keys when saved.
+    if (Array.isArray(revived.body)) {
+        revived.body = {};
+    }
+
+    Object.values(revived.body).forEach(contents => {
+        Object.entries(contents ?? {}).forEach(([type, content]) => {
+            if (typeof content !== 'string' && !(content instanceof FormData)) {
+                contents![type] = null;
+            }
+        });
+    });
+
+    return revived;
+};
+
+/**
  * Builds a Request object from the shared payload.
  */
 export const buildRequestFromPayload = (payload: ShareableLinkPayload): Request => {
-    const body = payload.body[payload.method]?.[payload.payloadType];
-
     return {
         method: payload.method,
         endpoint: payload.endpoint,
         headers: mapHeadersToParameterContract(payload.headers),
-        body: typeof body === 'string' ? body : null,
+        body: payload.body[payload.method]?.[payload.payloadType] ?? null,
         queryParameters: mapQueryParametersToParameterContract(payload.queryParameters),
         payloadType: payload.payloadType as RequestBodyTypeEnum,
         authorization: payload.authorization as AuthorizationContract,

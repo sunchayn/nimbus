@@ -9,6 +9,7 @@ import type { ResolverFn } from '@/interfaces/common/env-vars';
 import type { RequestLog } from '@/interfaces/history/logs';
 import type { PendingRequest, Response } from '@/interfaces/http';
 import type { ShareableLinkPayload } from '@/interfaces/share';
+import { tagFormData } from '@/utils/stores/formDataSerializer';
 import { deflate } from 'pako';
 
 /**
@@ -72,7 +73,7 @@ export function encodeShareablePayload(
         payload.requestLog = requestLog;
     }
 
-    const jsonString = JSON.stringify(payload);
+    const jsonString = JSON.stringify(payload, tagFormData);
 
     const compressed = deflate(jsonString);
 

@@ -170,6 +170,52 @@ describe('shareableLinks', () => {
         });
     });
 
+    describe('encodeShareablePayload request log', () => {
+        const response: Response = {
+            status: STATUS.SUCCESS,
+            statusCode: 200,
+            statusText: 'OK',
+            body: '{}',
+            sizeInBytes: 2,
+            headers: [],
+            cookies: [],
+            timestamp: 1,
+        };
+
+        const encodeWithLog = (sentBody: string | FormData) => {
+            const request = createRequestWithBodies(RequestBodyTypeEnum.JSON);
+            const log = {
+                durationInMs: 5,
+                isProcessing: false,
+                request: { ...request, body: sentBody },
+                response: response,
+            };
+
+            return decodePayload(encodeShareablePayload(request, String, response, log));
+        };
+
+        it('keeps form data fields and file names', () => {
+            // Arrange
+
+            const formData = new FormData();
+            formData.append('name', 'nimbus');
+            formData.append('avatar', new File(['content'], 'me.png'));
+
+            // Act
+
+            const payload = encodeWithLog(formData);
+
+            // Assert
+
+            expect(payload.requestLog.request.body).toEqual({
+                __formData: [
+                    ['name', 'nimbus'],
+                    ['avatar', { file: 'me.png' }],
+                ],
+            });
+        });
+    });
+
     describe('buildShareableUrl', () => {
         beforeEach(() => {
             // Mock window.location for tests
